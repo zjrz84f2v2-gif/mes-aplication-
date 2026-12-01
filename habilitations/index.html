@@ -936,8 +936,12 @@ document.addEventListener('click', (e) => {
   else if (a === 'import') document.getElementById('import-file').click();
   else if (a === 'link-hab') linkFile('hab');
   else if (a === 'link-plan') linkFile('plan');
-  else if (a === 'unlink-hab') unlinkFile('hab');
-  else if (a === 'unlink-plan') unlinkFile('plan');
+  else if (a === 'unlink-hab') {
+    if (confirm('Retirer ce fichier ? Ses données seront effacées de l’appli (le fichier Excel, lui, n’est pas touché). Tu pourras le raccorder à nouveau pour tout relire.')) unlinkFile('hab');
+  }
+  else if (a === 'unlink-plan') {
+    if (confirm('Retirer ce fichier ? Ses données seront effacées de l’appli (le fichier Excel, lui, n’est pas touché). Tu pourras le raccorder à nouveau pour tout relire.')) unlinkFile('plan');
+  }
   else if (a === 'refresh-links') refreshLinks(true);
   else if (a === 'reload-page') reloadPage();
   else if (a === 'demo') loadDemo();
@@ -1404,7 +1408,7 @@ function linksHtml() {
     const pick = canLink
       ? `<button class="btn${l ? ' ghost' : ''}" data-action="link-${kind}">${l ? 'Changer de fichier' : 'Raccorder le fichier'}</button>`
       : `<label class="btn${l ? ' ghost' : ''}" style="cursor:pointer">${l ? 'Mettre à jour avec le fichier' : 'Choisir le fichier'}<input type="file" accept=".xlsx,.xls,.xlsm,.csv" data-pick-excel="${kind}" hidden></label>`;
-    return `<div class="link-card"><b>${KIND_NAME[kind]}</b>${st}<div class="actions" style="margin-top:0">${pick}${l ? `<button class="btn ghost" data-action="unlink-${kind}">Ne plus raccorder</button>` : ''}</div></div>`;
+    return `<div class="link-card"><b>${KIND_NAME[kind]}</b>${st}<div class="actions" style="margin-top:0">${pick}${l ? `<button class="btn ghost" data-action="unlink-${kind}">Retirer ce fichier (efface ses données)</button>` : ''}</div></div>`;
   };
   return `<p class="hint" style="margin:-4px 0 12px">${canLink ? 'Sur cet ordinateur, l’appli relit tes fichiers toute seule dès que tu les enregistres dans Excel.' : 'Sur ce téléphone, choisis le fichier à chaque fois que tu veux mettre l’appli à jour. Sur un ordinateur (Chrome ou Edge), la mise à jour est automatique.'} Les fichiers restent sur ton appareil : rien n’est envoyé sur internet.</p>
     ${card('hab', 'Ton fichier : nom, prénom, rôle, postes en I / L / U et dates d’échéance.')}
@@ -1437,20 +1441,34 @@ async function linkFile(kind) {
   }
 }
 
-async function unlinkFile(kind) {
-  delete handles[kind];
-  delete state.links[kind];
-  if (kind === 'plan') {
+// Plus de fichier = plus de données : l'appli n'affiche que ce qui est dans les Excel raccordés.
+function forgetKind(kind) {
+  if (kind === 'hab') {
+    state.people = state.people.filter((p) => p.planOnly);
+    state.postes = [];
+    state.echeances = [];
+    state.levelWords = [];
+  } else {
     state.absImport = {};
     state.shifts = {};
     state.locs = {};
+    state.people = state.people.filter((p) => !p.planOnly);
   }
+}
+
+async function unlinkFile(kind, gone) {
+  const name = state.links[kind]?.name || 'Le fichier';
+  delete handles[kind];
+  delete state.links[kind];
+  forgetKind(kind);
   save();
   try {
     await idbDo('readwrite', (st) => st.delete(kind));
   } catch (e) {}
+  // Sans le fichier d'habilitations, on relit le planning pour retrouver ses noms.
+  if (kind === 'hab' && state.links.plan && lastFiles.plan) await importExcel(lastFiles.plan, 'plan', false).catch(() => {});
   render();
-  toast('Fichier détaché. Les données déjà importées restent dans l’appli.');
+  toast(gone ? `« ${name} » n’est plus là : ses données ont été effacées. Raccorde-le à nouveau dans Réglages pour tout relire.` : 'Fichier retiré : ses données ont été effacées. Raccorde-le à nouveau pour tout relire.');
 }
 
 // Relit les fichiers raccordés s'ils ont changé depuis la dernière lecture.
@@ -1489,7 +1507,17 @@ async function refreshLinks(fromTap) {
         needTap = true;
         continue;
       }
-      const f = await h.getFile();
+      let f;
+      try {
+        f = await h.getFile();
+      } catch (err) {
+        // Le fichier a été supprimé ou déplacé : on oublie ses données.
+        if (err.name === 'NotFoundError' || err.name === 'NotReadableError') {
+          await unlinkFile(kind, true);
+          continue;
+        }
+        throw err;
+      }
       if (fromTap || f.lastModified !== state.links[kind].modified || state.links[kind].reader !== READER_VERSION) await importExcel(f, kind, fromTap);
     } catch (e) {
       if (fromTap) toast(`Impossible de relire « ${state.links[kind].name} ». Raccorde-le à nouveau dans Réglages.`);
