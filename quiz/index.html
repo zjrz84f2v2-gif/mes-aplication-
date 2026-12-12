@@ -413,11 +413,28 @@ function toast(t) {
 
 // Une liste envoyée par lien (…/quiz/?liste=…) : on propose de l'ajouter.
 (() => {
-  const raw = new URLSearchParams(location.search).get('liste');
-  if (!raw) return;
+  const q = new URLSearchParams(location.search);
+  const raw = q.get('liste');
+  const file = q.get('charger');
+  if (!raw && !file) return;
   history.replaceState(null, '', location.pathname);
+  // ?charger=nom : une liste toute prête rangée à côté de l'appli (listes/nom.json).
+  if (file) {
+    if (!/^[a-z0-9-]{1,60}$/.test(file)) return;
+    fetch(`listes/${file}.json`, { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => addList(data))
+      .catch(() => toast('Impossible de charger la liste : vérifie ta connexion.'));
+    return;
+  }
   try {
-    const data = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))));
+    addList(JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/'))))));
+  } catch (e) {
+    toast('Ce lien de liste est abîmé.');
+  }
+})();
+function addList(data) {
+  {
     const items = (data.items || []).filter((x) => x && x.w && x.d).map((x) => ({ w: String(x.w), d: String(x.d) }));
     if (items.length < 2) return;
     const name = String(data.name || 'Liste reçue');
@@ -425,11 +442,10 @@ function toast(t) {
     if (!confirm(`Ajouter la liste « ${name} » (${items.length} mots) ?`)) return;
     db.decks.unshift({ id: uid(), name, items, best: null, createdAt: Date.now() });
     save();
+    render();
     toast(`« ${name} » ajoutée !`);
-  } catch (e) {
-    toast('Ce lien de liste est abîmé.');
   }
-})();
+}
 render();
 </script>
 </body>

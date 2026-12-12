@@ -1,0 +1,481 @@
+{
+ "name": "Architecture d'intérieur",
+ "items": [
+  {
+   "w": "Format A0",
+   "d": "Le plus grand format de papier : 841 × 1189 mm (1 m²). Sert pour les grands plans."
+  },
+  {
+   "w": "Format A1",
+   "d": "Format de papier de 594 × 841 mm : la moitié d'un A0. Souvent utilisé pour les planches de présentation."
+  },
+  {
+   "w": "Format A3",
+   "d": "Format de papier de 297 × 420 mm : deux feuilles A4 côte à côte."
+  },
+  {
+   "w": "Format A4",
+   "d": "Format de papier classique : 210 × 297 mm (la feuille d'imprimante)."
+  },
+  {
+   "w": "Acrotère",
+   "d": "Petit muret en haut d'une façade, au bord d'un toit plat (toit-terrasse). Il protège le bord du toit et cache l'étanchéité."
+  },
+  {
+   "w": "Allège",
+   "d": "Partie du mur située sous une fenêtre, entre le sol et l'appui de la fenêtre."
+  },
+  {
+   "w": "Âme alvéolaire",
+   "d": "Partie intérieure d'une poutre ou d'un panneau, faite de petites cavités (alvéoles, comme un nid d'abeille) pour la rendre plus légère tout en restant solide."
+  },
+  {
+   "w": "Appui de fenêtre",
+   "d": "Rebord horizontal en bas d'une fenêtre. Il reçoit l'eau de pluie et la renvoie vers l'extérieur."
+  },
+  {
+   "w": "Attique",
+   "d": "Dernier étage d'un bâtiment, plus petit et en retrait par rapport aux étages du dessous, souvent avec une terrasse."
+  },
+  {
+   "w": "Baignoire semi-îlot",
+   "d": "Baignoire posée avec un côté contre le mur, les autres côtés restant dégagés : entre la baignoire encastrée et la baignoire îlot (posée au milieu de la pièce)."
+  },
+  {
+   "w": "Barre de seuil",
+   "d": "Profilé posé au sol au passage d'une porte, entre deux revêtements de sol différents, pour faire la jonction et protéger leurs bords."
+  },
+  {
+   "w": "Barreaudage",
+   "d": "Ensemble de barreaux qui protège une ouverture ou un vide (garde-corps, grille de fenêtre, rampe d'escalier)."
+  },
+  {
+   "w": "Bâti-support",
+   "d": "Structure métallique cachée dans le mur ou une cloison, qui porte un WC suspendu (ou un lavabo) et contient la chasse d'eau."
+  },
+  {
+   "w": "Bloc-porte",
+   "d": "Porte vendue toute prête avec son cadre (huisserie) et ses charnières, prête à poser."
+  },
+  {
+   "w": "Calpinage",
+   "d": "Plan qui montre comment poser des éléments (carrelage, parquet, panneaux) : leur place, les découpes et le sens de pose."
+  },
+  {
+   "w": "Carreau de plâtre",
+   "d": "Bloc de plâtre plein qui s'emboîte avec les autres, utilisé pour monter des cloisons intérieures."
+  },
+  {
+   "w": "Casserolier",
+   "d": "Grand tiroir profond de cuisine, souvent sous la plaque de cuisson, pour ranger casseroles et poêles."
+  },
+  {
+   "w": "Chambranle",
+   "d": "Encadrement (moulure) autour d'une porte ou d'une fenêtre, qui cache la jonction entre le cadre et le mur."
+  },
+  {
+   "w": "Champ plat",
+   "d": "Baguette (moulure) plate qui sert de finition : couvre-joint ou encadrement."
+  },
+  {
+   "w": "Champ d'un plan de travail",
+   "d": "La tranche d'un plan de travail : son bord visible, dans son épaisseur."
+  },
+  {
+   "w": "Châssis fixe",
+   "d": "Fenêtre qui ne s'ouvre pas : un vitrage fixe qui laisse seulement passer la lumière."
+  },
+  {
+   "w": "Cimaise",
+   "d": "Moulure horizontale fixée au mur (souvent à mi-hauteur) pour protéger le mur ou accrocher des tableaux."
+  },
+  {
+   "w": "Cloison",
+   "d": "Mur intérieur fin, non porteur, qui sépare deux pièces."
+  },
+  {
+   "w": "Cloison phonique",
+   "d": "Cloison conçue pour réduire le passage du bruit (isolant acoustique, plaques renforcées)."
+  },
+  {
+   "w": "Cloison Placostyle",
+   "d": "Cloison en plaques de plâtre (Placo) vissées sur une ossature métallique (rails et montants)."
+  },
+  {
+   "w": "Comble",
+   "d": "Espace sous la toiture, entre le dernier plancher et le toit. Il peut être aménageable ou perdu."
+  },
+  {
+   "w": "Coupe",
+   "d": "Dessin du bâtiment comme s'il était coupé verticalement, pour voir l'intérieur : hauteurs, planchers, escaliers."
+  },
+  {
+   "w": "Dalle",
+   "d": "Plancher horizontal en béton armé qui sépare deux étages et porte le sol."
+  },
+  {
+   "w": "Débattement de porte",
+   "d": "Espace balayé par une porte quand elle s'ouvre (l'arc de cercle dessiné sur le plan). Il doit rester libre."
+  },
+  {
+   "w": "Dormant",
+   "d": "Partie fixe d'une porte ou d'une fenêtre, fixée dans le mur, sur laquelle s'ouvre la partie mobile (l'ouvrant)."
+  },
+  {
+   "w": "Dosseret de cuisine",
+   "d": "Panneau fixé au mur entre le plan de travail et les meubles hauts, pour protéger le mur des éclaboussures."
+  },
+  {
+   "w": "Double vitrage retardateur d'effraction",
+   "d": "Double vitrage avec un verre feuilleté renforcé, qui résiste longtemps aux coups pour ralentir les cambrioleurs."
+  },
+  {
+   "w": "Douche à l'italienne",
+   "d": "Douche sans bac, au niveau du sol : le carrelage est en légère pente vers l'évacuation."
+  },
+  {
+   "w": "Dossier administratif",
+   "d": "Ensemble des documents (formulaires, plans, notice) déposés à la mairie pour obtenir l'autorisation de faire des travaux : permis de construire ou déclaration préalable."
+  },
+  {
+   "w": "Duplex",
+   "d": "Logement sur deux étages, reliés par un escalier intérieur."
+  },
+  {
+   "w": "Ébrasement de fenêtre",
+   "d": "Côtés du mur autour d'une fenêtre, coupés en biais (évasés vers l'intérieur) pour laisser entrer plus de lumière et ouvrir plus facilement."
+  },
+  {
+   "w": "Échappée",
+   "d": "Hauteur libre au-dessus d'un escalier, entre les marches et le plafond (ou la trémie), pour passer sans se cogner la tête (environ 2 m minimum)."
+  },
+  {
+   "w": "Échelle 1/20",
+   "d": "Échelle de dessin où 1 cm sur le plan représente 20 cm en vrai (1 m réel = 5 cm sur le plan). Utilisée pour les détails d'aménagement."
+  },
+  {
+   "w": "Élévation",
+   "d": "Dessin à plat d'une façade ou d'un mur vu de face, sans perspective, montrant les hauteurs et les ouvertures."
+  },
+  {
+   "w": "Emmarchement",
+   "d": "Largeur d'une marche d'escalier, c'est-à-dire la largeur utile de l'escalier pour passer."
+  },
+  {
+   "w": "Façade de meuble",
+   "d": "Partie avant visible d'un meuble (porte, tiroir). On peut la changer sans changer le caisson."
+  },
+  {
+   "w": "Faux plafond",
+   "d": "Plafond suspendu sous le vrai, pour cacher les gaines et câbles, isoler ou baisser la hauteur."
+  },
+  {
+   "w": "Feuillure",
+   "d": "Entaille en angle dans le bord d'un cadre, où vient s'appuyer la porte, la fenêtre ou le vitrage."
+  },
+  {
+   "w": "Fileur (ou filet)",
+   "d": "Pièce de finition qui comble l'espace entre un meuble et le mur, ou entre deux meubles (souvent en cuisine)."
+  },
+  {
+   "w": "Fond de meuble",
+   "d": "Panneau arrière d'un meuble, souvent fin."
+  },
+  {
+   "w": "Gros œuvre",
+   "d": "Travaux de structure d'un bâtiment : fondations, murs porteurs, dalles, charpente."
+  },
+  {
+   "w": "Hors d'air",
+   "d": "Étape d'un chantier où le bâtiment est fermé : fenêtres et portes extérieures posées, l'air ne passe plus."
+  },
+  {
+   "w": "Hors d'eau",
+   "d": "Étape d'un chantier où la toiture est posée et étanche : la pluie n'entre plus."
+  },
+  {
+   "w": "Imposte",
+   "d": "Partie (souvent vitrée, fixe ou ouvrante) au-dessus d'une porte ou d'une fenêtre, pour laisser passer la lumière."
+  },
+  {
+   "w": "IPN",
+   "d": "Poutre en acier en forme de I (profilé normalisé), qui porte de lourdes charges, par exemple quand on ouvre un mur porteur."
+  },
+  {
+   "w": "Jambage",
+   "d": "Montant vertical de chaque côté d'une ouverture : porte, fenêtre ou cheminée."
+  },
+  {
+   "w": "Joint de dilatation",
+   "d": "Espace laissé exprès entre deux parties d'un bâtiment ou d'un sol, pour qu'elles bougent (chaleur, froid) sans se fissurer."
+  },
+  {
+   "w": "Jointoiement d'un mur en pierre",
+   "d": "Remplissage des joints entre les pierres avec un mortier, pour finir et protéger le mur."
+  },
+  {
+   "w": "Joue de meuble",
+   "d": "Panneau de côté d'un meuble (le flanc gauche ou droit du caisson)."
+  },
+  {
+   "w": "Larmier",
+   "d": "Petite rainure ou saillie sous un appui ou une corniche, qui fait tomber l'eau de pluie en gouttes loin du mur au lieu de couler sur la façade."
+  },
+  {
+   "w": "LED",
+   "d": "Ampoule (diode) d'éclairage qui consomme peu, dure très longtemps et chauffe peu."
+  },
+  {
+   "w": "Ligne de foulée",
+   "d": "Ligne imaginaire où l'on pose les pieds en montant un escalier ; c'est sur elle qu'on mesure la profondeur des marches."
+  },
+  {
+   "w": "Limon central",
+   "d": "Poutre unique placée au milieu d'un escalier, qui porte toutes les marches."
+  },
+  {
+   "w": "Linteau",
+   "d": "Poutre horizontale au-dessus d'une ouverture (porte, fenêtre) qui porte le mur au-dessus."
+  },
+  {
+   "w": "Loft",
+   "d": "Grand logement ouvert, souvent un ancien atelier ou une usine transformée, avec peu de cloisons et une grande hauteur."
+  },
+  {
+   "w": "Lot",
+   "d": "Partie des travaux confiée à un même corps de métier sur un chantier (lot plomberie, lot électricité, lot peinture…)."
+  },
+  {
+   "w": "Marche balancée",
+   "d": "Marche dans le tournant d'un escalier, plus large d'un côté que de l'autre, pour garder un pas régulier."
+  },
+  {
+   "w": "Mélangeur",
+   "d": "Robinet avec deux commandes séparées : une pour l'eau chaude, une pour l'eau froide."
+  },
+  {
+   "w": "Meneau",
+   "d": "Montant fixe (souvent vertical) qui divise une fenêtre en plusieurs parties."
+  },
+  {
+   "w": "Menuiserie extérieure",
+   "d": "Éléments qui ferment le bâtiment vers l'extérieur : fenêtres, porte d'entrée, baies, volets."
+  },
+  {
+   "w": "Menuiserie intérieure",
+   "d": "Éléments en bois (ou autre) à l'intérieur : portes intérieures, placards, escaliers, plinthes, parquets."
+  },
+  {
+   "w": "Mitigeur",
+   "d": "Robinet avec une seule manette qui règle à la fois le débit et la température de l'eau."
+  },
+  {
+   "w": "Mitigeur thermostatique",
+   "d": "Mitigeur qui garde automatiquement la température choisie, avec une sécurité contre les brûlures."
+  },
+  {
+   "w": "MOA (maîtrise d'ouvrage)",
+   "d": "Le client : la personne ou l'entreprise qui commande le projet et le paie."
+  },
+  {
+   "w": "MOE (maîtrise d'œuvre)",
+   "d": "Celui qui conçoit le projet et dirige les travaux : architecte, architecte d'intérieur, bureau d'études."
+  },
+  {
+   "w": "Montant intermédiaire",
+   "d": "Pièce verticale placée entre les deux montants extérieurs d'un cadre, d'un meuble ou d'une cloison, pour renforcer ou séparer."
+  },
+  {
+   "w": "Mur de refend",
+   "d": "Mur porteur intérieur qui divise le bâtiment et soutient les planchers."
+  },
+  {
+   "w": "Mur porteur",
+   "d": "Mur qui supporte le poids du bâtiment (planchers, toit). On ne peut pas l'ouvrir sans renfort (IPN, linteau)."
+  },
+  {
+   "w": "Mur porteur en briques creuses",
+   "d": "Mur porteur en briques de terre cuite pleines de petites alvéoles : plus légères et plus isolantes."
+  },
+  {
+   "w": "Mur porteur en parpaings",
+   "d": "Mur porteur fait de blocs de béton (parpaings) assemblés au mortier : solide et économique."
+  },
+  {
+   "w": "Mur porteur traditionnel en pierre",
+   "d": "Mur épais en pierres liées au mortier (souvent à la chaux), typique des bâtiments anciens."
+  },
+  {
+   "w": "Mur porteur à ossature bois + isolant",
+   "d": "Mur fait d'une structure de montants en bois qui porte la charge, avec de l'isolant entre les montants et des panneaux qui le rigidifient."
+  },
+  {
+   "w": "Niche",
+   "d": "Renfoncement creusé dans un mur, pour ranger ou décorer (par exemple une niche dans la douche)."
+  },
+  {
+   "w": "Ouverture push-pull",
+   "d": "Ouverture sans poignée : on appuie sur la porte ou le tiroir et un mécanisme le fait s'ouvrir."
+  },
+  {
+   "w": "Ouvrant",
+   "d": "Partie mobile d'une porte ou d'une fenêtre, celle qui s'ouvre (le contraire du dormant)."
+  },
+  {
+   "w": "Pare-douche",
+   "d": "Paroi vitrée (fixe ou pivotante) qui empêche l'eau de la douche ou de la baignoire d'éclabousser la salle de bains."
+  },
+  {
+   "w": "Paumelle cachée",
+   "d": "Charnière de porte intégrée dans l'épaisseur de la porte et de son cadre : on ne la voit pas quand la porte est fermée."
+  },
+  {
+   "w": "Permis de construire",
+   "d": "Autorisation de la mairie obligatoire pour une construction neuve ou un agrandissement important."
+  },
+  {
+   "w": "Penthouse",
+   "d": "Appartement de luxe au dernier étage d'un immeuble, souvent avec une grande terrasse et une belle vue."
+  },
+  {
+   "w": "Persienne",
+   "d": "Volet extérieur fait de lames inclinées, qui laissent passer l'air et un peu de lumière."
+  },
+  {
+   "w": "Petit bois d'une fenêtre",
+   "d": "Fines baguettes qui divisent la vitre d'une fenêtre en plusieurs petits carreaux."
+  },
+  {
+   "w": "Pignon",
+   "d": "Mur extérieur dont le haut a la forme d'un triangle, qui suit les deux pentes du toit."
+  },
+  {
+   "w": "Placo hydrofuge",
+   "d": "Plaque de plâtre traitée contre l'humidité (souvent verte), pour les salles de bains et les cuisines."
+  },
+  {
+   "w": "Plateau",
+   "d": "Grand espace vide (un étage ou un local) sans cloisons, prêt à être aménagé."
+  },
+  {
+   "w": "PLU (plan local d'urbanisme)",
+   "d": "Document de la commune qui fixe les règles pour construire : hauteur, emprise au sol, aspect des façades…"
+  },
+  {
+   "w": "Porte à galandage",
+   "d": "Porte coulissante qui rentre dans un caisson caché à l'intérieur de la cloison."
+  },
+  {
+   "w": "Porte affleurante",
+   "d": "Porte au même niveau que le mur, sans encadrement visible : elle se fond dans le mur."
+  },
+  {
+   "w": "Porte isoplane",
+   "d": "Porte intérieure plate et lisse, creuse à l'intérieur (âme alvéolaire en nid d'abeille) : légère et économique."
+  },
+  {
+   "w": "Porte pleine",
+   "d": "Porte dont l'intérieur est plein (bois ou panneau aggloméré) : plus lourde, plus solide et qui isole mieux du bruit."
+  },
+  {
+   "w": "Porte postformée",
+   "d": "Porte ou façade recouverte d'un stratifié qui se replie sur ses bords arrondis, sans joint visible."
+  },
+  {
+   "w": "Pose en applique",
+   "d": "Fenêtre fixée contre la face intérieure du mur, le cadre (dormant) posé contre le mur."
+  },
+  {
+   "w": "Pose en tunnel",
+   "d": "Fenêtre posée dans l'épaisseur du mur, entre les côtés de l'ouverture (les tableaux)."
+  },
+  {
+   "w": "Ragréage",
+   "d": "Enduit liquide coulé au sol pour le rendre parfaitement plat et lisse avant de poser le revêtement."
+  },
+  {
+   "w": "Rampant",
+   "d": "Partie du plafond inclinée qui suit la pente du toit, sous les combles."
+  },
+  {
+   "w": "Receveur de douche",
+   "d": "Bac posé au sol de la douche, qui reçoit l'eau et l'envoie vers l'évacuation."
+  },
+  {
+   "w": "Regingot",
+   "d": "Petit rebord en haut de l'appui de fenêtre, qui empêche l'eau de pluie de passer sous la fenêtre."
+  },
+  {
+   "w": "Retombée",
+   "d": "Partie de mur ou de plafond qui descend plus bas que le plafond, par exemple sous une poutre ou au-dessus d'une ouverture."
+  },
+  {
+   "w": "Rosace",
+   "d": "Ornement rond au plafond (souvent en plâtre), au centre duquel pend le lustre."
+  },
+  {
+   "w": "Second œuvre",
+   "d": "Travaux de finition et d'équipement après le gros œuvre : plâtrerie, électricité, plomberie, menuiseries, peinture, revêtements."
+  },
+  {
+   "w": "Socle",
+   "d": "Partie basse d'un meuble sur laquelle il repose (par exemple la plinthe en retrait sous les meubles de cuisine)."
+  },
+  {
+   "w": "Solivage",
+   "d": "Ensemble des solives : les poutres posées côte à côte qui portent un plancher."
+  },
+  {
+   "w": "Souplex",
+   "d": "Logement sur deux niveaux, le rez-de-chaussée et le sous-sol, reliés par un escalier intérieur."
+  },
+  {
+   "w": "Tableau de fenêtre",
+   "d": "Côtés du mur dans l'ouverture d'une fenêtre (à gauche, à droite et au-dessus), perpendiculaires à la façade."
+  },
+  {
+   "w": "Tablette",
+   "d": "Plaque horizontale qui sert de support, par exemple sous une fenêtre à l'intérieur ou au-dessus d'un radiateur."
+  },
+  {
+   "w": "Tablier de baignoire",
+   "d": "Panneau qui habille le côté de la baignoire et cache sa structure et ses tuyaux."
+  },
+  {
+   "w": "Taquet",
+   "d": "Petite pièce fixée dans un meuble qui soutient une étagère."
+  },
+  {
+   "w": "Tête de douche",
+   "d": "Pommeau de douche fixe, au plafond ou en haut du mur (effet pluie)."
+  },
+  {
+   "w": "Trait mixte",
+   "d": "Ligne qui alterne un trait long et un point (– · – ·), utilisée en dessin technique pour les axes et les lignes de coupe."
+  },
+  {
+   "w": "Trémie",
+   "d": "Ouverture dans un plancher ou un mur pour faire passer un escalier, une cheminée ou des gaines."
+  },
+  {
+   "w": "Vantail",
+   "d": "Partie qui s'ouvre d'une porte ou d'une fenêtre. Une fenêtre à deux vantaux s'ouvre en deux parties."
+  },
+  {
+   "w": "Volée de marches",
+   "d": "Suite de marches d'un escalier entre deux paliers."
+  },
+  {
+   "w": "Volume 0 (salle de bains)",
+   "d": "Zone de sécurité électrique : l'intérieur de la baignoire ou du receveur de douche. Seuls des appareils en très basse tension (12 V) très étanches y sont permis."
+  },
+  {
+   "w": "Volume 1 (salle de bains)",
+   "d": "Zone de sécurité électrique : au-dessus de la baignoire ou de la douche, jusqu'à 2,25 m de haut. Seuls des appareils en 12 V étanches (et le chauffe-eau, sous conditions) y sont permis."
+  },
+  {
+   "w": "Volume 2 (salle de bains)",
+   "d": "Zone de sécurité électrique : une bande de 60 cm autour du volume 1. On peut y mettre des luminaires et appareils protégés contre l'eau (classe II, IPX4)."
+  }
+ ]
+}
