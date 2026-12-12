@@ -125,6 +125,16 @@ textarea.field { min-height: 260px; resize: vertical; font-size: 16px; line-heig
 .preset b { display: block; font: 800 18px/1.2 var(--display); }
 .preset small { color: var(--ink-2); font-size: 14px; }
 
+/* Photo après la réponse */
+.photo { margin-top: 14px; }
+.photo figure { margin: 0; background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 14px 34px -26px rgba(24, 35, 29, .55); }
+.photo img { display: block; width: 100%; max-height: 240px; object-fit: contain; background: #fff; }
+.photo figcaption { font-size: 13px; color: var(--ink-2); padding: 8px 12px; }
+.nophoto { color: var(--ink-2); font-size: 15px; text-align: center; padding: 12px; border: 1.5px dashed var(--line); border-radius: 14px; }
+.photo-btns { display: flex; gap: 8px; margin-top: 8px; }
+.photo-btns .btn { flex: 1; font-size: 15px; padding: 0 10px; }
+.photo-btns svg { width: 20px; height: 20px; }
+
 /* Jeux */
 .know { height: 6px; border-radius: 3px; background: rgba(24, 35, 29, .1); overflow: hidden; }
 .know i { display: block; height: 100%; background: var(--sun); border-radius: 3px; }
@@ -194,6 +204,7 @@ const icons = {
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lock"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
   reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
 };
 
@@ -388,6 +399,104 @@ const loadPreset = (file, ask) =>
     .then((r) => r.json())
     .then((data) => addList(data, ask))
     .catch(() => toast('Impossible de charger la liste : vérifie ta connexion.'));
+// ---------- Photos ----------
+// Photos Wikipédia choisies à la main pour les mots où elles correspondent bien.
+const PHOTOS = {
+  "Format A0": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/A_size_illustration.svg/500px-A_size_illustration.svg.png", "Formats de papier A"],
+  "Format A1": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/A_size_illustration.svg/500px-A_size_illustration.svg.png", "Formats de papier A"],
+  "Format A3": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/A_size_illustration.svg/500px-A_size_illustration.svg.png", "Formats de papier A"],
+  "Format A4": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/A_size_illustration.svg/500px-A_size_illustration.svg.png", "Formats de papier A"],
+  "Allège": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coussi%C3%A8ge_dessin.svg/500px-Coussi%C3%A8ge_dessin.svg.png", "Allège (architecture)"],
+  "Appui de fenêtre": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Kruisraam01.jpg/500px-Kruisraam01.jpg", "Appui de fenêtre"],
+  "Meneau": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Kruisraam01.jpg/500px-Kruisraam01.jpg", "Meneau"],
+  "Carreau de plâtre": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Gipswandbauplatten.JPG/500px-Gipswandbauplatten.JPG", "Carreau de plâtre"],
+  "Chambranle": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Moravec_422.JPG/500px-Moravec_422.JPG", "Chambranle"],
+  "Comble": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Schloss_Hoensbroek_Kleine_Zolder.jpg/500px-Schloss_Hoensbroek_Kleine_Zolder.jpg", "Comble (architecture)"],
+  "Douche à l'italienne": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Dusche_ohne_Tuer_Walk_in_Dusche_Glasprofi24.jpg/500px-Dusche_ohne_Tuer_Walk_in_Dusche_Glasprofi24.jpg", "Douche à l'italienne"],
+  "Double vitrage retardateur d'effraction": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Igu_fr.svg/500px-Igu_fr.svg.png", "Double vitrage"],
+  "Faux plafond": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Suspended-ceiling-0a.jpg/500px-Suspended-ceiling-0a.jpg", "Faux plafond"],
+  "Gros œuvre": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Bucheimerwegrohbau.jpg/500px-Bucheimerwegrohbau.jpg", "Gros œuvre"],
+  "Joint de dilatation": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Bernartice_%28okres_Bene%C5%A1ov%29%2C_most_p%C5%99es_p%C5%99ehradu%2C_dilatace.jpg/500px-Bernartice_%28okres_Bene%C5%A1ov%29%2C_most_p%C5%99es_p%C5%99ehradu%2C_dilatace.jpg", "Joint de dilatation (sur un pont)"],
+  "Loft": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Loft21.JPG/500px-Loft21.JPG", "Loft"],
+  "Menuiserie extérieure": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Mies_van_der_Rohe_photo_Farnsworth_House_Plano_USA_7.jpg/500px-Mies_van_der_Rohe_photo_Farnsworth_House_Plano_USA_7.jpg", "Menuiserie extérieure"],
+  "Mitigeur thermostatique": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Grifo_termost%C3%A1tico_ba%C3%B1era.jpg/500px-Grifo_termost%C3%A1tico_ba%C3%B1era.jpg", "Mitigeur thermostatique"],
+  "Mur de refend": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Mur_de_refend.jpg/500px-Mur_de_refend.jpg", "Mur de refend"],
+  "Mur porteur": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Chantiers_de_pavillons_individuels_%C3%A0_Ablis_en_2012_08.jpg/500px-Chantiers_de_pavillons_individuels_%C3%A0_Ablis_en_2012_08.jpg", "Mur porteur"],
+  "Niche": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Orsanmichele%2C_base.JPG/500px-Orsanmichele%2C_base.JPG", "Niche (architecture)"],
+  "Paumelle cachée": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Paumelle.JPG/500px-Paumelle.JPG", "Paumelle (ici une paumelle visible)"],
+  "Permis de construire": ["https://upload.wikimedia.org/wikipedia/commons/a/a4/Permis_de_construire_du_centre_commercial_de_la_Part-Dieu_%28Lyon%29%2C_1973.png", "Permis de construire"],
+  "Persienne": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Louver_%28PSF%29.png/500px-Louver_%28PSF%29.png", "Persienne"],
+  "Pignon": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Gelnhausen_-_Fachwerkhaus.jpg/500px-Gelnhausen_-_Fachwerkhaus.jpg", "Pignon (architecture)"],
+  "PLU (plan local d'urbanisme)": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/PGM_de_Barcelona.jpg/500px-PGM_de_Barcelona.jpg", "Plan d'urbanisme"],
+  "Placo hydrofuge": ["https://upload.wikimedia.org/wikipedia/commons/3/3e/Drywall.jpg", "Plaque de plâtre"]
+};
+const wikiPhoto = (w) => {
+  const k = Object.keys(PHOTOS).find((x) => norm(x) === norm(w));
+  return k ? { src: PHOTOS[k][0], cap: `Wikipédia : ${PHOTOS[k][1]}` } : null;
+};
+// Tes propres photos (prises avec le téléphone), rangées dans ce téléphone.
+const photoDb = new Promise((ok) => {
+  try {
+    const r = indexedDB.open('quiz-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('p');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ok(null);
+  } catch (e) {
+    ok(null);
+  }
+});
+const photoKey = (w) => norm(w);
+async function myPhoto(w, val) {
+  const dbp = await photoDb;
+  if (!dbp) return null;
+  return new Promise((ok) => {
+    const tx = dbp.transaction('p', val === undefined ? 'readonly' : 'readwrite');
+    const st = tx.objectStore('p');
+    const r = val === undefined ? st.get(photoKey(w)) : val === null ? st.delete(photoKey(w)) : st.put(val, photoKey(w));
+    r.onsuccess = () => ok(r.result || null);
+    r.onerror = () => ok(null);
+  });
+}
+function shrink(file) {
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 900 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = ko;
+    img.src = URL.createObjectURL(file);
+  });
+}
+// Le cadre photo sous la réponse : ta photo d'abord, sinon celle de Wikipédia.
+async function showPhoto(it) {
+  const box = document.getElementById('photo');
+  if (!box) return;
+  const mine = await myPhoto(it.w);
+  if (document.getElementById('photo') !== box) return;
+  const ph = mine ? { src: mine, cap: 'Ta photo' } : wikiPhoto(it.w);
+  const search = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(it.w.replace(/\s*\(.*\)\s*$/, '') + ' architecture intérieur')}`;
+  box.innerHTML = `${ph ? `<figure><img src="${esc(ph.src)}" alt="Photo : ${esc(it.w)}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${esc(ph.cap)}</figcaption></figure>` : `<div class="nophoto">Pas encore de photo pour ce mot.</div>`}
+    <div class="photo-btns"><label class="btn ghost small">${icons.camera} ${mine ? 'Changer' : 'Ma photo'}<input type="file" accept="image/*" data-photo hidden></label>
+    ${mine ? '<button type="button" class="btn ghost small" data-action="photo-del">Retirer</button>' : `<a class="btn ghost small" href="${search}" target="_blank" rel="noopener">Voir des photos</a>`}</div>`;
+}
+document.addEventListener('change', async (e) => {
+  if (!e.target.matches('[data-photo]') || !e.target.files[0]) return;
+  const it = ui.qs[ui.i].it;
+  try {
+    await myPhoto(it.w, await shrink(e.target.files[0]));
+    toast('Photo enregistrée !');
+  } catch (err) {
+    toast('Impossible de lire cette photo.');
+  }
+  showPhoto(it);
+});
+
 const GAMES = [
   ['qcm', 'Choix multiple', '4 réponses, une seule est juste'],
   ['vf', 'Vrai ou faux', 'ce mot va-t-il avec cette définition ?'],
@@ -516,7 +625,8 @@ function playHtml() {
   }
   app.innerHTML = `<button class="back" data-action="quit">${icons.left} Arrêter</button>
     <div class="progress"><div class="bar"><i style="width:${Math.round((100 * ui.i) / n)}%"></i></div><small>${ui.i + 1} / ${n}</small><small class="score">✓ ${good}</small></div>
-    ${body}${fb}`;
+    ${body}${fb}${q.done ? '<div class="photo" id="photo"></div>' : ''}`;
+  if (q.done) showPhoto(q.it);
   if (q.type === 'ecrire' && !q.done) {
     setFooter(`<button class="btn" data-action="check">Valider</button>`);
     const inp = document.getElementById('typed');
@@ -666,6 +776,9 @@ document.addEventListener('click', (e) => {
   else if (a === 'again') {
     ui.screen = 'setup';
     render();
+  } else if (a === 'photo-del') {
+    if (!confirm('Retirer ta photo pour ce mot ?')) return;
+    myPhoto(ui.qs[ui.i].it.w, null).then(() => showPhoto(ui.qs[ui.i].it));
   } else if (a === 'share-app') {
     const p = db.decks.map(presetOf).find(Boolean);
     shareLink(p ? `${appUrl()}?charger=${p.file}` : appUrl(), 'Mes quiz', 'Une appli pour réviser ses définitions avec des quiz :');
