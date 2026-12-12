@@ -256,17 +256,39 @@ function checkTyped(typed, w) {
   return best <= (len >= 10 ? 2 : len >= 6 ? 1 : 0) ? 'almost' : 'no';
 }
 
+// Les mots qui se ressemblent (mêmes mots dans le nom ou la définition) : de vrais pièges.
+const keyToks = (s) => new Set(norm(s).split(' ').filter((t) => t.length >= 4 && !STOPN.has(t)));
+function closeTo(deck, it, n, ok = () => true) {
+  const wt = keyToks(it.w), dt = keyToks(it.d);
+  const first = norm(it.w)[0];
+  return deck.items
+    .filter((x) => x !== it && ok(x))
+    .map((x) => {
+      let sc = Math.random() * 1.5;
+      for (const t of keyToks(x.w)) if (wt.has(t)) sc += 3;
+      for (const t of keyToks(x.d)) if (dt.has(t)) sc += 1;
+      if (norm(x.w)[0] === first) sc += 0.5;
+      return [x, sc];
+    })
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map((x) => x[0]);
+}
+
 // Texte à trous : on cache un mot important de la définition.
-const STOP = new Set('alors aussi autre autres avant avec avoir cette ceux chaque comme dans depuis donc elle elles entre est être fait faire leur leurs mais même moins notre nous parce pendant peut plus pour quand quelle quelles quels sans selon sera sont sous souvent tous tout toute toutes très une vers votre vous ainsi celle celui dont permet permettant permettent servant utilisé utilisée généralement entre'.split(' '));
+const STOP = new Set('alors aussi autre autres avant avec avoir cette ceux chaque comme dans depuis donc elle elles entre est être fait faire leur leurs mais même moins notre nous parce pendant peut plus pour quand quelle quelles quels sans selon sera sont sous souvent tous tout toute toutes très une vers votre vous ainsi celle celui dont permet permettant permettent servant utilisé utilisée généralement comment encore toujours plusieurs certain certaine certains autour'.split(' '));
+const STOPN = new Set([...STOP].map(norm));
 const isKey = (tok, it) => /^[\p{L}-]{5,}$/u.test(tok) && !STOP.has(tok.toLowerCase()) && !norm(it.w).split(' ').includes(norm(tok));
 function makeHole(deck, it) {
   const toks = it.d.split(/([\s,.;:()«»"!?/]+|['’])/);
-  const idx = toks.map((t, i) => (isKey(t, it) ? i : -1)).filter((i) => i >= 0);
+  // Un mot qui revient deux fois dans la définition donnerait la réponse : on ne le cache pas.
+  const count = (t) => toks.filter((x) => norm(x) === norm(t)).length;
+  const idx = toks.map((t, i) => (isKey(t, it) && count(t) === 1 ? i : -1)).filter((i) => i >= 0);
   if (!idx.length) return null;
   const longest = idx.slice().sort((a, b) => toks[b].length - toks[a].length).slice(0, 3);
   const at = longest[Math.floor(Math.random() * longest.length)];
   const word = toks[at];
-  const seen = new Set([norm(word)]);
+  const seen = new Set([norm(word), ...toks.map(norm), ...norm(it.w).split(' ')]);
   const pool = [];
   for (const x of shuffle(deck.items)) {
     if (x === it) continue;
@@ -278,8 +300,22 @@ function makeHole(deck, it) {
     }
   }
   if (pool.length < 3) return null;
-  const others = shuffle(pool).sort((a, b) => Math.abs(a.length - word.length) - Math.abs(b.length - word.length)).slice(0, 8);
-  const choices = shuffle([word, ...shuffle(others).slice(0, 3)]);
+  // Des pièges qui ressemblent au bon mot : même terminaison, même pluriel, même longueur.
+  const near = new Set(closeTo(deck, it, 12).flatMap((x) => x.d.split(/[\s,.;:()«»"!?/'’]+/)).map(norm));
+  const W = norm(word);
+  const score = (t) => {
+    const n = norm(t);
+    return (n.slice(-3) === W.slice(-3) ? 3 : n.slice(-2) === W.slice(-2) ? 2 : 0)
+      + (/[sx]$/.test(n) === /[sx]$/.test(W) ? 1.5 : -3)
+      + (/e?s?$/.test(n) && n.replace(/s$/, '').endsWith('e') === W.replace(/s$/, '').endsWith('e') ? 0.7 : 0)
+      + (near.has(n) ? 1.5 : 0)
+      - Math.abs(n.length - W.length) * 0.35
+      + (/^\p{Lu}/u.test(t) === /^\p{Lu}/u.test(word) ? 0 : -2)
+      + Math.random() * 1.2;
+  };
+  const sameCase = (t) => (/^\p{Lu}/u.test(word) ? t[0].toUpperCase() : t[0].toLowerCase()) + t.slice(1);
+  const others = pool.map((t) => [t, score(t)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => sameCase(x[0]));
+  const choices = shuffle([word, ...others]);
   return { toks, at, choices, answer: choices.indexOf(word) };
 }
 
@@ -381,7 +417,7 @@ function makeQuestions(deck, list, game, mode) {
     if (game === 'ecrire') return { it, type: 'ecrire', typed: '', hint: false };
     if (game === 'vf') {
       const isTrue = Math.random() < 0.5;
-      const other = shuffle(deck.items.filter((x) => x !== it && x.d !== it.d))[0];
+      const other = shuffle(closeTo(deck, it, 3, (x) => x.d !== it.d))[0];
       return { it, type: 'vf', isTrue: isTrue || !other, shown: isTrue || !other ? it.d : other.d, other: isTrue ? null : other };
     }
     if (game === 'trous') {
@@ -389,7 +425,7 @@ function makeQuestions(deck, list, game, mode) {
       if (h) return { it, type: 'trous', ...h, picked: null };
     }
     const kind = game === 'trous' ? 'def' : mode === 'mix' ? (Math.random() < 0.5 ? 'def' : 'word') : mode;
-    const others = shuffle(deck.items.filter((x) => x !== it && (kind === 'def' ? x.w : x.d) !== (kind === 'def' ? it.w : it.d))).slice(0, 3);
+    const others = shuffle(closeTo(deck, it, 5, (x) => (kind === 'def' ? x.w : x.d) !== (kind === 'def' ? it.w : it.d))).slice(0, 3);
     const choices = shuffle([it, ...others]);
     return { it, type: 'qcm', kind, choices, answer: choices.indexOf(it), picked: null };
   });
