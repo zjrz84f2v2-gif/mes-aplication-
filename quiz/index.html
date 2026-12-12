@@ -411,6 +411,25 @@ function toast(t) {
   toastTimer = setTimeout(() => el.remove(), 2400);
 }
 
+// Une liste envoyée par lien (…/quiz/?liste=…) : on propose de l'ajouter.
+(() => {
+  const raw = new URLSearchParams(location.search).get('liste');
+  if (!raw) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const data = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))));
+    const items = (data.items || []).filter((x) => x && x.w && x.d).map((x) => ({ w: String(x.w), d: String(x.d) }));
+    if (items.length < 2) return;
+    const name = String(data.name || 'Liste reçue');
+    if (db.decks.some((d) => d.name === name && d.items.length === items.length)) return toast('Cette liste est déjà là.');
+    if (!confirm(`Ajouter la liste « ${name} » (${items.length} mots) ?`)) return;
+    db.decks.unshift({ id: uid(), name, items, best: null, createdAt: Date.now() });
+    save();
+    toast(`« ${name} » ajoutée !`);
+  } catch (e) {
+    toast('Ce lien de liste est abîmé.');
+  }
+})();
 render();
 </script>
 </body>
