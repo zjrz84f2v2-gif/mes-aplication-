@@ -133,6 +133,7 @@ textarea.field { min-height: 260px; resize: vertical; font-size: 16px; line-heig
 .nophoto { color: var(--ink-2); font-size: 15px; text-align: center; padding: 12px; border: 1.5px dashed var(--line); border-radius: 14px; }
 .photo-btns { display: flex; gap: 8px; margin-top: 8px; }
 .photo-btns .btn { flex: 1; font-size: 15px; padding: 0 10px; }
+.photo-btns.rev { flex-direction: row-reverse; margin-top: 0; }
 .photo-btns svg { width: 20px; height: 20px; }
 
 /* Jeux */
@@ -205,6 +206,7 @@ const icons = {
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lock"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
   camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
   reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
 };
 
@@ -402,6 +404,44 @@ const loadPreset = (file, ask) =>
 // ---------- Photos ----------
 // Photos Wikipédia choisies à la main pour les mots où elles correspondent bien.
 const PHOTOS = {
+  "Âme alvéolaire": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Castellated_beam.svg/500px-Castellated_beam.svg.png", "Poutre alvéolaire"],
+  "Barreaudage": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Balustrade_in_San_Zeno%2C_Verona.JPG/500px-Balustrade_in_San_Zeno%2C_Verona.JPG", "Garde-corps à barreaux (balustres)"],
+  "Barre de seuil": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/NMP_1780s_House_interior_Door_Sill.JPG/500px-NMP_1780s_House_interior_Door_Sill.JPG", "Seuil de porte"],
+  "Champ d'un plan de travail": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Kitchen_050918_154652.jpg/500px-Kitchen_050918_154652.jpg", "Plan de travail de cuisine"],
+  "Cloison": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Drywall_and_tools.jpg/500px-Drywall_and_tools.jpg", "Cloison en plaques de plâtre"],
+  "Cloison Placostyle": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Drywall_and_tools.jpg/500px-Drywall_and_tools.jpg", "Plaques de plâtre et outils"],
+  "Dalle": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Suspended-slab-formwork.jpg/500px-Suspended-slab-formwork.jpg", "Dalle béton en construction"],
+  "IPN": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/I-Beam_002.JPG/500px-I-Beam_002.JPG", "Poutre en I"],
+  "Jambage": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Panel_door.jpg/500px-Panel_door.jpg", "Jambages d'une porte"],
+  "Jointoiement d'un mur en pierre": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Bundesarchiv_Bild_183-2005-0721-510%2C_Vorpommern%2C_Bau_von_Neusiedlerh%C3%A4usern.jpg/500px-Bundesarchiv_Bild_183-2005-0721-510%2C_Vorpommern%2C_Bau_von_Neusiedlerh%C3%A4usern.jpg", "Maçon qui fait les joints"],
+  "LED": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Led-lampa.jpg/500px-Led-lampa.jpg", "Ampoule LED"],
+  "Linteau": ["https://upload.wikimedia.org/wikipedia/commons/c/c7/Linteau.medieval.png", "Linteau au-dessus d'une porte"],
+  "Volée de marches": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/At_Victoria_and_Albert_Museum_2025_018.jpg/500px-At_Victoria_and_Albert_Museum_2025_018.jpg", "Escalier"],
+  "Mur porteur en parpaings": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Concreteblocks.jpg/500px-Concreteblocks.jpg", "Parpaings"],
+  "Mur porteur traditionnel en pierre": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Belgorod_ua.jpg/500px-Belgorod_ua.jpg", "Mur en pierre"],
+  "Mur porteur à ossature bois + isolant": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Dornstetten-p01_crop.JPG/500px-Dornstetten-p01_crop.JPG", "Structure en bois (colombages)"],
+  "Ouvrant": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Casement_%28PSF%29.jpg/500px-Casement_%28PSF%29.jpg", "Fenêtre avec ouvrant"],
+  "Vantail": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Casement_%28PSF%29.jpg/500px-Casement_%28PSF%29.jpg", "Fenêtre à vantail"],
+  "Dormant": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Casement_window_parts.svg/500px-Casement_window_parts.svg.png", "Les parties d'une fenêtre (le cadre fixe = dormant)"],
+  "Petit bois d'une fenêtre": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Casement_window_parts.svg/500px-Casement_window_parts.svg.png", "Les parties d'une fenêtre (petits bois)"],
+  "Plateau": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/OpenPlanRedBalloon1.jpg/500px-OpenPlanRedBalloon1.jpg", "Grand espace ouvert"],
+  "Porte à galandage": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/POCKET_DOOR_BETWEEN_HALL_AND_DINING_ROOM%2C_IN_OPEN_POSITION_-_Arthur_Marston_House%2C_3575_Seventh_Avenue%2C_San_Diego%2C_San_Diego_County%2C_CA_HABS_CAL%2C37-SANDI%2C21-2.tif/lossy-page1-500px-thumbnail.tif.jpg", "Porte à galandage"],
+  "Rosace": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Chandelier%2C_Glynllifon.jpg/500px-Chandelier%2C_Glynllifon.jpg", "Rosace au plafond avec lustre"],
+  "Solivage": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Joist_%28PSF%29.png/500px-Joist_%28PSF%29.png", "Solives"],
+  "Penthouse": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Rooftop_pool_NYC.jpg/500px-Rooftop_pool_NYC.jpg", "Penthouse avec terrasse"],
+  "Attique": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Rooftop_pool_NYC.jpg/500px-Rooftop_pool_NYC.jpg", "Dernier étage avec terrasse"],
+  "Cimaise": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Wall.svg/500px-Wall.svg.png", "Moulures d'un mur (cimaise à mi-hauteur)"],
+  "Imposte": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Montgomery%27s_Inn_Door.jpg/500px-Montgomery%27s_Inn_Door.jpg", "Imposte vitrée au-dessus d'une porte"],
+  "Élévation": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Axonometric_projection.svg/500px-Axonometric_projection.svg.png", "Vues à plat (élévations)"],
+  "Rampant": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Attic_bedroom.jpg/500px-Attic_bedroom.jpg", "Plafond en pente sous le toit"],
+  "Ragréage": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Self-leveling_concrete.jpg/500px-Self-leveling_concrete.jpg", "Ragréage coulé au sol"],
+  "Échelle 1/20": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Pre_1840_scale_rule_by_Stephen_Norris_Cooper_image_4_of_4.jpg/500px-Pre_1840_scale_rule_by_Stephen_Norris_Cooper_image_4_of_4.jpg", "Règle à échelles"],
+  "Débattement de porte": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Sample_Floorplan.jpg/500px-Sample_Floorplan.jpg", "Plan avec l'ouverture des portes dessinée"],
+  "Façade de meuble": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Home_Kitchen%2C_136_Libby_Lane_on_Lake_Martin%2C_AL.jpg/500px-Home_Kitchen%2C_136_Libby_Lane_on_Lake_Martin%2C_AL.jpg", "Façades de meubles de cuisine"],
+  "Casserolier": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Drawer.agr.jpg/500px-Drawer.agr.jpg", "Tiroir"],
+  "Taquet": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Sektion_support_shelf_pins_and_Utrusta_standard_shelf_pins.jpg/500px-Sektion_support_shelf_pins_and_Utrusta_standard_shelf_pins.jpg", "Taquets d'étagère"],
+  "MOE (maîtrise d'œuvre)": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Architect.png/500px-Architect.png", "Architecte"],
+  "Tablette": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Sill_%28PSF%29.png/500px-Sill_%28PSF%29.png", "Tablette de fenêtre"],
   "Format A0": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/A_size_illustration.svg/500px-A_size_illustration.svg.png", "Formats de papier A"],
   "Format A1": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/A_size_illustration.svg/500px-A_size_illustration.svg.png", "Formats de papier A"],
   "Format A3": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/A_size_illustration.svg/500px-A_size_illustration.svg.png", "Formats de papier A"],
@@ -432,7 +472,7 @@ const PHOTOS = {
 };
 const wikiPhoto = (w) => {
   const k = Object.keys(PHOTOS).find((x) => norm(x) === norm(w));
-  return k ? { src: PHOTOS[k][0], cap: `Wikipédia : ${PHOTOS[k][1]}` } : null;
+  return k ? { src: PHOTOS[k][0], cap: `${PHOTOS[k][1]} · photo Wikipédia` } : null;
 };
 // Tes propres photos (prises avec le téléphone), rangées dans ce téléphone.
 const photoDb = new Promise((ok) => {
@@ -481,9 +521,9 @@ async function showPhoto(it) {
   if (document.getElementById('photo') !== box) return;
   const ph = mine ? { src: mine, cap: 'Ta photo' } : wikiPhoto(it.w);
   const search = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(it.w.replace(/\s*\(.*\)\s*$/, '') + ' architecture intérieur')}`;
-  box.innerHTML = `${ph ? `<figure><img src="${esc(ph.src)}" alt="Photo : ${esc(it.w)}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${esc(ph.cap)}</figcaption></figure>` : `<div class="nophoto">Pas encore de photo pour ce mot.</div>`}
-    <div class="photo-btns"><label class="btn ghost small">${icons.camera} ${mine ? 'Changer' : 'Ma photo'}<input type="file" accept="image/*" data-photo hidden></label>
-    ${mine ? '<button type="button" class="btn ghost small" data-action="photo-del">Retirer</button>' : `<a class="btn ghost small" href="${search}" target="_blank" rel="noopener">Voir des photos</a>`}</div>`;
+  box.innerHTML = `${ph ? `<figure><img src="${esc(ph.src)}" alt="Photo : ${esc(it.w)}" loading="lazy" onerror="if(!this.dataset.r&&this.src.includes('thumb.wikimedia')){this.dataset.r=1;this.src=this.src.replace('https://thumb.wikimedia.org/','https://upload.wikimedia.org/')}else{this.closest('figure').remove()}"><figcaption>${esc(ph.cap)}</figcaption></figure>` : ''}
+    <div class="photo-btns${ph ? '' : ' rev'}"><label class="btn ghost small">${icons.camera} ${mine ? 'Changer' : 'Ma photo'}<input type="file" accept="image/*" data-photo hidden></label>
+    ${mine ? '<button type="button" class="btn ghost small" data-action="photo-del">Retirer</button>' : `<a class="btn ${ph ? 'ghost ' : ''}small" href="${search}" target="_blank" rel="noopener">${icons.image} Voir des photos</a>`}</div>`;
 }
 document.addEventListener('change', async (e) => {
   if (!e.target.matches('[data-photo]') || !e.target.files[0]) return;
