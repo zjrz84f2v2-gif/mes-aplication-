@@ -120,6 +120,11 @@ textarea.field { min-height: 260px; resize: vertical; font-size: 16px; line-heig
 .feedback.bad { background: var(--bad-bg); color: var(--bad); }
 .feedback span { display: block; font-weight: 500; color: var(--ink); margin-top: 4px; }
 
+.preset { display: flex; align-items: center; gap: 12px; margin-top: 12px; background: var(--accent-2); border-radius: var(--radius); padding: 14px 16px; }
+.preset span { flex: 1; min-width: 0; }
+.preset b { display: block; font: 800 18px/1.2 var(--display); }
+.preset small { color: var(--ink-2); font-size: 14px; }
+
 /* Jeux */
 .know { height: 6px; border-radius: 3px; background: rgba(24, 35, 29, .1); overflow: hidden; }
 .know i { display: block; height: 100%; background: var(--sun); border-radius: 3px; }
@@ -188,6 +193,7 @@ const icons = {
   left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lock"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
   reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
 };
 
@@ -334,17 +340,18 @@ function render() {
 }
 
 function homeHtml() {
-  app.innerHTML = `<header class="top"><div style="flex:1;min-width:0"><h1>Mes <span>quiz</span></h1><p class="sub">Donne tes mots et leurs définitions : l’appli te fait réviser.</p></div><button class="icon-btn" data-action="reload" aria-label="Recharger la page">${icons.reload}</button></header>
+  app.innerHTML = `<header class="top"><div style="flex:1;min-width:0"><h1>Mes <span>quiz</span></h1><p class="sub">Donne tes mots et leurs définitions : l’appli te fait réviser.</p></div><button class="icon-btn" data-action="share-app" aria-label="Partager l’appli">${icons.share}</button><button class="icon-btn" data-action="reload" aria-label="Recharger la page">${icons.reload}</button></header>
     ${db.decks.length
       ? `<div class="decks">${db.decks
           .map((d) => {
             const r = readyItems(d).length;
             return `<section class="deck"><div class="deck-head"><b>${esc(d.name)}<small>${d.items.length} mot${d.items.length > 1 ? 's' : ''} · ${r} bien su${r > 1 ? 's' : ''}</small></b>${d.best != null ? `<span class="best">Meilleur : ${d.best} %</span>` : ''}</div>
             <div class="know" role="img" aria-label="${r} mots bien sus sur ${d.items.length}"><i style="width:${Math.round((100 * r) / d.items.length)}%"></i></div>
-            <div class="row"><button class="btn small" data-play="${d.id}" ${d.items.length < 2 ? 'disabled' : ''}>${icons.play} Jouer</button><button class="btn ghost small" data-edit="${d.id}" style="flex:0 0 auto;width:auto">${icons.edit} Modifier</button></div></section>`;
+            <div class="row"><button class="btn small" data-play="${d.id}" ${d.items.length < 2 ? 'disabled' : ''}>${icons.play} Jouer</button><button class="btn ghost small" data-edit="${d.id}" style="flex:0 0 auto;width:auto">${icons.edit} Modifier</button><button class="btn ghost small" data-share="${d.id}" style="flex:0 0 auto;width:52px;padding:0" aria-label="Partager la liste ${esc(d.name)}">${icons.share}</button></div></section>`;
           })
           .join('')}</div>`
-      : `<div class="empty"><b>Aucune liste pour l’instant</b>Touche « Nouvelle liste », colle tes mots avec leur définition, et c’est parti.</div>`}`;
+      : `<div class="empty"><b>Aucune liste pour l’instant</b>Prends une liste toute prête ci-dessous, ou touche « Nouvelle liste » et colle tes mots avec leur définition.</div>`}
+    ${PRESETS.filter((p) => !db.decks.some((d) => presetOf(d) === p)).map((p) => `<div class="preset"><span><b>${esc(p.name)}</b><small>Liste toute prête · ${p.n} mots</small></span><button class="btn small" data-preset="${p.file}" style="width:auto">${icons.plus} Ajouter</button></div>`).join('')}`;
   setFooter(`<button class="btn" data-action="new">${icons.plus} Nouvelle liste</button>`);
 }
 
@@ -373,6 +380,14 @@ function editHtml() {
   if (!d.id) setTimeout(() => document.getElementById('name').focus(), 60);
 }
 
+// Listes toutes prêtes, rangées à côté de l'appli (listes/xxx.json) : tout le monde les a.
+const PRESETS = [{ file: 'architecture-interieur', name: 'Architecture d’intérieur', n: 119 }];
+const presetOf = (d) => PRESETS.find((p) => norm(p.name) === norm(d.name));
+const loadPreset = (file, ask) =>
+  fetch(`listes/${file}.json`, { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((data) => addList(data, ask))
+    .catch(() => toast('Impossible de charger la liste : vérifie ta connexion.'));
 const GAMES = [
   ['qcm', 'Choix multiple', '4 réponses, une seule est juste'],
   ['vf', 'Vrai ou faux', 'ce mot va-t-il avec cette définition ?'],
@@ -553,6 +568,15 @@ document.addEventListener('click', (e) => {
     ui.screen = 'setup';
     return render();
   }
+  if (t('[data-share]')) {
+    const d = db.decks.find((x) => x.id === t('[data-share]').dataset.share);
+    const p = presetOf(d);
+    if (p) return shareLink(`${appUrl()}?charger=${p.file}`, `Quiz : ${d.name}`, `Révise « ${d.name} » (${d.items.length} mots) avec mon appli de quiz :`);
+    const json = JSON.stringify({ name: d.name, items: d.items.map(({ w, d: def }) => ({ w, d: def })) });
+    const code = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return shareLink(`${appUrl()}#liste=${code}`, `Quiz : ${d.name}`, `Révise « ${d.name} » (${d.items.length} mots) avec mon appli de quiz :`);
+  }
+  if (t('[data-preset]')) return loadPreset(t('[data-preset]').dataset.preset, false);
   if (t('[data-edit]')) {
     const d = db.decks.find((x) => x.id === t('[data-edit]').dataset.edit);
     ui.deck = { ...d, items: d.items.slice() };
@@ -642,12 +666,32 @@ document.addEventListener('click', (e) => {
   else if (a === 'again') {
     ui.screen = 'setup';
     render();
+  } else if (a === 'share-app') {
+    const p = db.decks.map(presetOf).find(Boolean);
+    shareLink(p ? `${appUrl()}?charger=${p.file}` : appUrl(), 'Mes quiz', 'Une appli pour réviser ses définitions avec des quiz :');
   } else if (a === 'reload') {
     const u = new URL(location.href);
     u.searchParams.set('r', Date.now());
     location.replace(u.toString());
   }
 });
+
+// ---------- Partager ----------
+const appUrl = () => location.origin + location.pathname;
+async function shareLink(url, title, text) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+    } catch (e) {}
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Lien copié : colle-le dans un message.');
+  } catch (e) {
+    prompt('Copie ce lien :', url);
+  }
+}
 
 let toastTimer;
 function toast(t) {
@@ -664,17 +708,14 @@ function toast(t) {
 // Une liste envoyée par lien (…/quiz/?liste=…) : on propose de l'ajouter.
 (() => {
   const q = new URLSearchParams(location.search);
-  const raw = q.get('liste');
+  const raw = q.get('liste') || new URLSearchParams(location.hash.slice(1)).get('liste');
   const file = q.get('charger');
   if (!raw && !file) return;
   history.replaceState(null, '', location.pathname);
   // ?charger=nom : une liste toute prête rangée à côté de l'appli (listes/nom.json).
   if (file) {
     if (!/^[a-z0-9-]{1,60}$/.test(file)) return;
-    fetch(`listes/${file}.json`, { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((data) => addList(data))
-      .catch(() => toast('Impossible de charger la liste : vérifie ta connexion.'));
+    loadPreset(file, true);
     return;
   }
   try {
@@ -683,13 +724,13 @@ function toast(t) {
     toast('Ce lien de liste est abîmé.');
   }
 })();
-function addList(data) {
+function addList(data, ask = true) {
   {
     const items = (data.items || []).filter((x) => x && x.w && x.d).map((x) => ({ w: String(x.w), d: String(x.d) }));
     if (items.length < 2) return;
     const name = String(data.name || 'Liste reçue');
-    if (db.decks.some((d) => d.name === name && d.items.length === items.length)) return toast('Cette liste est déjà là.');
-    if (!confirm(`Ajouter la liste « ${name} » (${items.length} mots) ?`)) return;
+    if (db.decks.some((d) => norm(d.name) === norm(name))) return toast('Cette liste est déjà là.');
+    if (ask && !confirm(`Ajouter la liste « ${name} » (${items.length} mots) ?`)) return;
     db.decks.unshift({ id: uid(), name, items, best: null, createdAt: Date.now() });
     save();
     render();
