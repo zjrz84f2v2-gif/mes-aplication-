@@ -543,11 +543,11 @@ const GAMES = [
   ['trous', 'Texte à trous', 'trouve le mot qui manque dans la définition'],
   ['ecrire', 'J’écris le mot', ''],
 ];
-const MIN_WRITE = 3;
+const MIN_WRITE = 0; // débloqué pour tout le monde, avec tous les mots
 function setupHtml() {
   const d = ui.deck;
   const r = readyItems(d).length;
-  const size = ui.game === 'ecrire' ? r : d.items.length;
+  const size = d.items.length;
   if (ui.count && ui.count >= size) ui.count = 0;
   app.innerHTML = `<button class="back" data-action="home">${icons.left} Mes quiz</button>
     <h1 style="font:800 30px/1.1 var(--display);margin:6px 0 0">${esc(d.name)}</h1>
@@ -556,7 +556,7 @@ function setupHtml() {
     <div class="modes">
       ${GAMES.map(([k, a, b]) => {
         const locked = k === 'ecrire' && r < MIN_WRITE;
-        const sub = k !== 'ecrire' ? b : locked ? `${icons.lock} Se débloque quand tu as bien réussi ${MIN_WRITE} mots dans les autres jeux (${r} / ${MIN_WRITE})` : `tu écris toi-même les ${r} mots que tu connais bien`;
+        const sub = k !== 'ecrire' ? b : locked ? `${icons.lock} Se débloque quand tu as bien réussi ${MIN_WRITE} mots dans les autres jeux (${r} / ${MIN_WRITE})` : 'tu lis la définition et tu écris le mot toi-même';
         return `<button class="mode" data-game="${k}" aria-pressed="${ui.game === k}" ${locked ? 'disabled' : ''}><i></i><span><b>${a}</b><small>${sub}</small></span></button>`;
       }).join('')}
     </div>
@@ -600,7 +600,7 @@ function startQuiz(list) {
   let pool = list;
   if (!pool) {
     // Les mots les moins connus d'abord, avec un peu de hasard.
-    const base = ui.game === 'ecrire' ? readyItems(d) : d.items;
+    const base = d.items;
     pool = base.map((it) => [it, lvl(d, it) + Math.random() * 1.5]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
     if (ui.count) pool = pool.slice(0, ui.count);
     pool = shuffle(pool);
@@ -684,7 +684,7 @@ function endHtml() {
   const msg = pct === 100 ? 'Parfait, tu connais tout !' : pct >= 80 ? 'Très bien, presque parfait !' : pct >= 50 ? 'Pas mal, encore un petit effort.' : 'Continue, ça va rentrer !';
   app.innerHTML = `<button class="back" data-action="home">${icons.left} Mes quiz</button>
     <div class="result"><div class="big">${good}<small> / ${n}</small></div><p>${msg}</p><p class="sub" style="font-weight:500">${pct} % de bonnes réponses</p></div>
-    ${unlocked > 0 ? `<div class="feedback good" style="text-align:center">+${unlocked} mot${unlocked > 1 ? 's' : ''} bien su${unlocked > 1 ? 's' : ''} : ${readyItems(ui.deck).length >= MIN_WRITE ? 'à écrire toi-même dans « J’écris le mot » !' : `encore ${MIN_WRITE - readyItems(ui.deck).length} pour débloquer « J’écris le mot ».`}</div>` : ''}
+    ${unlocked > 0 ? `<div class="feedback good" style="text-align:center">+${unlocked} mot${unlocked > 1 ? 's' : ''} bien su${unlocked > 1 ? 's' : ''} !</div>` : ''}
     ${wrong.length ? `<div class="mistakes"><h2>À revoir (${wrong.length})</h2>${wrong.map((x) => `<div class="mist"><b>${esc(x.it.w)}</b><span>${esc(x.it.d)}</span></div>`).join('')}</div>` : ''}
     <span class="label" style="text-align:center">Et maintenant ?</span>
     <div class="actions" style="margin-top:0">${wrong.length ? `<button class="btn" data-action="retry-wrong">Refaire seulement mes ${wrong.length} erreur${wrong.length > 1 ? 's' : ''}</button>` : ''}
