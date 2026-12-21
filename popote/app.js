@@ -71,6 +71,11 @@ RECIPES.forEach(r => {
   r.allergens = [...new Set(r.ing.flatMap(x => ING[x.id] ? ING[x.id].al : []))];
   r.traces = [...new Set(r.ing.flatMap(x => ING[x.id] ? ING[x.id].tr : []))].filter(a => !r.allergens.includes(a));
 });
+const RICH = ['lasagnes', 'quiche', 'gratin_dauph', 'hachis', 'tartiflette', 'carbonara', 'croque', 'burger', 'mac_cheese', 'cassoulet', 'bourguignon', 'moussaka', 'falafels', 'brandade', 'chou_fleur', 'blanquette', 'petit_sale', 'pizza', 'quesadillas', 'butter_chicken', 'gnocchi_sauge', 'pates_four', 'gyros'];
+RECIPES.forEach(r => { if (RICH.includes(r.id)) r.tags.push('gras'); });
+const isRich = r => r.tags.includes('gras');
+const FAT = [['libre', 'Pas de limite', 'Je mange de tout, sans compter', '🍟', 99], ['moins', 'Un peu moins gras', 'Plats riches 2 fois par semaine maximum', '🥗', 2], ['peu', 'Moins gras', 'Plat riche 1 fois par semaine maximum', '🌿', 1], ['aucun', 'Le plus léger possible', 'Aucun plat riche', '🥦', 0]];
+const fatLimit = () => (FAT.find(f => f[0] === S.prof.fat) || FAT[0])[4];
 const REC = Object.fromEntries(RECIPES.map(r => [r.id, r]));
 const ALG = Object.fromEntries(ALLERGENS.map(a => [a[0], a]));
 
@@ -79,7 +84,7 @@ const KEY = 'popote-v1';
 const DEFAULT = () => ({
   v: 1, onboarded: false, name: '',
   prof: { period: 'sem', amount: 60, preset: 60, store: '', storeDetail: '', adults: 2, kids: 0, diet: 'none', likes: [], dislikes: [], manual: [], allergies: [], strict: false,
-    days: 7, weekdays: [0, 1, 2, 3, 4, 5, 6], meals: ['midi', 'soir'], tWeek: 30, tWeekend: 60, level: 2, equip: ['p', 'f', 'mo'], staples: ['huile_o', 'huile', 'farine', 'sucre', 'moutarde', 'cumin', 'paprika', 'herbes_p', 'muscade'], leftovers: true },
+    days: 7, weekdays: [0, 1, 2, 3, 4, 5, 6], meals: ['midi', 'soir'], tWeek: 30, tWeekend: 60, level: 2, equip: ['p', 'f', 'mo'], fat: 'libre', staples: ['huile_o', 'huile', 'farine', 'sucre', 'moutarde', 'cumin', 'paprika', 'herbes_p', 'muscade'], leftovers: true },
   plan: null, favs: [], checked: {}, owned: {}, extra: [], pantry: [], spend: [], history: [], theme: 'auto'
 });
 let S;
@@ -121,6 +126,24 @@ function recipeFits(r) {
   return true;
 }
 const eligible = () => RECIPES.filter(recipeFits);
+function poolAdvice() {
+  if (!S.plan) return '';
+  const p = S.prof, el = eligible(), need = S.plan.slots.filter(s => !s.rest).length;
+  const inTime = el.filter(r => r.time <= p.tWeek).length;
+  if (el.length >= need && inTime >= Math.min(need, 10)) return '';
+  const why = [];
+  const byEx = RECIPES.length - RECIPES.filter(recipeAllowed).length;
+  const byLvl = RECIPES.filter(r => recipeAllowed(r) && r.diff > p.level).length;
+  const byEq = RECIPES.filter(r => recipeAllowed(r) && r.diff <= p.level && r.eq.some(e => !p.equip.includes(e))).length;
+  if (byEx) why.push([byEx, 'à cause des aliments exclus ou du régime', 'avers']);
+  if (byLvl) why.push([byLvl, 'à cause du niveau en cuisine', 'plan']);
+  if (byEq) why.push([byEq, "à cause de l'équipement", 'plan']);
+  if (inTime < 10) why.push([el.length - inTime, `parce qu'elles prennent plus de ${p.tWeek} min (temps max en semaine)`, 'plan']);
+  return `<div class="card" style="background:var(--yel);color:#2B1B10"><b style="font:600 18px var(--f1)">Seulement ${el.length} recettes possibles</b>
+    <p style="margin:6px 0">Avec tes réglages, ${inTime} recettes tiennent en ${p.tWeek} min. C'est pour ça que certains plats reviennent. Recettes écartées :</p>
+    <ul style="margin:0 0 8px;padding-left:20px">${why.filter(w => w[0] > 0).map(w => `<li>${w[0]} ${w[1]}</li>`).join('')}</ul>
+    <div class="acts">${[...new Set(why.map(w => w[2]))].map(g => `<button class="btn small sec" data-a="edit" data-v="${g}">${g === 'avers' ? 'Revoir mes exclusions' : 'Revoir temps, niveau, équipement'}</button>`).join('')}</div></div>`;
+}
 const traceWarn = r => r.traces.filter(a => S.prof.allergies.includes(a));
 
 /* pantry */
@@ -138,23 +161,38 @@ function score(r, ctx) {
   const likes = S.prof.likes;
   s += r.tags.filter(t => likes.includes(t)).length * 1.3;
   if (S.favs.includes(r.id)) s += 1.6;
+  if (fatLimit() < 99 && r.tags.includes('leger')) s += 1;
   const pm = ctx.pantry || {};
   const exp = new Set(expiring().map(p => p.ing));
   r.ing.forEach(x => { if (exp.has(x.id)) s += 3; else if (pm[x.id]) s += 0.4; });
   const over = perPortion(r) - ctx.target;
   if (over > 0) s -= over * 1.6;
-  const used = ctx.used[r.id] || 0; s -= used * 6;
+  const used = ctx.used[r.id] || 0; s -= used * 8;
+  if ((ctx.recent || []).includes(r.id)) s -= 12;
+  const f = fam(r), same = (ctx.fams || []).filter(x => x === f).length;
+  if (f !== 'autre') s -= same * 2.5;
+  if ((ctx.fams || []).slice(-1)[0] === f && f !== 'autre') s -= 2;
   if (ctx.lastProt && prot(r) && prot(r) === ctx.lastProt) s -= 1.5;
   return s;
 }
 function prot(r) { for (const t of ['poulet', 'boeuf', 'porc', 'poisson', 'fdm']) if (r.tags.includes(t)) return t; return r.tags.includes('legumineuse') ? 'leg' : 'veg'; }
+function fam(r) { for (const t of ['pates', 'riz', 'soupe', 'salade', 'pdt', 'streetfood']) if (r.tags.includes(t)) return t; return 'autre'; }
 function pickRecipe(pool, ctx, tmax, exclude = []) {
-  let c = pool.filter(r => r.time <= tmax && !exclude.includes(r.id));
-  if (!c.length) c = pool.filter(r => !exclude.includes(r.id));
+  const base = pool.filter(r => !exclude.includes(r.id));
+  const u = r => ctx.used[r.id] || 0;
+  // 1) jamais servi et dans le temps  2) jamais servi, un peu plus long  3) le moins servi dans le temps  4) n'importe lequel
+  const tiers = [r => !u(r) && r.time <= tmax, r => !u(r) && r.time <= tmax + 15, r => r.time <= tmax, () => true];
+  let c = [];
+  for (const f of tiers) { c = base.filter(f); if (c.length) break; }
   if (!c.length) c = pool;
   let best = null, bs = -1e9;
   c.forEach(r => { const s = score(r, ctx); if (s > bs) { bs = s; best = r; } });
   return best;
+}
+function note(ctx, r) {
+  ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; ctx.lastProt = prot(r);
+  ctx.recent = [...(ctx.recent || []), r.id].slice(-6);
+  ctx.fams = [...(ctx.fams || []), fam(r)].slice(-4);
 }
 function mealTarget(nDays) {
   const p = S.prof; let slots = 0;
@@ -175,12 +213,16 @@ function buildPlan(start, days, forced) {
     for (const m of ['midi', 'soir']) {
       if (!p.meals.includes(m)) continue;
       if (m === 'midi' && pending) { slots.push({ id: uid(), d: ymd(d), m, r: pending, n, rest: true }); pending = null; continue; }
+      const wk = Math.floor(i / 7); ctx.rich = ctx.rich || {};
+      const full = (ctx.rich[wk] || 0) >= fatLimit();
+      const slotPool = full ? pool.filter(x => !isRich(x)) : pool;
       let r = forced ? REC[forced[fi++ % forced.length]] : null;
-      if (!r || !recipeFits(r)) r = pickRecipe(pool, ctx, tmax);
+      if (!r || !recipeFits(r) || (full && isRich(r))) r = pickRecipe(slotPool.length ? slotPool : pool, ctx, tmax);
+      if (isRich(r)) ctx.rich[wk] = (ctx.rich[wk] || 0) + 1;
       const s = { id: uid(), d: ymd(d), m, r: r.id, n };
       const nd = addDays(d, 1);
       if (m === 'soir' && p.leftovers && p.meals.includes('midi') && i + 1 < days && p.weekdays.includes(wd(nd)) && r.tags.includes('restes')) { s.n = n * 2; s.double = true; pending = r.id; }
-      slots.push(s); ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; ctx.lastProt = prot(r);
+      slots.push(s); note(ctx, r);
     }
     if (pending && !p.meals.includes('midi')) pending = null;
   }
@@ -194,11 +236,11 @@ function buildPlan(start, days, forced) {
     for (const s of cand) {
       const cur = perPortion(REC[s.r]);
       const used = slots.map(x => x.r);
-      const cheaper = pool.filter(r => perPortion(r) < cur - 0.25 && !used.includes(r.id));
+      const cheaper = pool.filter(r => perPortion(r) < cur - 0.25 && !used.includes(r.id) && (isRich(REC[s.r]) || !isRich(r) || fatLimit() >= 99));
       if (!cheaper.length) continue;
       const tmax = wd(parse(s.d)) >= 5 ? p.tWeekend : p.tWeek;
       const r = pickRecipe(cheaper, ctx, tmax);
-      setSlotRecipe(slots, s, r.id); done = true; break;
+      ctx.used[s.r] = Math.max(0, (ctx.used[s.r] || 1) - 1); setSlotRecipe(slots, s, r.id); ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; done = true; break;
     }
     if (!done) break;
   }
@@ -238,6 +280,16 @@ function fixPlanAfterProfileChange() {
     }
   });
   S.plan.slots = S.plan.slots.filter(s => recipeAllowed(REC[s.r]));
+  const lim = fatLimit();
+  if (lim < 99) {
+    const start = parse(S.plan.start), cnt = {};
+    S.plan.slots.filter(s => !s.rest).sort((a, b) => a.d < b.d ? -1 : 1).forEach(s => {
+      const wk = Math.floor((parse(s.d) - start) / 864e5 / 7);
+      if (!isRich(REC[s.r])) return;
+      cnt[wk] = (cnt[wk] || 0) + 1;
+      if (cnt[wk] > lim) { const lp = pool.filter(r => !isRich(r)); const r = pickRecipe(lp.length ? lp : pool, ctx, wd(parse(s.d)) >= 5 ? S.prof.tWeekend : S.prof.tWeek, [s.r]); if (r && !isRich(r)) { setSlotRecipe(S.plan.slots, s, r.id); ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; changed++; } }
+    });
+  }
   return changed;
 }
 
@@ -343,9 +395,9 @@ async function keepAwake(on) {
 function applyTheme() { const r = document.documentElement; if (S.theme === 'auto') r.removeAttribute('data-theme'); else r.dataset.theme = S.theme; }
 
 /* ---------- onboarding ---------- */
-const OB_ALL = ['welcome', 'budget', 'store', 'foyer', 'likes', 'avers', 'allerg', 'plan1', 'plan2', 'plan3', 'plan4'];
-const OB_STEP = { budget: 1, store: 2, foyer: 3, likes: 4, avers: 5, allerg: 5, plan1: 6, plan2: 6, plan3: 6, plan4: 6 };
-const EDIT_GROUPS = { budget: ['budget'], store: ['store'], foyer: ['foyer'], likes: ['likes'], avers: ['avers', 'allerg'], plan: ['plan1', 'plan2', 'plan3', 'plan4'] };
+const OB_ALL = ['welcome', 'budget', 'store', 'foyer', 'likes', 'sante', 'avers', 'allerg', 'plan1', 'plan2', 'plan3', 'plan4'];
+const OB_STEP = { budget: 1, store: 2, foyer: 3, likes: 4, sante: 4, avers: 5, allerg: 5, plan1: 6, plan2: 6, plan3: 6, plan4: 6 };
+const EDIT_GROUPS = { budget: ['budget'], store: ['store'], foyer: ['foyer'], likes: ['likes', 'sante'], avers: ['avers', 'allerg'], plan: ['plan1', 'plan2', 'plan3', 'plan4'] };
 function startOnboarding() { ui.seq = OB_ALL; ui.i = 0; ui.edit = false; render(); }
 function editGroup(g) { ui.seq = EDIT_GROUPS[g]; ui.i = 0; ui.edit = true; ui.editBefore = JSON.stringify(S.prof); render(); }
 const opt = (act, v, on, em, title, sub, extra = '') => `<button class="opt ${on ? 'on' : ''}" data-a="${act}" data-v="${esc(v)}" aria-pressed="${on}" ${extra}>${em ? `<span class="em" aria-hidden="true">${em}</span>` : ''}<span><b>${esc(title)}</b>${sub ? `<small class="mut">${esc(sub)}</small>` : ''}</span><span class="ck">${on ? I('check') : ''}</span></button>`;
@@ -375,6 +427,8 @@ function obScreen(k) {
       <h3>Ton régime</h3><div class="chips">${DIETS.map(([v, l, e]) => `<button class="chip ${p.diet === v ? 'on' : ''}" data-a="diet" data-v="${v}" aria-pressed="${p.diet === v}">${e} ${esc(l)}</button>`).join('')}</div>
       ${p.diet === 'halal' ? '<p class="est">La viande doit être achetée certifiée halal : l\'appli retire le porc et l\'alcool des recettes.</p>' : ''}
       <h3>Tes envies</h3><div class="opts g3">${LIKES.map(([e, l, t]) => `<button class="opt col ${p.likes.includes(t) ? 'on' : ''}" data-a="like" data-v="${t}" aria-pressed="${p.likes.includes(t)}"><span style="font-size:28px" aria-hidden="true">${e}</span><b>${esc(l)}</b></button>`).join('')}</div>`;
+    case 'sante': return `<h2>Tu veux manger moins gras ?</h2><p class="mut">Les plats riches (gratins, fromage fondu, crème, friture, charcuterie…) seront limités dans ton planning. Les plats légers seront proposés plus souvent.</p>
+      <div class="opts">${FAT.map(([v, t, sub, e]) => opt('fat', v, (p.fat || 'libre') === v, e, t, sub)).join('')}</div>`;
     case 'avers': return aversScreen();
     case 'allerg': return `<h2>Allergies ou intolérances ?</h2><p class="mut">Les recettes qui en contiennent, même en ingrédient secondaire ou dans une sauce, ne te seront jamais proposées.</p>
       <div class="opts g2">${ALLERGENS.map(([v, l, e]) => opt('alg', v, p.allergies.includes(v), e, l, '')).join('')}</div>
@@ -457,7 +511,7 @@ function slotCard(s, opts = {}) {
     <div class="lab"><span>${s.m === 'midi' ? '☀️ Midi' : '🌙 Soir'}${s.rest ? ' · <span class="tag m">Restes de la veille</span>' : s.double ? ' · <span class="tag y">En double pour demain midi</span>' : ''}</span></div>
     <button class="rc" data-a="open" data-v="${r.id}" data-slot="${s.id}" style="background:none;border:0;padding:0">
       <div class="photo">${img(r)}</div>
-      <div class="grow"><b>${esc(r.name)}</b><div class="meta"><span>${I('clock')} ${s.rest ? '5 min' : r.time + ' min'}</span><span>${fmtNum(s.n)} part${s.n > 1 ? 's' : ''}</span><span>${s.rest ? 'déjà payé' : '≈ ' + eur(cost)}</span></div></div>
+      <div class="grow"><b>${esc(r.name)}</b><div class="meta">${isRich(r) ? '<span class="tag p">riche</span>' : ''}<span>${I('clock')} ${s.rest ? '5 min' : r.time + ' min'}</span><span>${fmtNum(s.n)} part${s.n > 1 ? 's' : ''}</span><span>${s.rest ? 'déjà payé' : '≈ ' + eur(cost)}</span></div></div>
     </button>
     ${opts.actions ? `<div class="acts">${s.rest ? '' : `<button class="btn small sec" data-a="swap" data-v="${s.id}">${I('swap')} Remplacer</button>`}
       <button class="ib ${fav ? 'on' : ''}" data-a="fav" data-v="${r.id}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-pressed="${fav}">${I('heart')}</button>
@@ -518,6 +572,7 @@ function planScreen() {
     <div class="head"><div><h1>Planning</h1><p class="mut">Du ${start.getDate()} ${MONTHS[start.getMonth()]} au ${end.getDate()} ${MONTHS[end.getMonth()]}</p></div><button class="ib" data-a="regen" aria-label="Refaire tout le planning">${I('refresh')}</button></div>
     <div class="card"><div class="row between"><b>${pl.slots.filter(s => !s.rest).length} plats · ${pl.slots.length} repas</b><b>≈ ${eur(cost)} / ${eur0(budget)}</b></div><div class="bar ${over ? 'over' : ''}" style="margin-top:8px"><i style="width:${Math.min(100, cost / budget * 100)}%"></i></div>
       <p class="est" style="margin-top:6px">${over ? 'Au-dessus du budget : remplace un plat par une recette moins chère (bouton Remplacer).' : 'Dans ton budget.'} Coût des ingrédients utilisés, estimé.</p></div>
+    ${poolAdvice()}
     <div class="days" role="tablist" aria-label="Jours">${dates.map(d => { const x = parse(d); return `<button role="tab" aria-selected="${d === day}" class="${d === day ? 'on' : ''} ${d === t ? 'today' : ''}" data-a="day" data-v="${d}"><span>${DAYS_S[x.getDay()]}</span><b>${x.getDate()}</b></button>`; }).join('')}</div>
     <h2>${longDate(parse(day))}${day === t ? " · aujourd'hui" : ''}</h2>
     ${slots.length ? slots.sort((a, b) => a.m < b.m ? -1 : 1).map(s => slotCard(s, { actions: true })).join('') : '<p class="mut">Pas de repas prévu ce jour-là.</p>'}
@@ -525,12 +580,13 @@ function planScreen() {
     <hr><button class="btn yel full" data-a="newplan">Nouveau planning à partir d'aujourd'hui</button>
   </div>`;
 }
-const REC_FILTERS = [['tout', 'Tout'], ['favs', '♥ Favoris'], ['rapide', '⚡ Rapide'], ['budget', '🪙 Petit prix'], ['vege', '🥕 Végé'], ['soupe', '🍲 Soupes'], ['pates', '🍝 Pâtes'], ['four', '♨️ Au four']];
+const REC_FILTERS = [['tout', 'Tout'], ['favs', '♥ Favoris'], ['rapide', '⚡ Rapide'], ['budget', '🪙 Petit prix'], ['vege', '🥕 Végé'], ['leger', '🌿 Léger'], ['soupe', '🍲 Soupes'], ['pates', '🍝 Pâtes'], ['four', '♨️ Au four']];
 function recipeList() {
   const q = norm(ui.recQ), f = ui.recF;
   let list = RECIPES.filter(recipeAllowed);
   if (q) list = list.filter(r => norm(r.name).includes(q) || r.ing.some(x => ING[x.id].keys.some(k => k.includes(q))));
   if (f === 'favs') list = list.filter(r => S.favs.includes(r.id));
+  else if (f === 'leger') list = list.filter(r => !isRich(r) && r.tags.includes('leger'));
   else if (f === 'budget') list = list.filter(r => perPortion(r) <= 2);
   else if (f === 'vege') list = list.filter(r => !r.ing.some(x => /[mpfc]/.test(ING[x.id].flags)));
   else if (f !== 'tout') list = list.filter(r => r.tags.includes(f));
@@ -605,7 +661,7 @@ function profileScreen() {
     ${row('budget', '💶', 'Budget', `${eur0(p.amount)} par ${p.period === 'mois' ? 'mois' : 'semaine'}`)}
     ${row('store', '🏪', 'Magasin', esc(p.store || 'à choisir') + (p.storeDetail ? ' · ' + esc(p.storeDetail) : ''))}
     ${row('foyer', '👨‍👩‍👧', 'Foyer', `${p.adults} adulte${p.adults > 1 ? 's' : ''}${p.kids ? ` · ${p.kids} enfant${p.kids > 1 ? 's' : ''}` : ''}`)}
-    ${row('likes', '😋', 'Goûts & régime', `${esc(diet ? diet[1] : '')} · ${p.likes.length} envie${p.likes.length > 1 ? 's' : ''}`)}
+    ${row('likes', '😋', 'Goûts, régime & gras', `${esc(diet ? diet[1] : '')} · ${p.likes.length} envie${p.likes.length > 1 ? 's' : ''} · ${(FAT.find(f => f[0] === (p.fat || 'libre')) || FAT[0])[1].toLowerCase()}`)}
     ${row('avers', '🚫', 'Exclusions & allergies', `${exN} aliment${exN > 1 ? 's' : ''} exclu${exN > 1 ? 's' : ''} · ${p.allergies.length ? p.allergies.map(a => ALG[a][1]).join(', ') : 'aucune allergie'}`)}
     ${row('plan', '🗓️', 'Organisation', `${p.days} jours · ${p.meals.join(' + ')} · ${p.tWeek} min en semaine`)}
     <h2>Mes dépenses</h2>
@@ -637,7 +693,7 @@ function recipeOverlay(o) {
     <div class="photo hero">${img(r, true)}<div class="tb"><button class="ib" data-a="close" aria-label="Fermer">${I('back')}</button><button class="ib ${fav ? 'on' : ''}" data-a="fav" data-v="${r.id}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-pressed="${fav}">${I('heart')}</button></div><a class="credit" href="${commonsPage(r)}" target="_blank" rel="noopener">Photo : Wikimedia Commons ↗</a></div>
     <div class="stack" style="margin-top:16px">
       <h1>${esc(r.name)}</h1>
-      <div class="chips"><span class="tag y">${I('clock')} ${r.prep} min de préparation${r.cook ? ' + ' + r.cook + ' min de cuisson' : ''}</span><span class="tag">${['', 'Facile', 'Moyen', 'Plus long'][r.diff]}</span><span class="tag m">≈ ${eur(recipeCost(r, n))} pour ${fmtNum(n)} · ${eur(perPortion(r))}/pers.</span></div>
+      <div class="chips"><span class="tag y">${I('clock')} ${r.prep} min de préparation${r.cook ? ' + ' + r.cook + ' min de cuisson' : ''}</span><span class="tag">${['', 'Facile', 'Moyen', 'Plus long'][r.diff]}</span>${isRich(r) ? '<span class="tag p">Plat riche</span>' : r.tags.includes('leger') ? '<span class="tag m">Léger</span>' : ''}<span class="tag m">≈ ${eur(recipeCost(r, n))} pour ${fmtNum(n)} · ${eur(perPortion(r))}/pers.</span></div>
       ${r.allergens.length ? `<p><b>Contient :</b> ${r.allergens.map(a => ALG[a][1]).join(', ')}</p>` : '<p class="mut">Aucun des 14 allergènes majeurs dans les ingrédients.</p>'}
       ${tw.length ? `<div class="soft" style="background:var(--pink);color:#2B1B10"><b>⚠️ Attention :</b> selon la marque, un ingrédient peut contenir des traces de ${tw.map(a => ALG[a][1].toLowerCase()).join(', ')}. Vérifie l'étiquette.</div>` : ''}
       <div class="row between"><h2>Ingrédients</h2><div class="stepper"><button class="ib" data-a="rpor" data-v="-1" aria-label="Une part de moins">${I('minus')}</button><b style="font-size:22px">${fmtNum(n)}</b><button class="ib" data-a="rpor" data-v="1" aria-label="Une part de plus">${I('plus')}</button></div></div>
@@ -668,7 +724,7 @@ function swapSheet(o) {
   return `<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Remplacer"><div class="inner">
     <div class="row between"><h2>Remplacer « ${esc(cur.name)} »</h2><button class="ib" data-a="close" aria-label="Fermer">${I('x')}</button></div>
     <div><label class="sr" for="swq">Chercher une recette</label><input type="search" id="swq" value="${esc(o.q || '')}" placeholder="Chercher une recette précise" autocomplete="off"></div>
-    <div class="stack" style="gap:10px" id="swlist">${list.map(r => { const d = recipeCost(r, s.n) - cc; return `<button class="card rc" data-a="doswap" data-v="${r.id}" style="padding:8px"><div class="photo" style="width:64px;height:64px">${img(r)}</div><div class="grow"><b>${esc(r.name)}</b><div class="meta"><span>${r.time} min</span><span style="font-weight:800;color:${d < 0 ? 'var(--ok)' : 'var(--warn)'}">${d < 0 ? '−' + eur(-d) : '+' + eur(d)}</span></div></div></button>`; }).join('') || '<p class="mut">Aucune recette trouvée.</p>'}</div>
+    <div class="stack" style="gap:10px" id="swlist">${list.map(r => { const d = recipeCost(r, s.n) - cc; return `<button class="card rc" data-a="doswap" data-v="${r.id}" style="padding:8px"><div class="photo" style="width:64px;height:64px">${img(r)}</div><div class="grow"><b>${esc(r.name)}</b><div class="meta">${isRich(r) ? '<span class="tag p">riche</span>' : ''}<span>${r.time} min</span><span style="font-weight:800;color:${d < 0 ? 'var(--ok)' : 'var(--warn)'}">${d < 0 ? '−' + eur(-d) : '+' + eur(d)}</span></div></div></button>`; }).join('') || '<p class="mut">Aucune recette trouvée.</p>'}</div>
     ${q ? '' : `<button class="btn sec" data-a="moreswap">${I('refresh')} Autres idées</button>`}
   </div></div>`;
 }
@@ -773,6 +829,7 @@ document.addEventListener('click', e => {
     case 'store': p.store = v; { const d = $('#sdet'); if (d) p.storeDetail = d.value; } break;
     case 'cnt': { const [k, d] = v.split(':'); p[k] = Math.max(k === 'adults' ? 1 : 0, Math.min(12, p[k] + +d)); } break;
     case 'diet': p.diet = v; break;
+    case 'fat': p.fat = v; break;
     case 'like': toggle(p.likes, v); break;
     case 'avcat': ui.avCat = v; break;
     case 'dis': toggle(p.dislikes, v); break;
