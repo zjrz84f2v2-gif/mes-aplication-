@@ -51,6 +51,90 @@ ING_RAW.trim().split('\n').forEach(l => {
   ING[id] = { id, name, aisle, unit: pcu ? 'pc' : unit, pcu, pq: +pq, pl, price: +price, al: al ? al.split(',') : [], tr: tr ? tr.split(',') : [],
     keys: [norm(name), ...(aka ? aka.split(',').map(norm) : [])], flags: flags || '' };
 });
+// Prix indicatifs par paquet. Les prix saisis par le foyer restent prioritaires.
+function stock(category, aisle, rows, flags='', al=[], aliases=[], unit='g', traces=[]) {
+  for (const row of rows.split(';')) {
+    const [id,name,size,price,protein] = row.split('|');
+    const pq = Number(size);
+    ING[id] = {id,name,aisle,unit,pq,pl:pq+' '+unit,price:+price,al,tr:traces,flags,
+      keys:[name,...aliases].map(norm)};
+    if (protein) extraProtein[id] = +protein;
+    offer(category,name);
+  }
+}
+function offer(cat, label) {
+  if (!AVERSIONS[cat].split(', ').some(v=>norm(v)===norm(label))) AVERSIONS[cat] += ', '+label;
+}
+const extraProtein = {};
+stock('Laitiers & œufs','fr','comte|Comté|200|3.39|0.27;bleu|Bleu|150|2.4|0.2;gouda|Gouda|200|2.69|0.24;ricotta|Ricotta|250|1.89|0.09;brie|Brie|200|2.45|0.18;tomme|Tomme|200|3.2|0.23;camembert|Camembert|250|2.69|0.2;halloumi|Halloumi|225|3.8|0.22','l',['lait'],['fromage','lait']);
+stock('Laitiers & œufs','cr','fleurette|Crème fleurette|200|1.49;legere|Crème légère|200|1.15;semi|Crème semi-épaisse|200|1.25','l',['lait'],['crème','lait'],'ml');
+stock('Sauces & condiments','mo','soja_c|Crème de soja|200|1.35','',['soja'],['soja','crème'],'ml');
+stock('Sauces & condiments','mo','avoine_c|Crème d’avoine|200|1.69','',['gluten'],['avoine','crème'],'ml');
+stock('Sauces & condiments','mo','riz_c|Crème de riz|200|1.89','',[],['riz','crème'],'ml');
+stock('Féculents & céréales','fe','farfalle|Farfalle|500|1.25|0.12;rigatoni|Rigatoni|500|1.35|0.12;orzo|Orzo|500|1.49|0.12;coquillettes|Coquillettes|500|0.89|0.12;linguine|Linguine|500|1.29|0.12;torsades|Torsades|500|0.99|0.12;conchiglie|Conchiglie|500|1.4|0.12','',['gluten'],['pâtes','blé']);
+stock('Féculents & céréales','cr','poeler|Gnocchis à poêler|400|2.15|0.04','',['gluten'],['gnocchi','blé'], 'g',['oeufs','lait']);
+stock('Féculents & céréales','fe','riz_cuit|Riz complet précuit|250|1.39|0.026;quinoa_cuit|Quinoa précuit|250|1.89|0.04;millet|Millet précuit|250|2.1|0.035;sarrasin|Sarrasin précuit|250|1.99|0.035');
+for(const id of ['riz_cuit','quinoa_cuit','millet','sarrasin']) ING[id].keys.push(ING[id].keys[0].split(' ')[0]);
+stock('Viandes','bo','agneau|Agneau émincé|300|6.9|0.2;lapin|Filets de lapin|300|6.5|0.21;pintade|Filets de pintade|300|5.89|0.22;canard_f|Aiguillettes de canard|300|5.5|0.22;veau_f|Escalopes de veau|300|6.95|0.21;roti_b|Rosbif cuit|160|3.79|0.26','m',[],['viande']);
+stock('Viandes','ch','roti_p|Rôti de porc cuit|160|2.85|0.22;bayonne|Jambon de Bayonne|100|3.25|0.26','mp',[],['viande','porc']);
+for(const [id,n] of Object.entries({agneau:'agneau',lapin:'lapin',pintade:'pintade',canard_f:'canard',veau_f:'veau',roti_b:'bœuf',bayonne:'jambon'})) ING[id].keys.push(norm(n));
+for(const id of ['pintade','canard_f']) ING[id].keys.push('volaille');
+stock('Poissons & fruits de mer','co','sardine|Sardines|120|1.55|0.24;maquereau|Maquereau|120|1.75|0.23;truite|Truite fumée|120|4.29|0.22','f',['poisson'],['poisson']);
+ING.truite.aisle='po'; ING.truite.keys.push('truite');
+stock('Légumes','fl','radis|Radis|200|1.2;betterave|Betterave cuite|500|1.5;mache|Mâche|125|1.39;roquette|Roquette|125|1.49;fenouil|Fenouil|300|1.45;endive|Endives|500|1.75;chou_r|Chou rouge|500|1.35');
+ING.betterave.keys.push('betterave'); ING.chou_r.keys.push('chou');
+stock('Légumes','co','artichaut|Cœurs d’artichaut|200|2.29;asperge|Asperges|200|2.39;poivron_g|Poivrons grillés|200|2.25');
+ING.artichaut.keys.push('artichaut'); ING.poivron_g.keys.push('poivron');
+stock('Légumineuses','co','noir|Haricots noirs|240|1.09|0.08;feve|Fèves|240|1.35|0.07;flageolet|Flageolets|240|1.15|0.06;lentille_b|Lentilles cuites|240|0.95|0.08');
+ING.lentille_b.keys.push('lentille');
+stock('Fruits','fl','kiwi|Kiwi|300|1.89;mangue|Mangue|350|2.19;fraise|Fraises|250|2.95;raisin|Raisin|500|2.49;peche|Pêche|500|2.35;abricot|Abricots|500|2.75;ananas|Ananas|500|2.5;myrtille|Myrtilles|125|2.2');
+stock('Herbes & épices','fl','aneth|Aneth|20|1.29;ciboulette|Ciboulette|20|1.15;estragon|Estragon|20|1.39;thym|Thym|20|1.05');
+offer('Herbes & épices','Herbes');
+for(const id of ['persil','herbes_p','aneth','ciboulette','estragon','thym','menthe','basilic','sauge','coriandre','origan']) ING[id].keys.push(norm('herbes'));
+offer('Poissons & fruits de mer','Poisson pané');
+stock('Fruits secs & graines','ep','chia|Graines de chia|150|2.25;courge_g|Graines de courge|150|2.25;tournesol|Graines de tournesol|150|1.49;lin|Graines de lin|150|1.6','',[],['graines']);
+for(const id of ['chia','courge_g','tournesol','lin']) ING[id].keys.push(ING[id].keys[0].split(' ').at(-1));
+
+// Chaque composant contient la quantité pour deux et son rôle dans la recette.
+const modules = new Map();
+const cheeses='comte bleu gouda ricotta brie tomme camembert chevre feta mozza';
+const creams='fleurette legere semi soja_c avoine_c riz_c creme creme_l';
+const vegetables='radis betterave mache roquette fenouil endive chou_r artichaut asperge poivron_g concombre tomate';
+const proteins='roti_b roti_p bayonne sardine maquereau truite noir feve flageolet lentille_b';
+const herbs='ciboulette aneth estragon thym';
+const seeds='chia courge_g tournesol lin';
+const parts=(ids,q)=>ids.split(' ').map(id=>[id,id==='concombre'?0.5:q]);
+function series(key,count,photo,tags,eq,prep,cook,components,describe) {
+  for(let i=0;i<count;i++){
+    const choices=components.map((a,j)=>a[(i+j+(key==='fruit'&&j===2?Math.floor(i/8):j===1?Math.floor(i/12):0))%a.length]);
+    const id='g_'+key+'_'+i;
+    const [title,...steps]=describe(...choices.map(([k])=>ING[k].name.toLowerCase()));
+    R(id,title,RECIPES.find(r=>r.id===photo).photo,prep,cook,1,tags,eq,choices.map(x=>x.join(':')).join(' '),steps);
+    Object.assign(RECIPES.at(-1),{gen:true,illus:true,ess:choices.map(x=>x[0])});
+    modules.set(id,{components,choices,describe});
+  }
+}
+const wash='Lave les produits frais et découpe-les. Égoutte les conserves éventuelles.';
+const dairy=parts(cheeses,80), veg=parts(vegetables,120), ready=parts(proteins,100), greens=parts(herbs,5);
+series('pasta',28,'carbonara','pates,it','p',5,18,[parts('coquillettes farfalle rigatoni orzo linguine torsades conchiglie',200),parts(creams,120),dairy,greens],
+ (p,c,f,h)=>[p[0].toUpperCase()+p.slice(1)+' · '+f+' et '+h,'Cuis les pâtes selon le paquet et égoutte-les.', 'Chauffe doucement la sauce ('+c+'), ajoute le fromage en morceaux ('+f+').','Incorpore les pâtes et termine avec les herbes lavées et hachées ('+h+').']);
+series('gn',18,'gnocchi_sauge','it,pdt','p',4,10,[parts('poeler',400),parts(creams,100),dairy,greens],
+ (p,c,f,h)=>['Gnocchis poêlés · '+f+' et '+h,'Coupe le fromage et cisèle les herbes lavées.','Dore les gnocchis à la poêle antiadhésive selon le paquet.','Ajoute la sauce ('+c+') et le fromage ('+f+'), mélange à feu doux. Parsème de '+h+'.']);
+series('wr',24,'fajitas','wrap,streetfood','',10,0,[parts('tortilla',4),ready,veg,dairy],
+ (p,a,v,f)=>['Wraps · '+a+', '+v+' et '+f,wash,'Garnis les tortillas avec '+[a,v,f].join(', ')+'. Replie les côtés puis roule.']);
+series('tart',24,'croque','sandwich','p',6,5,[parts('pain_c',4),dairy,veg,ready],
+ (p,f,v,a)=>['Tartines · '+f+', '+a+' et '+v,wash,'Fais dorer le pain à la poêle avec le fromage ('+f+') sur le dessus, à couvert.','Ajoute les garnitures ('+v+', '+a+') et sers.']);
+series('oe',16,'omelette','oeuf','p',5,8,[parts('oeuf',5),dairy,greens,parts('artichaut poivron_g asperge',120)],
+ (p,f,h,v)=>['Omelette · '+f+', '+v+' et '+h,wash,'Bats les œufs avec les herbes ('+h+'). Verse dans une poêle antiadhésive.','Ajoute '+v+' et '+f+'. Couvre et cuis jusqu’à ce que les œufs soient pris.']);
+series('sa',24,'nicoise','salade','',12,0,[parts('noir feve flageolet lentille_b',240),veg,dairy,parts(seeds,20),parts('huile_o huile',15)],
+ (b,v,f,g,o)=>['Salade · '+b+', '+v+' et '+f,wash,'Rince les légumineuses, mélange avec '+v+' et '+f+'. Ajoute '+g+' et un filet d’huile.']);
+series('bol',28,'buddha','legumes','p',8,5,[parts('riz_cuit quinoa_cuit millet sarrasin',250),ready,veg,parts(seeds,15)],
+ (b,a,v,g)=>['Bol de '+b+' · '+a+' et '+v,wash,'Réchauffe les céréales précuites à la poêle selon le paquet.','Répartis dans deux bols et ajoute '+[a,v,g].join(', ')+'.']);
+series('grill',20,'steak_frites','fr','p',10,25,[parts('agneau lapin pintade canard_f veau_f halloumi',300),parts('semoule riz',160),veg,parts('huile huile_o',15)],
+ (a,b,v)=>['Assiette grillée · '+a+', '+b+' et '+v,wash,'Prépare les céréales selon le paquet.','Découpe en lamelles ('+a+'), puis fais dorer à la poêle huilée.'+(a==='halloumi'?'':' Poursuis la cuisson à cœur.'),'Sers avec les céréales et '+v+'.']);
+series('fruit',24,'porridge','matin,dessert','',8,0,[parts('kiwi mangue fraise raisin peche abricot ananas myrtille',220),parts('fromage_b yaourt',240),parts(seeds,15),parts('flocons',60)],
+ (f,y,g)=>['Bol fruité · '+f+' et '+g,'Lave et prépare les fruits, épluche ou dénoyaute si nécessaire.','Mélange les flocons avec '+y+', ajoute les fruits et '+g+'.']);
+
 RECIPES.forEach(r => {
   r.ing = r.ingStr.split(' ').map(p => { const [id, q] = p.split(':'); if (!ING[id]) console.warn('ingrédient inconnu', id, r.id); return { id, q: +q }; });
   const t = new Set(r.tags);
@@ -73,7 +157,7 @@ RECIPES.forEach(r => {
 });
 const RICH = ['lasagnes', 'quiche', 'gratin_dauph', 'hachis', 'tartiflette', 'carbonara', 'croque', 'burger', 'mac_cheese', 'cassoulet', 'bourguignon', 'moussaka', 'falafels', 'brandade', 'chou_fleur', 'blanquette', 'petit_sale', 'pizza', 'quesadillas', 'butter_chicken', 'gnocchi_sauge', 'pates_four', 'gyros'];
 /* Protéines (g par g, ml ou pièce d'ingrédient) : sert au filtre « Protéiné ». */
-const PROT = { poulet: .23, cuisse: .18, poulet_e: .23, dinde: .24, boeuf_h: .2, boeuf_e: .22, boeuf_b: .2, porc_f: .21, porc_ps: .2, saucisse: .14, merguez: .15, steak_h: 20, steak: .22, jambon: .2, lardons: .15, chorizo: .24, saumon: .2, colin: .18, thon: .25, crevette: .2, poisson_pane: 7, oeuf: 6.5, tofu: .13, pois_ch: .07, lentille_v: .25, lentille_c: .25, haricot_r: .08, haricot_b: .08, feta: .17, chevre: .2, mozza: .2, emmental: .28, cheddar: .25, parmesan: .33, raclette: .24, yaourt: .09, yaourt_n: 5, fromage_b: .08, lait: .033, canard: 25, quinoa: .14, spaghetti: .12, penne: .12, fusilli: .12, macaroni: .12, tagliatelle: .12, lasagne: .12, riz: .07, basmati: .07, semoule: .12, boulgour: .12, flocons: .13, pain_c: 3, pain_mie: 2.5, baguette: 25, tortilla: 3, pita: 5, beurre_c: .25, amande: .21, noix: .15, pdt: .02, petit_pois: .05, soja_g: .03, gnocchi: .04, nouille_o: .1, nouille_r: .06, arborio: .07, polenta: .08, pate_p: 20, pate_b: 12, pate_f: 12 };
+const PROT = { ...extraProtein, poulet: .23, cuisse: .18, poulet_e: .23, dinde: .24, boeuf_h: .2, boeuf_e: .22, boeuf_b: .2, porc_f: .21, porc_ps: .2, saucisse: .14, merguez: .15, steak_h: 20, steak: .22, jambon: .2, lardons: .15, chorizo: .24, saumon: .2, colin: .18, thon: .25, crevette: .2, poisson_pane: 7, oeuf: 6.5, tofu: .13, pois_ch: .07, lentille_v: .25, lentille_c: .25, haricot_r: .08, haricot_b: .08, feta: .17, chevre: .2, mozza: .2, emmental: .28, cheddar: .25, parmesan: .33, raclette: .24, yaourt: .09, yaourt_n: 5, fromage_b: .08, lait: .033, canard: 25, quinoa: .14, spaghetti: .12, penne: .12, fusilli: .12, macaroni: .12, tagliatelle: .12, lasagne: .12, riz: .07, basmati: .07, semoule: .12, boulgour: .12, flocons: .13, pain_c: 3, pain_mie: 2.5, baguette: 25, tortilla: 3, pita: 5, beurre_c: .25, amande: .21, noix: .15, pdt: .02, petit_pois: .05, soja_g: .03, gnocchi: .04, nouille_o: .1, nouille_r: .06, arborio: .07, polenta: .08, pate_p: 20, pate_b: 12, pate_f: 12 };
 const CAT_RX = [['pizza', /pizza|calzone/i], ['burger', /burger|sloppy/i], ['tarte', /tarte|quiche|feuillet|pissaladi/i], ['wrap', /wrap|tacos|quesadilla|enchilada|fajita|burrito|nachos/i], ['sandwich', /sandwich|croque|panini|banh|bagnat|jambon-beurre|hot dog|club|pita|shawarma|souvlaki|gyros|kebab|grilled/i], ['curry', /curry|korma|tikka|massaman|biryani|dahl|dal\b|masala|aloo|palak/i], ['oeuf', /omelette|œufs?|frittata|chakchouka|shakshuka|piperade/i], ['gratin', /gratin|lasagne|parmentier|hachis|moussaka|cannelloni|tartiflette|pie\b/i], ['wok', /wok|saut[ée] |pad thai|chow|yakisoba|nasi|nouilles/i], ['mijote', /mijot|bourguignon|blanquette|goulash|tajine|daube|pot-au-feu|coq au vin|chili|cassoulet|navarin|mafé|maf[ée]|yassa|stroganoff|marengo|paprikash|carottes/i]];
 RECIPES.forEach(r => {
   if (RICH.includes(r.id)) r.tags.push('gras');
@@ -172,7 +256,11 @@ function adapt(r) {
   for (const x of r.ing) {
     let id = x.id, q = x.q;
     if (EX[id]) {
-      const sb = SUBST[id];
+      let sb = SUBST[id];
+      if (['creme','creme_l'].includes(id)) {
+        const option=choosePart(parts(creams,q));
+        if(option) sb=option;
+      }
       if (named(r, id) && !(sb && ING[sb[0]] && !EX[sb[0]] && !ALT.has(id) && named(r, sb[0]))) return { ok: false, ing: r.ing, removed: [], subs: [], eco: [] };
       if (sb && ING[sb[0]] && !EX[sb[0]] && !(ess.includes(id) && ALT.has(id))) { subs.push([id, sb[0]]); q = sb[1] == null ? q : sb[1]; id = sb[0]; }
       else if (OPTIONAL.has(id) && !ess.includes(id)) { removed.push(id); continue; }
@@ -184,12 +272,90 @@ function adapt(r) {
   const m = {}; ing.forEach(x => { m[x.id] = (m[x.id] || 0) + x.q; });
   return { ok: true, ing: Object.keys(m).map(id => ({ id, q: m[id] })), removed, subs, eco };
 }
+const originals = new Map(RECIPES.map(r=>[r.id,{...r}]));
+const prefers = id => S.prof.likes.includes('ing:'+id);
+const choosePart = options => options.find(([id])=>!EX[id] && prefers(id)) || options.find(([id])=>!EX[id]);
+const ingredientLikes = ['chevre','comte','mozza','feta','ricotta','bleu','steak_h','poulet','truite','creme','soja_c','avoine_c','riz_c','poeler','lentille_b','roquette','tomate','radis','concombre'];
+function customize(r) {
+  const spec = modules.get(r.id);
+  if (spec) {
+    const choices = spec.choices.map((part,i)=> EX[part[0]] ? choosePart(spec.components[i]) : part);
+    if(choices.some(x=>!x)) return null;
+    const [name,...steps] = spec.describe(...choices.map(([id])=>ING[id].name.toLowerCase()));
+    const subs = [];
+    choices.forEach(([id],i)=>{if(id!==spec.choices[i][0]) subs.push([spec.choices[i][0],id]);});
+    return {name,steps,ing:choices.map(([id,q])=>({id,q})),subs,removed:[],eco:[]};
+  }
+  if(r.id.startsWith('g_bg_') && r.id.includes('_yaourt_') && (EX.persil || EX.citron)) {
+    const removed=['persil','citron'].filter(id=>EX[id]);
+    const ing=r.ing.filter(x=>!removed.includes(x.id));
+    if(ing.some(x=>EX[x.id])) return null;
+    const label='sauce yaourt'+(EX.persil?'':' aux herbes')+(EX.citron?'':' citronnée');
+    const rename=s=>s.replace('sauce yaourt aux herbes',label);
+    return {name:rename(r.name),steps:r.steps.map(rename),ing,subs:[],removed,eco:[]};
+  }
+  if (!r.id.startsWith('g_pa_') || !r.id.includes('_citron_')) return null;
+  const sauce=['citron','persil','ail','oignon','huile_o','huile'];
+  const removed=r.ing.filter(x=>sauce.includes(x.id)&&EX[x.id]).map(x=>x.id);
+  if (!removed.length && !(EX.pois_ch && r.ing.some(x=>x.id==='pois_ch'))) return null;
+  const ing=r.ing.filter(x=>!removed.includes(x.id));
+  const subs=[];
+  const chick=ing.findIndex(x=>x.id==='pois_ch');
+  if(chick>=0 && EX.pois_ch) {
+    ing.splice(chick,1);
+    removed.push('pois_ch');
+  }
+  if(ing.some(x=>EX[x.id])) return null;
+  const cheese=dairy.find(([id])=>prefers(id)&&!EX[id]);
+  if(cheese && !ing.some(x=>ING[x.id].aisle==='fr')) ing.push({id:cheese[0],q:cheese[1]});
+  const has=id=>ing.some(x=>x.id===id);
+  const title=ing.filter(x=>!sauce.includes(x.id)).map(x=>ING[x.id].name.replace(' (boîte)',''));
+  const steps=[r.steps[0]];
+  if(!r.ing.some(x=>x.id==='pois_ch') || has('pois_ch')) steps.push(r.steps[1]);
+  steps.push(r.steps[2].replace("l'oignon émincé et ",has('oignon')?"l'oignon émincé et ":''),
+    r.steps[4], 'Égoutte les pâtes et mélange-les avec la garniture.'+
+    (has('ail')?' Ajoute l’ail haché.':'')+(has('citron')?' Presse le citron sur les pâtes.':'')+
+    (has('persil')?' Parsème de persil haché.':'')+(has('huile')||has('huile_o')?' Ajoute un filet d’huile.':'')+
+    (cheese && has(cheese[0])?' Incorpore le fromage en morceaux.':''));
+  return {name:title.join(' · '),steps,ing,subs,removed,eco:[]};
+}
+function prepareRecipe(r){
+  Object.assign(r,originals.get(r.id));
+  const variant=customize(r);
+  if(variant){
+    r.name=variant.name; r.nn=norm(r.name); r.steps=variant.steps;
+    r.tags=r.tags.filter(t=>!['poisson','porc','fromage','boeuf'].includes(t));
+    for(const {id} of variant.ing){
+      const g=ING[id];
+      if(g.flags.includes('f')) r.tags.push('poisson');
+      if(g.flags.includes('p')) r.tags.push('porc');
+      if(g.aisle==='fr') r.tags.push('fromage');
+      if(id==='roti_b'||id.startsWith('boeuf')) r.tags.push('boeuf');
+    }
+    r.tags=[...new Set(r.tags)];
+  }
+  if(r.id.startsWith('g_bg_steak_')) r.steps=r.steps.map(step=>step.startsWith('Fais cuire les steaks')?'Fais cuire les steaks hachés à cœur à la poêle selon les indications du paquet.':step);
+  const a=variant ? {...variant,ok:true} : adapt(r);
+  if(modules.has(r.id)&&!variant) a.ok=false;
+  r.prot=Math.round(a.ing.reduce((sum,x)=>sum+(PROT[x.id]||0)*x.q,0)/r.b);
+  return a;
+}
+function burgerAlternative(id) {
+  if(!id.startsWith('g_bg_poisson_') || !EX.poisson_pane) return null;
+  for(const key of ['steak','dinde','poulet','chevre','pois_ch']){
+    const alt=REC[id.replace('g_bg_poisson_', 'g_bg_'+key+'_')];
+    if(alt && recipeFits(alt)) return alt;
+  }
+  return null;
+}
+const chickpeas = r => ingOf(r).some(x=>x.id==='pois_ch');
+
 let EX = {}, ADAPT = {}, ELIG = null, POOLS = {};
 function refreshEx() {
   EX = exclusionInfo();
   ECO_ACTIVE = ECO_TRY != null ? ECO_TRY : (S.prof.eco === 'on' || (S.prof.eco === 'auto' && !!(S.plan && S.plan.eco)));
   ADAPT = {}; PP = {}; ELIG = null; POOLS = {};
-  RECIPES.forEach(r => { ADAPT[r.id] = adapt(r); });
+  RECIPES.forEach(r => { ADAPT[r.id] = prepareRecipe(r); });
 }
 refreshEx();
 const ingOf = r => (ADAPT[r.id] || {}).ing || r.ing;
@@ -250,6 +416,7 @@ function score(r, ctx, m = 'soir') {
   const likes = S.prof.likes;
   s += r.tags.filter(t => likes.includes(t)).length * 1.3;
   if (S.favs.includes(r.id)) s += 1.6;
+  if (ingOf(r).some(x=>prefers(x.id))) s+=1.3;
   if (fatLimit() < 99 && r.tags.includes('leger')) s += 1;
   const pm = ctx.pantry || {};
   ingOf(r).forEach(x => { if (ctx.exp && ctx.exp.has(x.id)) s += 3; else if (pm[x.id]) s += 0.4; });
@@ -294,7 +461,7 @@ const dishGroups = {
   oe: 'omelette frittata tortilla_esp', sn: 'ramen pho soupe_poulet laksa',
   pr: 'porridge', pc: 'pancakes', sm: 'smoothie', bl: 'bol_granola'
 };
-const dishKey = new Map(RECIPES.map(r => [r.id, r.gen ? tpl(r) : r.id]));
+const dishKey = new Map(RECIPES.map(r => [r.id, r.gen ? (tpl(r)==='pasta'?'pa':tpl(r)) : r.id]));
 for (const [key, ids] of Object.entries(dishGroups)) {
   for (const id of ids.split(' ')) dishKey.set(id, key);
 }
@@ -318,6 +485,7 @@ function nearbyDishes(slots, slot, flexible = false) {
   const other = slots.filter(x => x !== slot && !x.rest && filled(x) && x.d >= lo && x.d <= hi);
   const keys = new Set(), groups = new Set();
   for (const x of other) {
+    if (chickpeas(REC[x.r])) keys.add('ingredient:pois_ch');
     const group = dishKey.get(x.r);
     keys.add(flexible ? variantKey(REC[x.r]) : group);
     if (flexible) keys.add(garnishKey(REC[x.r]));
@@ -327,7 +495,8 @@ function nearbyDishes(slots, slot, flexible = false) {
   return keys;
 }
 function pickRecipe(pool, ctx, tmax, exclude = [], m = 'soir', nearby = new Set()) {
-  const base = pool.filter(r => !exclude.includes(r.id));
+  const base = pool.filter(r => !exclude.includes(r.id) && (tmax !== 15 || r.time <= 15)
+    && (!nearby.has('ingredient:pois_ch') || !chickpeas(r)));
   const fresh = r => !ctx.used[r.id];
   const distinct = r => fresh(r) && !nearby.has(dishKey.get(r.id));
   // Si les contraintes épuisent les choix, préférer une variante à un doublon.
@@ -335,7 +504,7 @@ function pickRecipe(pool, ctx, tmax, exclude = [], m = 'soir', nearby = new Set(
     r => fresh(r) && r.time <= tmax, r => fresh(r) && r.time <= tmax + 15, fresh, r => r.time <= tmax, () => true];
   let c = [];
   for (const f of tiers) { c = base.filter(f); if (c.length) break; }
-  if (!c.length) c = pool;
+  if (!c.length) c = pool.filter(r => (tmax !== 15 || r.time <= 15) && (!nearby.has("ingredient:pois_ch") || !chickpeas(r)));
   if (!c.length) return null;
   let best = null, bs = -1e9;
   c.forEach(r => { const s = score(r, ctx, m); if (s > bs) { bs = s; best = r; } });
@@ -379,12 +548,13 @@ function buildPlan(start, days, forced, opts = {}) {
       const full = (ctx.rich[wk] || 0) >= fatLimit();
       if (full || (m === 'dessert' && fatLimit() < 99)) { const lp = pool.filter(x => !isRich(x)); if (lp.length) pool = lp; }
       let r = forced ? REC[forced[fi++ % forced.length]] : null;
-      if (!r || !recipeFits(r) || !inCourse(r, m) || (full && isRich(r)) || (ctx.used[r.id] && pool.length > 20)) r = pickRecipe(pool, ctx, tmax, [], m, nearbyDishes(slots, { d: ymd(d) }));
+      if(r) r=burgerAlternative(r.id)||r;
+      if (!r || (tmax===15 && r.time>15) || (chickpeas(r) && nearbyDishes(slots,{d:ymd(d)}).has('ingredient:pois_ch')) || !recipeFits(r) || !inCourse(r, m) || (full && isRich(r)) || (ctx.used[r.id] && pool.length > 20)) r = pickRecipe(pool, ctx, tmax, [], m, nearbyDishes(slots, { d: ymd(d) }));
       if (!r) continue;
       if (isRich(r) && r.course === 'plat') ctx.rich[wk] = (ctx.rich[wk] || 0) + 1;
       const s = { id: uid(), d: ymd(d), m, r: r.id, n };
       const nd = addDays(d, 1);
-      if (m === 'soir' && p.leftovers && p.meals.includes('midi') && i + 1 < days && p.weekdays.includes(wd(nd)) && r.tags.includes('restes')) { s.n = n * 2; s.double = true; pending = r.id; }
+      if (m === 'soir' && p.leftovers && p.meals.includes('midi') && i + 1 < days && p.weekdays.includes(wd(nd)) && !chickpeas(r) && r.tags.includes('restes')) { s.n = n * 2; s.double = true; pending = r.id; }
       slots.push(s); note(ctx, r);
     }
     if (pending && !p.meals.includes('midi')) pending = null;
@@ -444,7 +614,8 @@ function optimize(slots, days, maxIt = 60) {
         const f = fam(REC[x.r]);
         counts[f] = (counts[f] || 0) + 1;
       }
-      const okR = r => r.id !== old && !used.has(r.id) && !nearby.has(dishKey.get(r.id)) && (!flexible || (!nearby.has(variantKey(r)) && !nearby.has(garnishKey(r)))) && (!s.double || r.tags.includes('restes')) && r.time <= tmax + 15 && (lim >= 99 || !isRich(r) || isRich(curR)) && (poolFor(s.m).length < 150 || !hist.has(r.id)) && (!r.season || r.season.includes(month)) &&
+      const okR = r => (!nearby.has('ingredient:pois_ch') || !chickpeas(r)) &&
+        (tmax !== 15 || r.time <= 15) && r.id !== old && !used.has(r.id) && !nearby.has(dishKey.get(r.id)) && (!flexible || (!nearby.has(variantKey(r)) && !nearby.has(garnishKey(r)))) && (!s.double || (!chickpeas(r) && r.tags.includes('restes'))) && r.time <= tmax + 15 && (lim >= 99 || !isRich(r) || isRich(curR)) && (poolFor(s.m).length < 150 || !hist.has(r.id)) && (!r.season || r.season.includes(month)) &&
         (r.course !== 'plat' || fam(r) === 'autre' || (counts[fam(r)] || 0) < maxFam);
       const top = poolFor(s.m).filter(okR).map(r => [r, marg(r) + 0.2 * perPortion(r) + (hc[r.id] || 0) * 0.35]).sort((a, b) => a[1] - b[1]).slice(0, 8);
       for (const [r] of top) {
@@ -507,7 +678,9 @@ function fixPlanAfterProfileChange() {
   S.plan.slots.forEach(s => { if (filled(s)) ctx.used[s.r] = (ctx.used[s.r] || 0) + 1; });
   S.plan.slots.filter(s => !s.rest && filled(s)).forEach(s => {
     if (!recipeAllowed(REC[s.r])) {
-      const r = pickRecipe(poolFor(s.m), ctx, tmaxOf(s.d), [s.r], s.m, nearbyDishes(S.plan.slots, s));
+      const burger=burgerAlternative(s.r);
+      if(burger) s.lock=true;
+      const r = burger || pickRecipe(poolFor(s.m), ctx, tmaxOf(s.d), [s.r], s.m, nearbyDishes(S.plan.slots, s));
       if (r) { setSlotRecipe(S.plan.slots, s, r.id); note(ctx, r); changed++; } else { s.r = null; changed++; }
     }
   });
@@ -561,10 +734,14 @@ function usedCost() { const t = ymd(today()); return S.plan ? S.plan.slots.filte
 function weekStart(d = today()) { return addDays(d, -wd(d)); }
 function spentThisWeek() { const s = ymd(weekStart()), e = ymd(addDays(weekStart(), 6)); return S.spend.filter(x => x.date >= s && x.date <= e).reduce((t, x) => t + x.amt, 0); }
 function swapIdeas(slot, k = 8, seen = new Set()) {
-  const cur = slot.r, pool = poolFor(slot.m).filter(r => r.id !== cur && !seen.has(r.id));
+  const nearby=nearbyDishes(S.plan?.slots||[],slot);
+  const cur = slot.r, pool = poolFor(slot.m).filter(r => r.id !== cur && !seen.has(r.id)
+    && (tmaxOf(slot.d)!==15 || r.time<=15)
+    && (!chickpeas(r) || !nearby.has('ingredient:pois_ch')));
   const ctx = newCtx(7);
   (S.plan ? S.plan.slots : []).forEach(s => { if (filled(s)) { ctx.used[s.r] = (ctx.used[s.r] || 0) + 1; } });
-  return pool.map(r => ({ r, s: score(r, ctx, slot.m) })).sort((a, b) => b.s - a.s).slice(0, k).map(x => x.r);
+  const alt=cur?.startsWith('g_bg_poisson_') ? cur.replace('g_bg_poisson_','g_bg_steak_') : null;
+  return pool.map(r => ({ r, s: score(r, ctx, slot.m)+(r.id===alt?100:0) })).sort((a, b) => b.s - a.s).slice(0, k).map(x => x.r);
 }
 /* différence exacte du panier si on met r à la place du plat du créneau */
 function basketDelta(slot, rid) {
@@ -668,6 +845,8 @@ function obScreen(k) {
     case 'likes': return `<h2>Qu'est-ce que tu aimes manger ?</h2><p class="mut">Choisis autant que tu veux : on te proposera ça plus souvent.</p>
       <h3>Ton régime</h3><div class="chips">${DIETS.map(([v, l, e]) => `<button class="chip ${p.diet === v ? 'on' : ''}" data-a="diet" data-v="${v}" aria-pressed="${p.diet === v}">${e} ${esc(l)}</button>`).join('')}</div>
       ${p.diet === 'halal' ? '<p class="est">La viande doit être achetée certifiée halal : l\'appli retire le porc et l\'alcool des recettes.</p>' : ''}
+      <h3>Mes ingrédients préférés</h3><p class="mut">Pour les substitutions compatibles, tes exclusions restent prioritaires.</p>
+      <div class="chips">${ingredientLikes.map(id=>`<button class="chip ${prefers(id)?'on':''}" data-a="like" data-v="ing:${id}" aria-pressed="${prefers(id)}">${esc(ING[id].name)}</button>`).join('')}</div>
       <h3>Tes envies</h3><div class="opts g3">${LIKES.map(([e, l, t]) => `<button class="opt col ${p.likes.includes(t) ? 'on' : ''}" data-a="like" data-v="${t}" aria-pressed="${p.likes.includes(t)}"><span style="font-size:28px" aria-hidden="true">${e}</span><b>${esc(l)}</b></button>`).join('')}</div>`;
     case 'sante': return `<h2>Tu veux manger moins gras ?</h2><p class="mut">Les plats riches (gratins, fromage fondu, crème, friture, charcuterie…) seront limités dans ton planning. Les plats légers seront proposés plus souvent.</p>
       <div class="opts">${FAT.map(([v, t, sub, e]) => opt('fat', v, (p.fat || 'libre') === v, e, t, sub)).join('')}</div>`;
@@ -683,7 +862,7 @@ function obScreen(k) {
       <h3>Repas à prévoir</h3><div class="opts g2">${opt('meal', 'matin', p.meals.includes('matin'), '🥐', 'Petit-déj', '')}${opt('meal', 'midi', p.meals.includes('midi'), '☀️', 'Midi', '')}${opt('meal', 'soir', p.meals.includes('soir'), '🌙', 'Soir', '')}${opt('meal', 'dessert', p.meals.includes('dessert'), '🍰', 'Dessert / goûter', '')}</div>`;
     case 'plan2': return `<h2>Temps et niveau</h2>
       <h3>Temps max pour cuisiner en semaine</h3><div class="chips">${[15, 30, 45, 60, 90].map(v => `<button class="chip ${p.tWeek === v ? 'on' : ''}" data-a="tweek" data-v="${v}">${v === 90 ? '1 h 30' : v === 60 ? '1 h' : v + ' min'}</button>`).join('')}</div>
-      <h3>Le week-end</h3><div class="chips">${[30, 60, 90, 240].map(v => `<button class="chip ${p.tWeekend === v ? 'on' : ''}" data-a="twe" data-v="${v}">${v === 240 ? 'pas de limite' : v === 90 ? '1 h 30' : v === 60 ? '1 h' : v + ' min'}</button>`).join('')}</div>
+      <h3>Le week-end</h3><div class="chips">${[15, 30, 60, 90, 240].map(v => `<button class="chip ${p.tWeekend === v ? 'on' : ''}" data-a="twe" data-v="${v}">${v === 240 ? 'pas de limite' : v === 90 ? '1 h 30' : v === 60 ? '1 h' : v + ' min'}</button>`).join('')}</div>
       <h3>Ton niveau en cuisine</h3><div class="opts">${opt('level', 1, p.level === 1, '🥚', 'Débutant', 'Recettes très simples')}${opt('level', 2, p.level === 2, '🍳', 'Je me débrouille', 'Recettes simples et moyennes')}${opt('level', 3, p.level === 3, '👩‍🍳', 'À l\'aise', 'Tout, y compris les recettes plus longues')}</div>`;
     case 'plan3': return `<h2>Ton équipement</h2><p class="mut">On ne te proposera que des recettes faisables chez toi.</p>
       <div class="opts g2">${EQUIP.map(([v, l, e]) => opt('equip', v, p.equip.includes(v), e, l, '')).join('')}</div>`;
@@ -846,7 +1025,7 @@ function planScreen() {
     <button class="btn sec full" data-a="manualplan">✍️ Je compose moi-même mon planning</button>
   </div>`;
 }
-const REC_FILTERS = [['tout', 'Tout'], ['favs', '♥ Favoris'], ['plat', '🍽️ Plats'], ['matin', '🥐 Petit-déj'], ['dessert', '🍰 Desserts & goûters'], ['rapide', '⚡ Rapide'], ['budget', '🪙 Petit prix'], ['proteine', '💪 Protéiné'], ['vege', '🥕 Végé'], ['leger', '🌿 Léger'], ['pates', '🍝 Pâtes'], ['riz', '🍚 Riz'], ['soupe', '🍲 Soupes'], ['salade', '🥗 Salades'], ['curry', '🍛 Currys'], ['mijote', '🫕 Mijotés'], ['gratin', '🧀 Gratins'], ['four', '♨️ Au four'], ['wok', '🥢 Woks'], ['oeuf', '🍳 Œufs'], ['tarte', '🥧 Tartes'], ['pizza', '🍕 Pizzas'], ['burger', '🍔 Burgers'], ['wrap', '🌯 Wraps & tacos'], ['sandwich', '🥪 Sandwichs'], ['poulet', '🍗 Poulet'], ['boeuf', '🥩 Bœuf'], ['porc', '🥓 Porc'], ['poisson', '🐟 Poisson'], ['fdm', '🦐 Fruits de mer'], ['legumineuse', '🫘 Légumineuses']];
+const REC_FILTERS = [['tout', 'Tout'], ['favs', '♥ Favoris'], ['plat', '🍽️ Plats'], ['matin', '🥐 Petit-déj'], ['dessert', '🍰 Desserts & goûters'], ['express', '⚡ 15 min max'], ['rapide', 'Rapide'], ['budget', '🪙 Petit prix'], ['proteine', '💪 Protéiné'], ['vege', '🥕 Végé'], ['leger', '🌿 Léger'], ['pates', '🍝 Pâtes'], ['riz', '🍚 Riz'], ['soupe', '🍲 Soupes'], ['salade', '🥗 Salades'], ['curry', '🍛 Currys'], ['mijote', '🫕 Mijotés'], ['gratin', '🧀 Gratins'], ['four', '♨️ Au four'], ['wok', '🥢 Woks'], ['oeuf', '🍳 Œufs'], ['tarte', '🥧 Tartes'], ['pizza', '🍕 Pizzas'], ['burger', '🍔 Burgers'], ['wrap', '🌯 Wraps & tacos'], ['sandwich', '🥪 Sandwichs'], ['poulet', '🍗 Poulet'], ['boeuf', '🥩 Bœuf'], ['porc', '🥓 Porc'], ['poisson', '🐟 Poisson'], ['fdm', '🦐 Fruits de mer'], ['legumineuse', '🫘 Légumineuses']];
 const REC_CUIS = [['all', 'Toutes les cuisines'], ['fr', 'Française'], ['it', 'Italienne'], ['as', 'Asiatique'], ['in', 'Indienne'], ['mx', 'Mexicaine'], ['me', 'Méditerranée & Orient'], ['es', 'Espagnole'], ['us', 'Américaine'], ['af', 'Africaine']];
 const H32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const SEED = String(Math.floor(Date.now() / 864e5));
@@ -859,6 +1038,7 @@ function recipeList() {
   else if (f === 'plat' || f === 'matin' || f === 'dessert') list = list.filter(r => r.course === f || (f === 'dessert' && r.tags.includes('dessert')));
   else if (f === 'leger') list = list.filter(r => !isRich(r) && r.tags.includes('leger'));
   else if (f === 'budget') list = list.filter(r => perPortion(r) <= 1.8);
+  else if (f === 'express') list = list.filter(r=>r.time<=15);
   else if (f === 'proteine') list = list.filter(r => r.prot >= 30);
   else if (f === 'vege') list = list.filter(r => !ingOf(r).some(x => /[mpfc]/.test(ING[x.id].flags)));
   else if (f !== 'tout') list = list.filter(r => r.tags.includes(f));
