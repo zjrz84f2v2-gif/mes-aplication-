@@ -72,7 +72,21 @@ RECIPES.forEach(r => {
   r.traces = [...new Set(r.ing.flatMap(x => ING[x.id] ? ING[x.id].tr : []))].filter(a => !r.allergens.includes(a));
 });
 const RICH = ['lasagnes', 'quiche', 'gratin_dauph', 'hachis', 'tartiflette', 'carbonara', 'croque', 'burger', 'mac_cheese', 'cassoulet', 'bourguignon', 'moussaka', 'falafels', 'brandade', 'chou_fleur', 'blanquette', 'petit_sale', 'pizza', 'quesadillas', 'butter_chicken', 'gnocchi_sauge', 'pates_four', 'gyros'];
-RECIPES.forEach(r => { if (RICH.includes(r.id)) r.tags.push('gras'); });
+/* Protéines (g par g, ml ou pièce d'ingrédient) : sert au filtre « Protéiné ». */
+const PROT = { poulet: .23, cuisse: .18, poulet_e: .23, dinde: .24, boeuf_h: .2, boeuf_e: .22, boeuf_b: .2, porc_f: .21, porc_ps: .2, saucisse: .14, merguez: .15, steak_h: 20, steak: .22, jambon: .2, lardons: .15, chorizo: .24, saumon: .2, colin: .18, thon: .25, crevette: .2, poisson_pane: 7, oeuf: 6.5, tofu: .13, pois_ch: .07, lentille_v: .25, lentille_c: .25, haricot_r: .08, haricot_b: .08, feta: .17, chevre: .2, mozza: .2, emmental: .28, cheddar: .25, parmesan: .33, raclette: .24, yaourt: .09, yaourt_n: 5, fromage_b: .08, lait: .033, canard: 25, quinoa: .14, spaghetti: .12, penne: .12, fusilli: .12, macaroni: .12, tagliatelle: .12, lasagne: .12, riz: .07, basmati: .07, semoule: .12, boulgour: .12, flocons: .13, pain_c: 3, pain_mie: 2.5, baguette: 25, tortilla: 3, pita: 5, beurre_c: .25, amande: .21, noix: .15, pdt: .02, petit_pois: .05, soja_g: .03, gnocchi: .04, nouille_o: .1, nouille_r: .06, arborio: .07, polenta: .08, pate_p: 20, pate_b: 12, pate_f: 12 };
+const CAT_RX = [['pizza', /pizza|calzone/i], ['burger', /burger|sloppy/i], ['tarte', /tarte|quiche|feuillet|pissaladi/i], ['wrap', /wrap|tacos|quesadilla|enchilada|fajita|burrito|nachos/i], ['sandwich', /sandwich|croque|panini|banh|bagnat|jambon-beurre|hot dog|club|pita|shawarma|souvlaki|gyros|kebab|grilled/i], ['curry', /curry|korma|tikka|massaman|biryani|dahl|dal\b|masala|aloo|palak/i], ['oeuf', /omelette|œufs?|frittata|chakchouka|shakshuka|piperade/i], ['gratin', /gratin|lasagne|parmentier|hachis|moussaka|cannelloni|tartiflette|pie\b/i], ['wok', /wok|saut[ée] |pad thai|chow|yakisoba|nasi|nouilles/i], ['mijote', /mijot|bourguignon|blanquette|goulash|tajine|daube|pot-au-feu|coq au vin|chili|cassoulet|navarin|mafé|maf[ée]|yassa|stroganoff|marengo|paprikash|carottes/i]];
+RECIPES.forEach(r => {
+  if (RICH.includes(r.id)) r.tags.push('gras');
+  if (!r.gen) CAT_RX.forEach(([t, rx]) => { if (rx.test(r.name) && !r.tags.includes(t)) r.tags.push(t); });
+  r.course = r.tags.includes('matin') ? 'matin' : (r.tags.includes('dessert') || r.tags.includes('gouter')) ? 'dessert' : 'plat';
+  r.prot = Math.round(r.ing.reduce((s, x) => s + (PROT[x.id] || 0) * x.q, 0) / r.b);
+  r.nn = norm(r.name);
+});
+const COURSE_OF = { matin: 'matin', midi: 'plat', soir: 'plat', dessert: 'dessert' };
+const MEAL_ORD = { matin: 0, midi: 1, soir: 2, dessert: 3 };
+const MEAL_LBL = { matin: '🥐 Petit-déj', midi: '☀️ Midi', soir: '🌙 Soir', dessert: '🍰 Dessert' };
+const mealCmp = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || MEAL_ORD[a.m] - MEAL_ORD[b.m];
+const inCourse = (r, m) => m === 'matin' ? r.tags.includes('matin') : m === 'dessert' ? r.course === 'dessert' || (r.tags.includes('dessert')) : r.course === 'plat';
 const isRich = r => r.tags.includes('gras');
 const FAT = [['libre', 'Pas de limite', 'Je mange de tout, sans compter', '🍟', 99], ['moins', 'Un peu moins gras', 'Plats riches 2 fois par semaine maximum', '🥗', 2], ['peu', 'Moins gras', 'Plat riche 1 fois par semaine maximum', '🌿', 1], ['aucun', 'Le plus léger possible', 'Aucun plat riche', '🥦', 0]];
 const fatLimit = () => (FAT.find(f => f[0] === S.prof.fat) || FAT[0])[4];
@@ -84,11 +98,18 @@ const KEY = 'popote-v1';
 const DEFAULT = () => ({
   v: 1, onboarded: false, name: '',
   prof: { period: 'sem', amount: 60, preset: 60, store: '', storeDetail: '', adults: 2, kids: 0, diet: 'none', likes: [], dislikes: [], manual: [], allergies: [], strict: false,
-    days: 7, weekdays: [0, 1, 2, 3, 4, 5, 6], meals: ['midi', 'soir'], tWeek: 30, tWeekend: 60, level: 2, equip: ['p', 'f', 'mo'], fat: 'libre', staples: ['huile_o', 'huile', 'farine', 'sucre', 'moutarde', 'cumin', 'paprika', 'herbes_p', 'muscade'], leftovers: true },
-  plan: null, favs: [], checked: {}, owned: {}, extra: [], pantry: [], spend: [], history: [], theme: 'auto'
+    days: 7, weekdays: [0, 1, 2, 3, 4, 5, 6], meals: ['midi', 'soir'], tWeek: 30, tWeekend: 60, level: 2, equip: ['p', 'f', 'mo'], fat: 'libre', staples: ['huile_o', 'huile', 'farine', 'sucre', 'moutarde', 'cumin', 'paprika', 'herbes_p', 'muscade'], leftovers: true, tol: null, eco: 'auto' },
+  plan: null, favs: [], checked: {}, owned: {}, extra: [], pantry: [], spend: [], history: [], prices: {}, theme: 'auto'
 });
 let S;
 try { S = Object.assign(DEFAULT(), JSON.parse(localStorage.getItem(KEY) || '{}')); S.prof = Object.assign(DEFAULT().prof, S.prof || {}); } catch (e) { S = DEFAULT(); }
+/* garde-fou : un plat qui n'existe plus (catalogue modifié) est retiré du planning, sans toucher au reste */
+function sanitize() {
+  if (!S.prices || typeof S.prices !== 'object') S.prices = {};
+  if (S.plan && Array.isArray(S.plan.slots)) S.plan.slots = S.plan.slots.filter(s => s && (s.r === null || REC[s.r]) && MEAL_ORD[s.m] !== undefined);
+  else if (S.plan) S.plan = null;
+}
+sanitize();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Impossible d'enregistrer : mémoire du téléphone pleine ?"); } };
 const ui = { tab: 'home', seq: null, i: 0, edit: false, day: null, recQ: '', recF: 'tout', avCat: 'Légumes', avQ: '', shopTab: 'liste', storeMode: false, ov: null, confirm: null };
 
@@ -96,9 +117,25 @@ const ui = { tab: 'home', seq: null, i: 0, edit: false, day: null, recQ: '', rec
 const storeF = () => (STORES.find(s => s[0] === S.prof.store) || [0, 1])[1];
 const persons = () => S.prof.adults + S.prof.kids * 0.6;
 const weekBudget = () => S.prof.period === 'mois' ? S.prof.amount * 12 / 52 : S.prof.amount;
-const ingUnitPrice = id => ING[id].price / ING[id].pq * storeF();
-const recipeCost = (r, n) => ingOf(r).reduce((s, x) => s + (ING[x.id] ? ingUnitPrice(x.id) * x.q * n / r.b : 0), 0);
-const perPortion = r => recipeCost(r, 1);
+/* Prix d'un paquet : le prix réel tapé par l'utilisateur s'il existe, sinon l'estimation moyenne ajustée à l'enseigne. */
+const isReal = id => !!(S.prices && S.prices[id] && S.prices[id] > 0);
+const packPrice = id => isReal(id) ? +S.prices[id] : ING[id].price * storeF();
+const ingUnitPrice = id => packPrice(id) / ING[id].pq;
+let PP = {};
+const perPortion = r => r ? (PP[r.id] ?? (PP[r.id] = ingOf(r).reduce((s, x) => s + (ING[x.id] ? ingUnitPrice(x.id) * x.q / r.b : 0), 0))) : 0;
+const recipeCost = (r, n) => perPortion(r) * n;
+const filled = s => !!(s && s.r && REC[s.r]);
+
+/* ---------- budget : cible + tolérance ---------- */
+const periodTol = () => S.prof.tol != null ? +S.prof.tol : (S.prof.period === 'mois' ? 20 : 5);
+const budgetOf = days => weekBudget() * days / 7;
+function tolOf(days) { const sc = budgetOf(days) / Math.max(1, S.prof.amount); const t = periodTol() * sc; return [t, t * 2]; }
+function budgetStatus(cost, days) {
+  const B = budgetOf(days), [t1, t2] = tolOf(days), over = cost - B;
+  const k = over <= 0.005 ? 'ideal' : over <= t1 + 0.005 ? 'ok' : over <= t2 + 0.005 ? 'exc' : 'over';
+  return { k, B, over, t1, t2, cost };
+}
+const STATUS = { ideal: ['Dans le budget', 'var(--mint)', '✅'], ok: ['Léger dépassement, acceptable', 'var(--yel)', '👌'], exc: ['Dépassement exceptionnel', '#FF9F6B', '⚠️'], over: ['Budget dépassé', 'var(--pink)', '⛔'] };
 
 function exclusionInfo() {
   const p = S.prof, flags = DIET_FLAGS[p.diet] || '';
@@ -116,28 +153,48 @@ function exclusionInfo() {
   }
   return ex;
 }
-/* Adaptation : un ingrédient exclu mais pas indispensable est retiré, ou remplacé si possible. */
-const OPTIONAL = new Set(['oignon', 'oignon_r', 'oignon_v', 'echalote', 'ail', 'persil', 'coriandre', 'basilic', 'menthe', 'sauge', 'gingembre', 'piment', 'piment_p', 'cumin', 'paprika', 'curry_e', 'garam', 'herbes_p', 'muscade', 'cannelle', 'ras', 'origan', 'bouquet', 'celeri', 'olive', 'anchois', 'sesame', 'cacahuete', 'concentre', 'moutarde', 'citron', 'citron_v', 'wakame', 'soja_g', 'avocat', 'salade', 'baguette', 'champi', 'parmesan', 'emmental', 'lardons', 'jambon', 'chorizo', 'yaourt', 'creme', 'mais', 'poivron', 'epinard', 'petit_pois', 'navet', 'concombre', 'bouillon', 'gochujang', 'nuoc_mam', 'sucre']);
+/* Adaptation : un ingrédient exclu mais pas indispensable est retiré, ou remplacé si possible.
+   Les allergènes ne sont jamais « remplacés par un équivalent qui en contient » : le remplaçant passe lui aussi le filtre. */
+const OPTIONAL = new Set(['oignon', 'oignon_r', 'oignon_v', 'echalote', 'ail', 'persil', 'coriandre', 'basilic', 'menthe', 'sauge', 'gingembre', 'piment', 'piment_p', 'cumin', 'paprika', 'curry_e', 'garam', 'herbes_p', 'muscade', 'cannelle', 'ras', 'origan', 'bouquet', 'celeri', 'olive', 'anchois', 'sesame', 'cacahuete', 'concentre', 'moutarde', 'citron', 'citron_v', 'wakame', 'soja_g', 'avocat', 'salade', 'baguette', 'champi', 'parmesan', 'emmental', 'lardons', 'jambon', 'chorizo', 'yaourt', 'creme', 'mais', 'poivron', 'epinard', 'petit_pois', 'navet', 'concombre', 'bouillon', 'gochujang', 'nuoc_mam', 'sucre', 'noix', 'amande', 'miel', 'vanille', 'pain_c', 'tomate', 'tomate_c', 'cheddar', 'creme_l', 'vin_b', 'vin_r', 'pesto', 'ketchup', 'bbq', 'mayo']);
 const ESSENTIAL = { croque: ['emmental', 'jambon'], cesar: ['parmesan'], taboule: ['persil', 'menthe'], gnocchi_sauge: ['sauge'], aglio_olio: ['ail', 'piment'], quiche: ['lardons'], carbonara: ['lardons', 'parmesan'], tartiflette: ['lardons'], basquaise: ['poivron'], fajitas: ['poivron'], chakchouka: ['poivron'], curry_pc: ['garam'], butter_chicken: ['garam'], cantonais: ['jambon'], bibimbap: ['gochujang'], veloute_poireaux: [], potaufeu: ['navet'] };
-const SUBST = { vin_r: ['bouillon', 1], vin_b: ['bouillon', 1], creme: ['creme_l'], creme_l: ['creme'], beurre: ['huile_o'], tagliatelle: ['spaghetti'], nouille_o: ['nouille_r'], riz: ['basmati'], basmati: ['riz'], huile_o: ['huile'], huile: ['huile_o'], nuoc_mam: ['soja_s'], cuisse: ['poulet'], poulet: ['cuisse'], lait_coco: ['creme_l'], cheddar: ['emmental'], emmental: ['cheddar'], mozza: ['emmental'], penne: ['macaroni'], macaroni: ['penne'], arborio: ['riz'] };
+const SUBST = { vin_r: ['bouillon', 1], vin_b: ['bouillon', 1], creme: ['creme_l'], creme_l: ['creme'], beurre: ['huile_o'], tagliatelle: ['spaghetti'], nouille_o: ['nouille_r'], riz: ['basmati'], basmati: ['riz'], huile_o: ['huile'], huile: ['huile_o'], nuoc_mam: ['soja_s'], cuisse: ['poulet'], poulet: ['cuisse'], lait_coco: ['creme_l'], cheddar: ['emmental'], emmental: ['cheddar'], mozza: ['emmental'], penne: ['macaroni'], macaroni: ['penne'], arborio: ['riz'], fusilli: ['penne'], spaghetti: ['penne'], yaourt: ['fromage_b'], fromage_b: ['yaourt'], tomate_c: ['tomate'], tomate: ['tomate_c'], poireau: ['oignon'], courge: ['patate_d'], patate_d: ['courge'], epinard_s: ['epinard'], haricot_v_s: ['haricot_v'], brocoli: ['chou_fleur'], chou_fleur: ['brocoli'], pois_ch: ['haricot_b'], haricot_b: ['pois_ch'], lentille_v: ['lentille_c'], lentille_c: ['lentille_v'], steak_h: ['boeuf_h', 250], boeuf_h: ['steak_h', 2] };
+/* Équivalents moins chers (même usage) : appliqués si le budget est serré (ou toujours, selon le réglage). */
+const ECO = { huile_o: 'huile', basmati: 'riz', tagliatelle: 'spaghetti', fusilli: 'penne', creme: 'creme_l', parmesan: 'emmental', epinard: 'epinard_s', haricot_v: 'haricot_v_s', cheddar: 'emmental', tomate_c: 'tomate', poulet_e: 'poulet', steak: 'boeuf_e', boeuf_b: 'boeuf_e' };
+/* remplaçants qui changent la nature du plat : refusés si l'ingrédient donne son nom au plat */
+const ALT = new Set(['poireau', 'courge', 'patate_d', 'brocoli', 'chou_fleur', 'pois_ch', 'haricot_b', 'lentille_v', 'lentille_c', 'tomate', 'tomate_c', 'poulet', 'cuisse', 'lait_coco', 'yaourt', 'fromage_b']);
+let ECO_TRY = null, ECO_ACTIVE = false;
+const ecoCheaper = (a, b) => ING[a] && ING[b] && a !== b && !EX[b] && ING[b].price / ING[b].pq < ING[a].price / ING[a].pq * 0.95;
+/* l'ingrédient est-il cité dans le nom du plat ? (on ne sert pas une « calzone jambon » sans jambon) */
+const GENERIC = new Set(['porc', 'viande', 'lait', 'riz', 'poisson', 'fromage', 'volaille', 'legume', 'fruit', 'pate', 'sauce', 'huile', 'sucre', 'pain', 'oeuf', 'creme', 'boeuf', 'poulet']);
+const named = (r, id) => ING[id].keys.some((k, i) => (i === 0 || !GENERIC.has(k)) && k.length >= 3 && (' ' + r.nn + ' ').includes(' ' + k + ' '));
 function adapt(r) {
-  const ing = [], removed = [], subs = [], ess = ESSENTIAL[r.id] || [];
+  const ing = [], removed = [], subs = [], eco = [], ess = ESSENTIAL[r.id] || r.ess || [];
   for (const x of r.ing) {
-    if (!EX[x.id]) { ing.push({ ...x }); continue; }
-    const sb = SUBST[x.id];
-    if (sb && !EX[sb[0]]) { ing.push({ id: sb[0], q: sb[1] == null ? x.q : sb[1] }); subs.push([x.id, sb[0]]); continue; }
-    if (OPTIONAL.has(x.id) && !ess.includes(x.id)) { removed.push(x.id); continue; }
-    return { ok: false, ing: r.ing, removed: [], subs: [] };
+    let id = x.id, q = x.q;
+    if (EX[id]) {
+      const sb = SUBST[id];
+      if (named(r, id) && !(sb && ING[sb[0]] && !EX[sb[0]] && !ALT.has(id) && named(r, sb[0]))) return { ok: false, ing: r.ing, removed: [], subs: [], eco: [] };
+      if (sb && ING[sb[0]] && !EX[sb[0]] && !(ess.includes(id) && ALT.has(id))) { subs.push([id, sb[0]]); q = sb[1] == null ? q : sb[1]; id = sb[0]; }
+      else if (OPTIONAL.has(id) && !ess.includes(id)) { removed.push(id); continue; }
+      else return { ok: false, ing: r.ing, removed: [], subs: [], eco: [] };
+    }
+    if (ECO_ACTIVE && ECO[id] && ecoCheaper(id, ECO[id]) && !named(r, id)) { eco.push([id, ECO[id]]); id = ECO[id]; }
+    ing.push({ id, q });
   }
   const m = {}; ing.forEach(x => { m[x.id] = (m[x.id] || 0) + x.q; });
-  return { ok: true, ing: Object.keys(m).map(id => ({ id, q: m[id] })), removed, subs };
+  return { ok: true, ing: Object.keys(m).map(id => ({ id, q: m[id] })), removed, subs, eco };
 }
-let EX = {}, ADAPT = {};
-function refreshEx() { EX = exclusionInfo(); ADAPT = {}; RECIPES.forEach(r => { ADAPT[r.id] = adapt(r); }); }
+let EX = {}, ADAPT = {}, ELIG = null, POOLS = {};
+function refreshEx() {
+  EX = exclusionInfo();
+  ECO_ACTIVE = ECO_TRY != null ? ECO_TRY : (S.prof.eco === 'on' || (S.prof.eco === 'auto' && !!(S.plan && S.plan.eco)));
+  ADAPT = {}; PP = {}; ELIG = null; POOLS = {};
+  RECIPES.forEach(r => { ADAPT[r.id] = adapt(r); });
+}
 refreshEx();
 const ingOf = r => (ADAPT[r.id] || {}).ing || r.ing;
-const isAdapted = r => ADAPT[r.id] && (ADAPT[r.id].removed.length || ADAPT[r.id].subs.length);
-const recipeAllowed = r => !!(ADAPT[r.id] && ADAPT[r.id].ok);
+const isAdapted = r => ADAPT[r.id] && (ADAPT[r.id].removed.length || ADAPT[r.id].subs.length || ADAPT[r.id].eco.length);
+const recipeAllowed = r => !!(r && ADAPT[r.id] && ADAPT[r.id].ok);
 function recipeFits(r) {
   const p = S.prof;
   if (!recipeAllowed(r)) return false;
@@ -145,22 +202,26 @@ function recipeFits(r) {
   if (r.eq.some(e => !p.equip.includes(e))) return false;
   return true;
 }
-const eligible = () => RECIPES.filter(recipeFits);
+const eligible = () => ELIG || (ELIG = RECIPES.filter(recipeFits));
+/* plats possibles pour un repas donné, et la même liste triée du moins cher au plus cher */
+const poolFor = m => POOLS[m] || (POOLS[m] = eligible().filter(r => inCourse(r, m)));
+const cheapFor = m => POOLS['$' + m] || (POOLS['$' + m] = poolFor(m).slice().sort((a, b) => perPortion(a) - perPortion(b)));
 function poolAdvice() {
   if (!S.plan) return '';
-  const p = S.prof, el = eligible(), need = S.plan.slots.filter(s => !s.rest).length;
+  const p = S.prof, el = poolFor('soir'), need = S.plan.slots.filter(s => !s.rest && (s.m === 'midi' || s.m === 'soir')).length;
   const inTime = el.filter(r => r.time <= p.tWeek).length;
-  if (el.length >= need && inTime >= Math.min(need, 10)) return '';
+  if (el.length >= Math.max(need * 3, 30) && inTime >= Math.min(need * 2, 20)) return '';
+  const plats = RECIPES.filter(r => r.course === 'plat');
   const why = [];
-  const byEx = RECIPES.length - RECIPES.filter(recipeAllowed).length;
-  const byLvl = RECIPES.filter(r => recipeAllowed(r) && r.diff > p.level).length;
-  const byEq = RECIPES.filter(r => recipeAllowed(r) && r.diff <= p.level && r.eq.some(e => !p.equip.includes(e))).length;
+  const byEx = plats.length - plats.filter(recipeAllowed).length;
+  const byLvl = plats.filter(r => recipeAllowed(r) && r.diff > p.level).length;
+  const byEq = plats.filter(r => recipeAllowed(r) && r.diff <= p.level && r.eq.some(e => !p.equip.includes(e))).length;
   if (byEx) why.push([byEx, 'à cause des aliments exclus ou du régime', 'avers']);
   if (byLvl) why.push([byLvl, 'à cause du niveau en cuisine', 'plan']);
   if (byEq) why.push([byEq, "à cause de l'équipement", 'plan']);
-  if (inTime < 10) why.push([el.length - inTime, `parce qu'elles prennent plus de ${p.tWeek} min (temps max en semaine)`, 'plan']);
-  return `<div class="card" style="background:var(--yel);color:#2B1B10"><b style="font:600 18px var(--f1)">Seulement ${el.length} recettes possibles</b>
-    <p style="margin:6px 0">Avec tes réglages, ${inTime} recettes tiennent en ${p.tWeek} min. C'est pour ça que certains plats reviennent. Recettes écartées :</p>
+  if (inTime < 20) why.push([el.length - inTime, `parce qu'ils prennent plus de ${p.tWeek} min (temps max en semaine)`, 'plan']);
+  return `<div class="card" style="background:var(--yel);color:#2B1B10"><b style="font:600 18px var(--f1)">${el.length} plats possibles pour toi</b>
+    <p style="margin:6px 0">Dont ${inTime} en ${p.tWeek} min ou moins. Plats écartés :</p>
     <ul style="margin:0 0 8px;padding-left:20px">${why.filter(w => w[0] > 0).map(w => `<li>${w[0]} ${w[1]}</li>`).join('')}</ul>
     <div class="acts">${[...new Set(why.map(w => w[2]))].map(g => `<button class="btn small sec" data-a="edit" data-v="${g}">${g === 'avers' ? 'Revoir mes exclusions' : 'Revoir temps, niveau, équipement'}</button>`).join('')}</div></div>`;
 }
@@ -177,28 +238,42 @@ const daysLeft = p => p.exp ? Math.round((parse(p.exp) - today()) / 864e5) : nul
 const expiring = () => S.pantry.filter(p => { const d = daysLeft(p); return d !== null && d <= 3; }).sort((a, b) => daysLeft(a) - daysLeft(b));
 
 /* ---------- génération du planning ---------- */
-function score(r, ctx) {
+const histSet = (k = 3) => new Set(S.history.slice(0, k).flatMap(h => h.recipes || []));
+/* nombre de fois qu'un plat est sorti dans les 20 derniers plannings : anti-répétition sur l'année */
+const histCount = () => { const c = {}; S.history.forEach(h => (h.recipes || []).forEach(id => { c[id] = (c[id] || 0) + 1; })); return c; };
+function newCtx(days) {
+  const t = mealTarget();
+  return { used: {}, lastProt: null, tgt: t, pantry: pantryMap(), exp: new Set(expiring().map(p => p.ing)), hist: histSet(2), hc: histCount(), month: today().getMonth() + 1, tpl: {} };
+}
+function score(r, ctx, m = 'soir') {
   let s = Math.random() * 2.2;
   const likes = S.prof.likes;
   s += r.tags.filter(t => likes.includes(t)).length * 1.3;
   if (S.favs.includes(r.id)) s += 1.6;
   if (fatLimit() < 99 && r.tags.includes('leger')) s += 1;
   const pm = ctx.pantry || {};
-  const exp = new Set(expiring().map(p => p.ing));
-  ingOf(r).forEach(x => { if (exp.has(x.id)) s += 3; else if (pm[x.id]) s += 0.4; });
-  const over = perPortion(r) - ctx.target;
+  ingOf(r).forEach(x => { if (ctx.exp && ctx.exp.has(x.id)) s += 3; else if (pm[x.id]) s += 0.4; });
+  const over = perPortion(r) - ((ctx.tgt || {})[m] || 3);
   if (over > 0) s -= over * 1.6;
   const used = ctx.used[r.id] || 0; s -= used * 8;
   if ((ctx.recent || []).includes(r.id)) s -= 12;
-  const f = fam(r), same = (ctx.fams || []).filter(x => x === f).length;
-  if (f !== 'autre') s -= same * 2.5;
-  if ((ctx.fams || []).slice(-1)[0] === f && f !== 'autre') s -= 2;
-  if (ctx.lastProt && prot(r) && prot(r) === ctx.lastProt) s -= 1.5;
+  if (ctx.hist && ctx.hist.has(r.id)) s -= 5;
+  if (ctx.hc) s -= (ctx.hc[r.id] || 0) * 1.5;
+  if (r.season) s += r.season.includes(ctx.month || 1) ? 0.6 : -2.5;
+  if (r.course === 'plat') {
+    const f = fam(r), same = (ctx.fams || []).filter(x => x === f).length;
+    if (f !== 'autre') s -= same * 2.5;
+    if ((ctx.fams || []).slice(-1)[0] === f && f !== 'autre') s -= 2;
+    if (ctx.lastProt && prot(r) === ctx.lastProt) s -= 1.5;
+    s -= ((ctx.tpl || {})[tpl(r)] || 0) * 1.8;
+  }
   return s;
 }
 function prot(r) { for (const t of ['poulet', 'boeuf', 'porc', 'poisson', 'fdm']) if (r.tags.includes(t)) return t; return r.tags.includes('legumineuse') ? 'leg' : 'veg'; }
 function fam(r) { for (const t of ['pates', 'riz', 'soupe', 'salade', 'pdt', 'streetfood']) if (r.tags.includes(t)) return t; return 'autre'; }
-function pickRecipe(pool, ctx, tmax, exclude = []) {
+/* « modèle » d'un plat : évite d'avoir 4 currys ou 4 gratins dans la même semaine */
+const tpl = r => r.gen ? r.id.split('_')[1] : 'c' + fam(r);
+function pickRecipe(pool, ctx, tmax, exclude = [], m = 'soir') {
   const base = pool.filter(r => !exclude.includes(r.id));
   const u = r => ctx.used[r.id] || 0;
   // 1) jamais servi et dans le temps  2) jamais servi, un peu plus long  3) le moins servi dans le temps  4) n'importe lequel
@@ -206,40 +281,50 @@ function pickRecipe(pool, ctx, tmax, exclude = []) {
   let c = [];
   for (const f of tiers) { c = base.filter(f); if (c.length) break; }
   if (!c.length) c = pool;
+  if (!c.length) return null;
   let best = null, bs = -1e9;
-  c.forEach(r => { const s = score(r, ctx); if (s > bs) { bs = s; best = r; } });
+  c.forEach(r => { const s = score(r, ctx, m); if (s > bs) { bs = s; best = r; } });
   return best;
 }
 function note(ctx, r) {
-  ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; ctx.lastProt = prot(r);
+  ctx.used[r.id] = (ctx.used[r.id] || 0) + 1;
+  if (r.course !== 'plat') return;
+  ctx.lastProt = prot(r);
   ctx.recent = [...(ctx.recent || []), r.id].slice(-6);
   ctx.fams = [...(ctx.fams || []), fam(r)].slice(-4);
+  ctx.tpl[tpl(r)] = (ctx.tpl[tpl(r)] || 0) + 1;
 }
-function mealTarget(nDays) {
-  const p = S.prof; let slots = 0;
-  for (let i = 0; i < 7; i++) if (p.weekdays.includes(i)) slots += p.meals.length;
-  slots = Math.max(1, slots);
-  return weekBudget() * 0.88 / slots / Math.max(1, persons());
+/* coût visé par portion pour chaque type de repas (un petit-déj ou un dessert coûte moins qu'un plat) */
+const MEAL_W = { matin: 0.45, midi: 1, soir: 1, dessert: 0.35 };
+function mealTarget() {
+  const p = S.prof; let w = 0;
+  for (let i = 0; i < 7; i++) if (p.weekdays.includes(i)) p.meals.forEach(m => { w += MEAL_W[m] || 1; });
+  const unit = weekBudget() * 0.8 / Math.max(1, w) / Math.max(1, persons());
+  return Object.fromEntries(Object.keys(MEAL_W).map(m => [m, unit * MEAL_W[m]]));
 }
-function buildPlan(start, days, forced) {
-  const p = S.prof, pool = eligible();
-  if (!pool.length) return null;
+const tmaxOf = d => wd(parse(d)) >= 5 ? S.prof.tWeekend : S.prof.tWeek;
+function buildPlan(start, days, forced, opts = {}) {
+  const p = S.prof;
+  const meals = Object.keys(MEAL_ORD).filter(m => p.meals.includes(m));
+  if (!opts.empty && !meals.some(m => poolFor(m).length)) return null;
   const n = Math.round(persons() * 10) / 10;
-  const ctx = { used: {}, lastProt: null, target: mealTarget(days), pantry: pantryMap() };
+  const ctx = newCtx(days);
   const slots = []; let pending = null; let fi = 0;
   for (let i = 0; i < days; i++) {
     const d = addDays(start, i), w = wd(d);
     if (!p.weekdays.includes(w)) { pending = null; continue; }
     const tmax = w >= 5 ? p.tWeekend : p.tWeek;
-    for (const m of ['midi', 'soir']) {
-      if (!p.meals.includes(m)) continue;
+    for (const m of meals) {
+      if (opts.empty) { slots.push({ id: uid(), d: ymd(d), m, r: null, n }); continue; }
       if (m === 'midi' && pending) { slots.push({ id: uid(), d: ymd(d), m, r: pending, n, rest: true }); pending = null; continue; }
+      let pool = poolFor(m); if (!pool.length) continue;
       const wk = Math.floor(i / 7); ctx.rich = ctx.rich || {};
       const full = (ctx.rich[wk] || 0) >= fatLimit();
-      const slotPool = full ? pool.filter(x => !isRich(x)) : pool;
+      if (full || (m === 'dessert' && fatLimit() < 99)) { const lp = pool.filter(x => !isRich(x)); if (lp.length) pool = lp; }
       let r = forced ? REC[forced[fi++ % forced.length]] : null;
-      if (!r || !recipeFits(r) || (full && isRich(r))) r = pickRecipe(slotPool.length ? slotPool : pool, ctx, tmax);
-      if (isRich(r)) ctx.rich[wk] = (ctx.rich[wk] || 0) + 1;
+      if (!r || !recipeFits(r) || !inCourse(r, m) || (full && isRich(r)) || (ctx.used[r.id] && pool.length > 20)) r = pickRecipe(pool, ctx, tmax, [], m);
+      if (!r) continue;
+      if (isRich(r) && r.course === 'plat') ctx.rich[wk] = (ctx.rich[wk] || 0) + 1;
       const s = { id: uid(), d: ymd(d), m, r: r.id, n };
       const nd = addDays(d, 1);
       if (m === 'soir' && p.leftovers && p.meals.includes('midi') && i + 1 < days && p.weekdays.includes(wd(nd)) && r.tags.includes('restes')) { s.n = n * 2; s.double = true; pending = r.id; }
@@ -247,68 +332,121 @@ function buildPlan(start, days, forced) {
     }
     if (pending && !p.meals.includes('midi')) pending = null;
   }
-  // ajustement budget : remplace les plats les plus chers tant que le total dépasse
-  const budget = weekBudget() * days / 7;
-  for (let it = 0; it < 40; it++) {
-    const cost = planCost(slots);
-    if (cost <= budget * 0.9) break;
-    const cand = slots.filter(s => !s.rest && !s.lock).sort((a, b) => perPortion(REC[b.r]) - perPortion(REC[a.r]));
-    let done = false;
-    for (const s of cand) {
-      const cur = perPortion(REC[s.r]);
-      const used = slots.map(x => x.r);
-      const cheaper = pool.filter(r => perPortion(r) < cur - 0.25 && !used.includes(r.id) && (isRich(REC[s.r]) || !isRich(r) || fatLimit() >= 99));
-      if (!cheaper.length) continue;
-      const tmax = wd(parse(s.d)) >= 5 ? p.tWeekend : p.tWeek;
-      const r = pickRecipe(cheaper, ctx, tmax);
-      ctx.used[s.r] = Math.max(0, (ctx.used[s.r] || 1) - 1); setSlotRecipe(slots, s, r.id); ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; done = true; break;
-    }
-    if (!done) break;
-  }
+  if (!opts.empty) optimize(slots, days);
   return slots;
 }
 function setSlotRecipe(slots, s, rid) {
   s.r = rid;
   if (s.double) { const nx = slots.find(x => x.rest && x.d === ymd(addDays(parse(s.d), 1)) && x.m === 'midi'); if (nx) nx.r = rid; }
 }
-const planCost = slots => slots.filter(s => !s.rest).reduce((t, s) => t + recipeCost(REC[s.r], s.n), 0);
-function generate(forced) {
-  refreshEx();
+
+/* ---------- panier réel : paquets entiers, placard, frigo, prix réels ---------- */
+function needOf(slots) {
+  const need = {};
+  slots.forEach(s => { if (s.rest || !filled(s)) return; const r = REC[s.r]; ingOf(r).forEach(x => { need[x.id] = (need[x.id] || 0) + x.q * s.n / r.b; }); });
+  return need;
+}
+function basket(need, pm = pantryMap()) {
+  const st = new Set(S.prof.staples); let total = 0; const items = [];
+  for (const id in need) {
+    const g = ING[id]; if (!g || st.has(id)) continue;
+    const q = need[id] - (pm[id] || 0); if (q <= 0.0001) continue;
+    const packs = Math.max(1, Math.ceil(q / g.pq - 0.04)), price = packs * packPrice(id);
+    total += price; items.push({ id, need: q, packs, price, left: packs * g.pq - q });
+  }
+  return { total, items };
+}
+const planCost = slots => basket(needOf(slots)).total;
+/* Optimiseur : tant que le panier dépasse le budget, remplace le plat dont le changement fait le plus baisser
+   le VRAI total (paquets entiers, ingrédients partagés). Les portions ne sont jamais réduites. */
+function optimize(slots, days, maxIt = 60) {
+  const B = budgetOf(days), pm = pantryMap(), lim = fatLimit(), hist = histSet(4), hc = histCount(), st = new Set(S.prof.staples), month = today().getMonth() + 1;
+  const cost = () => basket(needOf(slots), pm).total;
+  let cur = cost(); const start0 = cur;
+  const plats = slots.filter(s => !s.rest && filled(s) && REC[s.r].course === 'plat').length;
+  const maxTpl = Math.max(2, Math.ceil(plats / 4)), maxFam = Math.max(2, Math.ceil(plats / 3));
+  for (let it = 0; it < maxIt && cur > B + 0.01; it++) {
+    const used = new Set(slots.filter(filled).map(s => s.r));
+    const cnt = (f, ex) => slots.filter(x => x !== ex && !x.rest && filled(x) && f(REC[x.r])).length;
+    // 1) quels créneaux coûtent le plus au panier ? (ce qu'on économiserait en les retirant)
+    const free = slots.filter(s => filled(s) && !s.rest && !s.lock).map(s => {
+      const old = s.r; setSlotRecipe(slots, s, null); const c = cost(); setSlotRecipe(slots, s, old); return [s, cur - c];
+    }).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    let best = null;
+    for (const [s] of free) {
+      const curR = REC[s.r], tmax = tmaxOf(s.d), old = s.r;
+      setSlotRecipe(slots, s, null);
+      const need = needOf(slots), left = {};
+      for (const id in need) { const g = ING[id]; if (!g || st.has(id)) continue; const q = need[id] - (pm[id] || 0); left[id] = q <= 0 ? (pm[id] === Infinity ? 1e9 : (pm[id] || 0) - need[id]) : Math.max(1, Math.ceil(q / g.pq - 0.04)) * g.pq - q; }
+      // 2) coût marginal estimé de chaque plat possible : 0 si l'ingrédient reste d'un paquet déjà acheté
+      const marg = r => { let m = 0; for (const x of ingOf(r)) { const g = ING[x.id]; if (!g || st.has(x.id)) continue; const q = x.q * s.n / r.b - (left[x.id] != null ? left[x.id] : (pm[x.id] || 0)); if (q > 0.0001) m += Math.max(1, Math.ceil(q / g.pq - 0.04)) * packPrice(x.id); } return m; };
+      const okR = r => r.id !== old && !used.has(r.id) && r.time <= tmax + 15 && (lim >= 99 || !isRich(r) || isRich(curR)) && (poolFor(s.m).length < 150 || !hist.has(r.id)) && (!r.season || r.season.includes(month)) &&
+        (r.course !== 'plat' || (cnt(x => tpl(x) === tpl(r), s) < maxTpl && (fam(r) === 'autre' || cnt(x => fam(x) === fam(r), s) < maxFam)));
+      const top = poolFor(s.m).filter(okR).map(r => [r, marg(r) + (hc[r.id] || 0) * 0.35]).sort((a, b) => a[1] - b[1]).slice(0, 8);
+      for (const [r] of top) {
+        setSlotRecipe(slots, s, r.id); const c = cost();
+        const gain = cur - c + (r.tags.some(t => S.prof.likes.includes(t)) ? 0.15 : 0);
+        if (cur - c > 0.05 && (!best || gain > best.gain)) best = { s, r, gain, c };
+      }
+      setSlotRecipe(slots, s, old);
+    }
+    if (!best) break;
+    setSlotRecipe(slots, best.s, best.r.id); cur = best.c;
+  }
+  return { before: start0, after: cur };
+}
+function generate(forced, opts = {}) {
+  ECO_TRY = S.prof.eco === 'on'; refreshEx();
   const start = today(), days = Math.max(1, Math.min(31, +S.prof.days || 7));
-  const slots = buildPlan(start, days, forced);
-  if (!slots) { toast('Aucune recette ne correspond à tes critères. Assouplis un peu tes exclusions ou ton équipement.'); return false; }
+  let slots = buildPlan(start, days, forced, opts);
+  // plusieurs essais si le budget n'est pas tenu : on garde le panier le moins cher
+  if (slots && !opts.empty && !forced) { let bc = planCost(slots); for (let k = 0; k < 2 && budgetStatus(bc, days).k !== 'ideal'; k++) { const alt = buildPlan(start, days, null, opts); const c = alt ? planCost(alt) : 1e9; if (c < bc) { slots = alt; bc = c; } } }
+  if (!slots || (!opts.empty && !slots.length)) { ECO_TRY = null; refreshEx(); toast('Aucune recette ne correspond à tes critères. Assouplis un peu tes exclusions ou ton équipement.'); return false; }
+  let eco = S.prof.eco === 'on';
+  if (!opts.empty && S.prof.eco === 'auto') {
+    const st = budgetStatus(planCost(slots), days);
+    if (st.k !== 'ideal') { ECO_TRY = true; refreshEx(); optimize(slots, days); eco = true; if (budgetStatus(planCost(slots), days).k === 'over') { optimize(slots, days, 120); } }
+  }
+  ECO_TRY = null;
   archivePlan();
-  S.plan = { start: ymd(start), days, slots, created: Date.now() };
+  S.plan = { start: ymd(start), days, slots, created: Date.now(), eco, manual: !!opts.empty };
+  refreshEx();
   S.checked = {}; S.owned = {}; ui.day = ymd(start);
   save(); return true;
 }
+function reoptimize() {
+  if (!S.plan) return null;
+  const days = S.plan.days, before = planCost(S.plan.slots);
+  optimize(S.plan.slots, days, 80);
+  if (S.prof.eco === 'auto' && !S.plan.eco && budgetStatus(planCost(S.plan.slots), days).k !== 'ideal') { S.plan.eco = true; refreshEx(); optimize(S.plan.slots, days, 80); }
+  save(); return { before, after: planCost(S.plan.slots) };
+}
 function archivePlan() {
-  if (!S.plan || !S.plan.slots.length) return;
-  S.history.unshift({ start: S.plan.start, days: S.plan.days, recipes: S.plan.slots.filter(s => !s.rest).map(s => s.r), cost: planCost(S.plan.slots) });
+  if (!S.plan || !S.plan.slots.some(filled)) return;
+  S.history.unshift({ start: S.plan.start, days: S.plan.days, recipes: S.plan.slots.filter(s => !s.rest && filled(s)).map(s => s.r), cost: planCost(S.plan.slots) });
   S.history = S.history.slice(0, 20);
 }
 function fixPlanAfterProfileChange() {
   refreshEx();
   if (!S.plan) return 0;
-  let changed = 0; const pool = eligible();
-  const ctx = { used: {}, lastProt: null, target: mealTarget(S.plan.days), pantry: pantryMap() };
-  S.plan.slots.forEach(s => { ctx.used[s.r] = (ctx.used[s.r] || 0) + 1; });
-  S.plan.slots.filter(s => !s.rest).forEach(s => {
+  let changed = 0;
+  const ctx = newCtx(S.plan.days);
+  S.plan.slots.forEach(s => { if (filled(s)) ctx.used[s.r] = (ctx.used[s.r] || 0) + 1; });
+  S.plan.slots.filter(s => !s.rest && filled(s)).forEach(s => {
     if (!recipeAllowed(REC[s.r])) {
-      const tmax = wd(parse(s.d)) >= 5 ? S.prof.tWeekend : S.prof.tWeek;
-      const r = pickRecipe(pool.length ? pool : RECIPES.filter(recipeAllowed), ctx, tmax, [s.r]);
-      if (r) { setSlotRecipe(S.plan.slots, s, r.id); changed++; }
+      const r = pickRecipe(poolFor(s.m), ctx, tmaxOf(s.d), [s.r], s.m);
+      if (r) { setSlotRecipe(S.plan.slots, s, r.id); changed++; } else { s.r = null; changed++; }
     }
   });
-  S.plan.slots = S.plan.slots.filter(s => recipeAllowed(REC[s.r]));
+  S.plan.slots = S.plan.slots.filter(s => s.r === null || recipeAllowed(REC[s.r]));
   const lim = fatLimit();
   if (lim < 99) {
     const start = parse(S.plan.start), cnt = {};
-    S.plan.slots.filter(s => !s.rest).sort((a, b) => a.d < b.d ? -1 : 1).forEach(s => {
+    S.plan.slots.filter(s => !s.rest && filled(s) && REC[s.r].course === 'plat').sort(mealCmp).forEach(s => {
       const wk = Math.floor((parse(s.d) - start) / 864e5 / 7);
       if (!isRich(REC[s.r])) return;
       cnt[wk] = (cnt[wk] || 0) + 1;
-      if (cnt[wk] > lim) { const lp = pool.filter(r => !isRich(r)); const r = pickRecipe(lp.length ? lp : pool, ctx, wd(parse(s.d)) >= 5 ? S.prof.tWeekend : S.prof.tWeek, [s.r]); if (r && !isRich(r)) { setSlotRecipe(S.plan.slots, s, r.id); ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; changed++; } }
+      if (cnt[wk] > lim) { const lp = poolFor(s.m).filter(r => !isRich(r)); const r = pickRecipe(lp, ctx, tmaxOf(s.d), [s.r], s.m); if (r) { setSlotRecipe(S.plan.slots, s, r.id); ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; changed++; } }
     });
   }
   return changed;
@@ -316,13 +454,8 @@ function fixPlanAfterProfileChange() {
 
 /* ---------- liste de courses ---------- */
 function shoppingList() {
-  const need = {};
-  if (S.plan) {
-    const t = ymd(today());
-    S.plan.slots.filter(s => !s.rest && s.d >= t).forEach(s => {
-      const r = REC[s.r]; ingOf(r).forEach(x => { need[x.id] = (need[x.id] || 0) + x.q * s.n / r.b; });
-    });
-  }
+  const t = ymd(today());
+  const need = S.plan ? needOf(S.plan.slots.filter(s => s.d >= t)) : {};
   const pm = pantryMap(), st = new Set(S.prof.staples);
   const items = [], placard = [], owned = [];
   Object.keys(need).forEach(id => {
@@ -331,14 +464,15 @@ function shoppingList() {
     const q = need[id] - (pm[id] || 0);
     if (q <= 0.0001) { placard.push({ id, why: 'Dans ton frigo / placard' }); return; }
     const packs = Math.max(1, Math.ceil(q / g.pq - 0.04));
-    const it = { id, need: q, packs, price: packs * g.price * storeF(), aisle: g.aisle };
+    const it = { id, need: q, packs, price: packs * packPrice(id), real: isReal(id), aisle: g.aisle };
     if (S.owned[id]) owned.push(it); else items.push(it);
   });
   S.extra.forEach(e => items.push({ id: 'x:' + e.id, extra: e, aisle: 'xx', price: 0 }));
   const ord = a => AISLE_ORDER.indexOf(a);
-  items.sort((a, b) => ord(a.aisle) - ord(b.aisle) || (a.extra ? 1 : ING[a.id].name.localeCompare(ING[b.id].name)));
+  items.sort((a, b) => ord(a.aisle) - ord(b.aisle) || (a.extra ? 1 : b.extra ? -1 : ING[a.id].name.localeCompare(ING[b.id].name)));
   const total = items.reduce((t, i) => t + i.price, 0);
-  return { items, placard, owned, total };
+  const realN = items.filter(i => i.real).length;
+  return { items, placard, owned, total, realN };
 }
 function qtyText(g, q) {
   if (g.unit === 'pc') { const v = fmtNum(q); return v + ' ' + g.pcu + (q > 1.01 && !/s$|x$|\.$/.test(g.pcu) ? 's' : ''); }
@@ -346,30 +480,40 @@ function qtyText(g, q) {
   return q >= 1000 ? fmtNum(q / 1000) + ' L' : q >= 100 ? fmtNum(q / 10) + ' cl' : Math.round(q) + ' ml';
 }
 function packText(it) { const g = ING[it.id]; return (it.packs > 1 ? it.packs + ' × ' : '') + g.pl; }
+/* équivalent moins cher pour un article de la liste */
+function cheaperAlt(id) { const b = ECO[id]; if (!b || !ecoCheaper(id, b)) return null; return b; }
 
 /* ---------- budget ---------- */
-function usedCost() { const t = ymd(today()); return S.plan ? planCost(S.plan.slots.filter(s => s.d >= t)) : 0; }
+function usedCost() { const t = ymd(today()); return S.plan ? S.plan.slots.filter(s => s.d >= t && !s.rest && filled(s)).reduce((a, s) => a + recipeCost(REC[s.r], s.n), 0) : 0; }
 function weekStart(d = today()) { return addDays(d, -wd(d)); }
 function spentThisWeek() { const s = ymd(weekStart()), e = ymd(addDays(weekStart(), 6)); return S.spend.filter(x => x.date >= s && x.date <= e).reduce((t, x) => t + x.amt, 0); }
-function cheaperSwaps(slot, k = 8) {
-  const cur = REC[slot.r], pool = eligible().filter(r => r.id !== cur.id);
-  const ctx = { used: {}, lastProt: null, target: mealTarget(7), pantry: pantryMap() };
-  (S.plan ? S.plan.slots : []).forEach(s => { ctx.used[s.r] = (ctx.used[s.r] || 0) + 1; });
-  return pool.map(r => ({ r, s: score(r, ctx) })).sort((a, b) => b.s - a.s).slice(0, k).map(x => x.r);
+function swapIdeas(slot, k = 8, seen = new Set()) {
+  const cur = slot.r, pool = poolFor(slot.m).filter(r => r.id !== cur && !seen.has(r.id));
+  const ctx = newCtx(7);
+  (S.plan ? S.plan.slots : []).forEach(s => { if (filled(s)) { ctx.used[s.r] = (ctx.used[s.r] || 0) + 1; } });
+  return pool.map(r => ({ r, s: score(r, ctx, slot.m) })).sort((a, b) => b.s - a.s).slice(0, k).map(x => x.r);
+}
+/* différence exacte du panier si on met r à la place du plat du créneau */
+function basketDelta(slot, rid) {
+  const sl = S.plan.slots, old = slot.r, base = planCost(sl);
+  setSlotRecipe(sl, slot, rid); const c = planCost(sl); setSlotRecipe(sl, slot, old);
+  return c - base;
 }
 function bestSaving() {
   if (!S.plan) return null;
   const t = ymd(today()); let best = null;
-  const used = new Set(S.plan.slots.map(s => s.r));
-  S.plan.slots.filter(s => !s.rest && s.d >= t).forEach(s => {
+  const used = new Set(S.plan.slots.filter(filled).map(s => s.r));
+  S.plan.slots.filter(s => !s.rest && filled(s) && s.d >= t && !s.lock).forEach(s => {
     const cur = REC[s.r], cc = recipeCost(cur, s.n);
-    eligible().filter(r => !used.has(r.id)).forEach(r => {
+    cheapFor(s.m).slice(0, 60).filter(r => !used.has(r.id) && (!S.prof.likes.length || r.tags.some(x => S.prof.likes.includes(x)))).slice(0, 6).forEach(r => {
       const gain = cc - recipeCost(r, s.n);
-      if (gain > 1.5 && (!best || gain > best.gain) && (r.tags.some(x => S.prof.likes.includes(x)) || !S.prof.likes.length)) best = { slot: s, r, gain };
+      if (gain > 1.5 && (!best || gain > best.gain)) best = { slot: s, r, gain };
     });
   });
+  if (best) { const d = -basketDelta(best.slot, best.r.id); if (d < 0.5) return null; best.gain = d; }
   return best;
 }
+
 
 /* ---------- photos ---------- */
 function photoUrls(r, big) {
@@ -434,7 +578,11 @@ function obScreen(k) {
       return `<h2>Quel budget pour tes courses ?</h2><p class="mut">Tu pourras le changer quand tu veux.</p>
       <div class="seg" role="group" aria-label="Période"><button data-a="period" data-v="sem" class="${p.period === 'sem' ? 'on' : ''}">Par semaine</button><button data-a="period" data-v="mois" class="${p.period === 'mois' ? 'on' : ''}">Par mois</button></div>
       <div class="opts">${BUDGETS[p.period].map(([v, e, t, s]) => opt('budget', v, !custom && p.amount === v, e, t, s)).join('')}${opt('budget', 'custom', custom, '✏️', 'Mon montant', 'je tape le chiffre')}</div>
-      ${custom ? `<div><label class="lbl" for="amt">Montant ${p.period === 'sem' ? 'par semaine' : 'par mois'} (€)</label><input type="text" inputmode="decimal" id="amt" value="${p.amount}"></div>` : ''}`;
+      ${custom ? `<div><label class="lbl" for="amt">Montant ${p.period === 'sem' ? 'par semaine' : 'par mois'} (€)</label><input type="text" inputmode="decimal" id="amt" value="${p.amount}"></div>` : ''}
+      <h3>Dépassement que tu acceptes</h3><p class="mut">Popote vise toujours ton budget. Au-delà de ce montant, il réoptimise. Jusqu'au double, c'est « exceptionnel » et signalé.</p>
+      <div class="chips">${(p.period === 'mois' ? [0, 10, 20, 40] : [0, 3, 5, 10]).map(v => `<button class="chip ${periodTol() === v ? 'on' : ''}" data-a="tol" data-v="${v}" aria-pressed="${periodTol() === v}">${v ? '+' + v + ' €' : 'Aucun'}</button>`).join('')}</div>
+      <h3>Équivalents moins chers</h3><p class="mut">Ex. huile de tournesol au lieu d'huile d'olive, riz rond au lieu de basmati, emmental au lieu de parmesan.</p>
+      <div class="chips">${[['auto', 'Si le budget est serré'], ['on', 'Toujours'], ['off', 'Jamais']].map(([v, l]) => `<button class="chip ${p.eco === v ? 'on' : ''}" data-a="eco" data-v="${v}" aria-pressed="${p.eco === v}">${l}</button>`).join('')}</div>`;
     }
     case 'store': return `<h2>Où fais-tu tes courses ?</h2><p class="mut">Les prix estimés s'adaptent au type d'enseigne (discount, hyper, proximité).</p>
       <div class="opts g2">${STORES.map(([n, , c]) => `<button class="opt ${p.store === n ? 'on' : ''}" data-a="store" data-v="${esc(n)}" aria-pressed="${p.store === n}"><span class="em" style="background:${c};color:#fff;font:700 15px var(--f1)">${esc(n.replace('E.', '').slice(0, 2))}</span><span><b>${esc(n)}</b></span></button>`).join('')}</div>
@@ -459,7 +607,7 @@ function obScreen(k) {
       <h3>Durée</h3><div class="chips">${[[3, '3 jours'], [5, '5 jours'], [7, '1 semaine'], [14, '2 semaines']].map(([v, l]) => `<button class="chip ${+p.days === v ? 'on' : ''}" data-a="days" data-v="${v}">${l}</button>`).join('')}</div>
       <div class="row"><label class="lbl" for="ndays" style="margin:0">Ou nombre de jours :</label><input type="number" id="ndays" min="1" max="31" value="${p.days}" style="width:100px"></div>
       <h3>Jours où tu cuisines</h3><div class="chips">${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((l, i) => `<button class="chip ${p.weekdays.includes(i) ? 'on' : ''}" data-a="wday" data-v="${i}" aria-pressed="${p.weekdays.includes(i)}">${l}</button>`).join('')}</div>
-      <h3>Repas à prévoir</h3><div class="opts g2">${opt('meal', 'midi', p.meals.includes('midi'), '☀️', 'Midi', '')}${opt('meal', 'soir', p.meals.includes('soir'), '🌙', 'Soir', '')}</div>`;
+      <h3>Repas à prévoir</h3><div class="opts g2">${opt('meal', 'matin', p.meals.includes('matin'), '🥐', 'Petit-déj', '')}${opt('meal', 'midi', p.meals.includes('midi'), '☀️', 'Midi', '')}${opt('meal', 'soir', p.meals.includes('soir'), '🌙', 'Soir', '')}${opt('meal', 'dessert', p.meals.includes('dessert'), '🍰', 'Dessert / goûter', '')}</div>`;
     case 'plan2': return `<h2>Temps et niveau</h2>
       <h3>Temps max pour cuisiner en semaine</h3><div class="chips">${[15, 30, 45, 60, 90].map(v => `<button class="chip ${p.tWeek === v ? 'on' : ''}" data-a="tweek" data-v="${v}">${v === 90 ? '1 h 30' : v === 60 ? '1 h' : v + ' min'}</button>`).join('')}</div>
       <h3>Le week-end</h3><div class="chips">${[30, 60, 90, 240].map(v => `<button class="chip ${p.tWeekend === v ? 'on' : ''}" data-a="twe" data-v="${v}">${v === 240 ? 'pas de limite' : v === 90 ? '1 h 30' : v === 60 ? '1 h' : v + ' min'}</button>`).join('')}</div>
@@ -515,7 +663,7 @@ function obNext() {
   if (ui.edit) {
     const changed = ui.editBefore !== JSON.stringify(S.prof);
     ui.seq = null; ui.edit = false; ui.tab = 'profil';
-    if (changed) { const n = fixPlanAfterProfileChange(); save(); toast(n ? `Enregistré. ${n} plat${n > 1 ? 's remplacés' : ' remplacé'} dans ton planning pour respecter tes choix.` : 'Enregistré.'); }
+    if (changed) { const n = fixPlanAfterProfileChange(); if (S.plan && !S.plan.manual && budgetStatus(planCost(S.plan.slots), S.plan.days).k !== 'ideal') reoptimize(); save(); toast(n ? `Enregistré. ${n} plat${n > 1 ? 's remplacés' : ' remplacé'} dans ton planning pour respecter tes choix.` : 'Enregistré.'); }
     render(); return;
   }
   S.onboarded = true; ui.seq = null;
@@ -525,11 +673,13 @@ function obNext() {
 
 /* ---------- écrans principaux ---------- */
 function slotCard(s, opts = {}) {
-  const r = REC[s.r]; if (!r) return '';
+  const r = REC[s.r];
+  if (!r) return `<div class="card slot" style="padding:10px;border-style:dashed"><div class="lab"><span>${MEAL_LBL[s.m]}</span></div>
+    <button class="btn sec full" data-a="swap" data-v="${s.id}">${I('plus')} Choisir un plat</button>${opts.actions ? `<div class="acts"><button class="ib" data-a="rmslot" data-v="${s.id}" aria-label="Retirer ce repas">${I('trash')}</button></div>` : ''}</div>`;
   const fav = S.favs.includes(r.id);
   const cost = s.rest ? 0 : recipeCost(r, s.n);
   return `<div class="card slot" style="padding:10px">
-    <div class="lab"><span>${s.m === 'midi' ? '☀️ Midi' : '🌙 Soir'}${s.rest ? ' · <span class="tag m">Restes de la veille</span>' : s.double ? ' · <span class="tag y">En double pour demain midi</span>' : ''}</span></div>
+    <div class="lab"><span>${MEAL_LBL[s.m]}${s.lock && !s.rest ? ' · <span class="tag">choisi par toi</span>' : ''}${s.rest ? ' · <span class="tag m">Restes de la veille</span>' : s.double ? ' · <span class="tag y">En double pour demain midi</span>' : ''}</span></div>
     <button class="rc" data-a="open" data-v="${r.id}" data-slot="${s.id}" style="background:none;border:0;padding:0">
       <div class="photo">${img(r)}</div>
       <div class="grow"><b>${esc(r.name)}</b><div class="meta">${isRich(r) ? '<span class="tag p">riche</span>' : ''}<span>${I('clock')} ${s.rest ? '5 min' : r.time + ' min'}</span><span>${fmtNum(s.n)} part${s.n > 1 ? 's' : ''}</span><span>${s.rest ? 'déjà payé' : '≈ ' + eur(cost)}</span></div></div>
@@ -550,17 +700,18 @@ function homeScreen() {
   const todoCost = todo.reduce((a, i) => a + i.price, 0);
   const pct = Math.min(1, spent / wb);
   const ring = `<svg viewBox="0 0 80 80" width="92" height="92" aria-hidden="true"><circle cx="40" cy="40" r="32" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="40" cy="40" r="32" fill="none" stroke="${spent > wb ? 'var(--pink)' : 'var(--mint)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.max(0.01, pct) * 201} 201" transform="rotate(-90 40 40)"/><circle cx="40" cy="40" r="38" fill="none" stroke="var(--bd)" stroke-width="2"/><circle cx="40" cy="40" r="26" fill="none" stroke="var(--bd)" stroke-width="2"/></svg>`;
-  const todays = S.plan ? S.plan.slots.filter(s => s.d === t) : [];
+  const todays = S.plan ? S.plan.slots.filter(s => s.d === t).sort(mealCmp) : [];
   const exp = expiring();
   const sav = bestSaving();
   let next = null;
-  if (S.plan && !todays.length) next = S.plan.slots.find(s => s.d > t);
+  if (S.plan && !todays.length) next = S.plan.slots.filter(s => s.d > t).sort(mealCmp)[0];
   return `<div class="wrap stack screen">
     <div class="head"><div><p class="mut">${longDate(today())}</p><h1>${hi}</h1></div><button class="ib" data-a="tab" data-v="profil" aria-label="Profil" style="background:var(--yel);color:#2B1B10;font:700 18px var(--f1)">${S.name ? esc(S.name[0].toUpperCase()) : I('user')}</button></div>
     <div class="card"><div class="ring">${ring}<div class="grow"><small class="mut">Budget de la semaine · ${eur0(wb)}</small><div class="big">${eur(Math.max(0, wb - spent))}</div><small class="mut">restants · ${eur(spent)} dépensés</small></div></div>
       <div class="acts"><button class="btn small yel" data-a="spend">${I('plus')} Ajouter une dépense</button>${S.plan ? `<button class="btn small sec" data-a="tab" data-v="courses">Courses ≈ ${eur(todoCost)}</button>` : ''}</div></div>
     ${!S.plan ? `<div class="card empty"><span class="em">🍲</span><h2>Pas encore de planning</h2><p class="mut">On te prépare les repas de la semaine selon tes goûts et ton budget.</p><button class="btn" data-a="gen">Créer mon planning</button></div>` : ''}
-    ${todays.length ? `<h2>Aujourd'hui</h2>${todays.map(s => slotCard(s)).join('')}<button class="btn sec full" data-a="cookfirst" data-v="${todays.filter(s => !s.rest)[0] ? todays.filter(s => !s.rest)[0].r : todays[0].r}">${I('play')} Cuisiner pas à pas</button>` : ''}
+    ${S.plan ? statusCard(true) : ''}
+    ${todays.length ? `<h2>Aujourd'hui</h2>${todays.map(s => slotCard(s)).join('')}<button class="btn sec full" data-a="cookfirst" data-v="${(todays.find(s => !s.rest && filled(s) && REC[s.r].course === 'plat') || todays.find(filled) || {}).r || ''}">${I('play')} Cuisiner pas à pas</button>` : ''}
     ${next ? `<h2>Prochain repas</h2><p class="mut">${longDate(parse(next.d))}</p>${slotCard(next)}` : ''}
     <div class="grid2">
       <button class="card" data-a="tab" data-v="courses" style="text-align:left;background:var(--yel);color:#2B1B10"><div class="big">${todo.length}</div><b>${todo.length > 1 ? 'articles à acheter' : 'article à acheter'}</b></button>
@@ -568,8 +719,31 @@ function homeScreen() {
     </div>
     ${exp.length ? antiGaspi(exp) : ''}
     ${sav ? `<div class="card"><div class="row">${I('sparkle')}<b style="font:600 17px var(--f1)">Astuce budget</b></div><p style="margin-top:6px">Remplace <b>${esc(REC[sav.slot.r].name)}</b> (${DAYS[parse(sav.slot.d).getDay()].toLowerCase()} ${sav.slot.m}) par <b>${esc(sav.r.name)}</b> : environ <b>${eur(sav.gain)}</b> d'économie.</p><div class="acts"><button class="btn small mint" data-a="applysave" data-v="${sav.slot.id}:${sav.r.id}">Remplacer</button><button class="btn small sec" data-a="open" data-v="${sav.r.id}">Voir la recette</button></div></div>` : ''}
-    <p class="est">Prix estimés (moyennes, ajustées à ${esc(S.prof.store || 'ton magasin')}). Ce ne sont pas les prix réels du magasin.</p>
+    <p class="est">Prix estimés (moyennes, ajustées à ${esc(S.prof.store || 'ton magasin')}), sauf ceux que tu as corrigés dans la liste de courses (« prix réel »).</p>
   </div>`;
+}
+/* Carte « où en est mon budget » : panier réel (paquets entiers) comparé au budget + tolérance */
+function statusCard(compact) {
+  if (!S.plan) return '';
+  const pl = S.plan, cost = planCost(pl.slots), st = budgetStatus(cost, pl.days), [lbl, col, em] = STATUS[st.k];
+  const L = compact ? null : shoppingList();
+  const empty = pl.slots.filter(s => !filled(s)).length;
+  const keepV = basket(needOf(pl.slots)).items.reduce((a, i) => a + i.left / ING[i.id].pq * packPrice(i.id), 0);
+  const head = `<div class="row between"><b style="font:600 18px var(--f1)">${em} ${lbl}</b><b>${eur(cost)} / ${eur0(st.B)}</b></div>
+    <div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, cost / Math.max(1, st.B) * 100)}%;background:#2B1B10"></i></div>
+    <p style="margin-top:6px">${st.over <= 0 ? `Il te reste <b>${eur(-st.over)}</b> sur ce planning.` : `<b>+${eur(st.over)}</b> au-dessus du budget (toléré : +${eur(st.t1)}, exceptionnel jusqu'à +${eur(st.t2)}).`}${empty ? ` ${empty} repas encore à choisir.` : ''}${!compact && keepV >= 1 ? ` Dont ≈ ${eur(keepV)} de produits qui te resteront pour la suite (épices, paquets entamés).` : ''}</p>`;
+  if (compact) return `<button class="card" data-a="tab" data-v="plan" style="text-align:left;background:${col};color:#2B1B10">${head}</button>`;
+  const opt = st.k !== 'ideal' && pl.slots.some(s => filled(s) && !s.rest && !s.lock);
+  let help = '';
+  if (st.k === 'over') {
+    const nMeals = pl.slots.filter(s => !s.rest && filled(s)).length;
+    help = `<div class="soft" style="margin-top:8px"><b>Pourquoi ?</b> Pour ${fmtNum(persons())} personne${persons() > 1 ? 's' : ''} et ${nMeals} repas, même avec les plats compatibles les moins chers, le panier dépasse ton budget. Popote ne réduit jamais les portions. Tu peux :
+      <ul style="margin:6px 0 0;padding-left:20px"><li>réoptimiser (garde tes plats choisis à la main, change les autres)</li><li>prévoir moins de repas ou de jours</li><li>remonter un peu le budget ou la tolérance</li><li>retirer quelques exclusions</li></ul></div>`;
+  }
+  return `<div class="card" style="background:${col};color:#2B1B10">${head}
+    <p class="est" style="margin-top:4px;color:#2B1B10">Prix du panier réel : paquets entiers, sans ce que tu as déjà. ${L && L.realN ? `${L.realN} prix réel${L.realN > 1 ? 's' : ''}, le reste estimé.` : 'Prix estimés.'}${pl.eco ? ' Équivalents moins chers activés.' : ''}</p>
+    ${help}
+    <div class="acts">${opt ? `<button class="btn small" data-a="reopt">${I('refresh')} Réoptimiser le budget</button>` : ''}<button class="btn small sec" data-a="edit" data-v="budget">Budget & tolérance</button></div></div>`;
 }
 function antiGaspi(exp) {
   const ids = new Set(exp.map(p => p.ing).filter(Boolean));
@@ -585,46 +759,56 @@ function planScreen() {
   if (!ui.day || !dates.includes(ui.day)) ui.day = dates.includes(ymd(today())) ? ymd(today()) : dates[0];
   const t = ymd(today());
   const day = ui.day, slots = pl.slots.filter(s => s.d === day);
-  const cost = planCost(pl.slots), budget = weekBudget() * pl.days / 7;
-  const over = cost > budget;
   const missing = S.prof.meals.filter(m => !slots.some(s => s.m === m));
   const end = addDays(start, pl.days - 1);
   return `<div class="wrap stack screen">
     <div class="head"><div><h1>Planning</h1><p class="mut">Du ${start.getDate()} ${MONTHS[start.getMonth()]} au ${end.getDate()} ${MONTHS[end.getMonth()]}</p></div><button class="ib" data-a="regen" aria-label="Refaire tout le planning">${I('refresh')}</button></div>
-    <div class="card"><div class="row between"><b>${pl.slots.filter(s => !s.rest).length} plats · ${pl.slots.length} repas</b><b>≈ ${eur(cost)} / ${eur0(budget)}</b></div><div class="bar ${over ? 'over' : ''}" style="margin-top:8px"><i style="width:${Math.min(100, cost / budget * 100)}%"></i></div>
-      <p class="est" style="margin-top:6px">${over ? 'Au-dessus du budget : remplace un plat par une recette moins chère (bouton Remplacer).' : 'Dans ton budget.'} Coût des ingrédients utilisés, estimé.</p></div>
+    ${statusCard()}
     ${poolAdvice()}
     <div class="days" role="tablist" aria-label="Jours">${dates.map(d => { const x = parse(d); return `<button role="tab" aria-selected="${d === day}" class="${d === day ? 'on' : ''} ${d === t ? 'today' : ''}" data-a="day" data-v="${d}"><span>${DAYS_S[x.getDay()]}</span><b>${x.getDate()}</b></button>`; }).join('')}</div>
     <h2>${longDate(parse(day))}${day === t ? " · aujourd'hui" : ''}</h2>
-    ${slots.length ? slots.sort((a, b) => a.m < b.m ? -1 : 1).map(s => slotCard(s, { actions: true })).join('') : '<p class="mut">Pas de repas prévu ce jour-là.</p>'}
-    ${missing.map(m => `<button class="btn sec full" data-a="addslot" data-v="${day}:${m}">${I('plus')} Ajouter un plat (${m})</button>`).join('')}
+    ${slots.length ? slots.sort(mealCmp).map(s => slotCard(s, { actions: true })).join('') : '<p class="mut">Pas de repas prévu ce jour-là.</p>'}
+    ${missing.map(m => `<button class="btn sec full" data-a="addslot" data-v="${day}:${m}">${I('plus')} Ajouter : ${MEAL_LBL[m]}</button>`).join('')}
     <hr><button class="btn yel full" data-a="newplan">Nouveau planning à partir d'aujourd'hui</button>
+    <button class="btn sec full" data-a="manualplan">✍️ Je compose moi-même mon planning</button>
   </div>`;
 }
-const REC_FILTERS = [['tout', 'Tout'], ['favs', '♥ Favoris'], ['rapide', '⚡ Rapide'], ['budget', '🪙 Petit prix'], ['vege', '🥕 Végé'], ['leger', '🌿 Léger'], ['soupe', '🍲 Soupes'], ['pates', '🍝 Pâtes'], ['four', '♨️ Au four']];
+const REC_FILTERS = [['tout', 'Tout'], ['favs', '♥ Favoris'], ['plat', '🍽️ Plats'], ['matin', '🥐 Petit-déj'], ['dessert', '🍰 Desserts & goûters'], ['rapide', '⚡ Rapide'], ['budget', '🪙 Petit prix'], ['proteine', '💪 Protéiné'], ['vege', '🥕 Végé'], ['leger', '🌿 Léger'], ['pates', '🍝 Pâtes'], ['riz', '🍚 Riz'], ['soupe', '🍲 Soupes'], ['salade', '🥗 Salades'], ['curry', '🍛 Currys'], ['mijote', '🫕 Mijotés'], ['gratin', '🧀 Gratins'], ['four', '♨️ Au four'], ['wok', '🥢 Woks'], ['oeuf', '🍳 Œufs'], ['tarte', '🥧 Tartes'], ['pizza', '🍕 Pizzas'], ['burger', '🍔 Burgers'], ['wrap', '🌯 Wraps & tacos'], ['sandwich', '🥪 Sandwichs'], ['poulet', '🍗 Poulet'], ['boeuf', '🥩 Bœuf'], ['porc', '🥓 Porc'], ['poisson', '🐟 Poisson'], ['fdm', '🦐 Fruits de mer'], ['legumineuse', '🫘 Légumineuses']];
+const REC_CUIS = [['all', 'Toutes les cuisines'], ['fr', 'Française'], ['it', 'Italienne'], ['as', 'Asiatique'], ['in', 'Indienne'], ['mx', 'Mexicaine'], ['me', 'Méditerranée & Orient'], ['es', 'Espagnole'], ['us', 'Américaine'], ['af', 'Africaine']];
+const H32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const SEED = String(Math.floor(Date.now() / 864e5));
 function recipeList() {
-  const q = norm(ui.recQ), f = ui.recF;
+  const q = norm(ui.recQ), f = ui.recF, c = ui.recC || 'all';
   let list = RECIPES.filter(recipeAllowed);
-  if (q) list = list.filter(r => norm(r.name).includes(q) || r.ing.some(x => ING[x.id].keys.some(k => k.includes(q))));
+  if (q) list = list.filter(r => r.nn.includes(q) || ingOf(r).some(x => ING[x.id].keys.some(k => k.includes(q))));
+  if (c !== 'all') list = list.filter(r => r.tags.includes(c));
   if (f === 'favs') list = list.filter(r => S.favs.includes(r.id));
+  else if (f === 'plat' || f === 'matin' || f === 'dessert') list = list.filter(r => r.course === f || (f === 'dessert' && r.tags.includes('dessert')));
   else if (f === 'leger') list = list.filter(r => !isRich(r) && r.tags.includes('leger'));
-  else if (f === 'budget') list = list.filter(r => perPortion(r) <= 2);
+  else if (f === 'budget') list = list.filter(r => perPortion(r) <= 1.8);
+  else if (f === 'proteine') list = list.filter(r => r.prot >= 30);
   else if (f === 'vege') list = list.filter(r => !ingOf(r).some(x => /[mpfc]/.test(ING[x.id].flags)));
   else if (f !== 'tout') list = list.filter(r => r.tags.includes(f));
-  return list;
+  // mélange stable (change chaque jour) : les catégories sont entremêlées, les plats « d'origine » un peu devant
+  const key = r => (H32(r.id + SEED) % 1000) - (r.gen ? 0 : 250) - (S.favs.includes(r.id) ? 600 : 0) - (q && r.nn.includes(q) ? 400 : 0);
+  return list.map(r => [key(r), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 function recipeTiles(list) {
   if (!list.length) return `<div class="empty"><span class="em">🔍</span><p class="mut">${ui.recF === 'favs' ? 'Pas encore de favoris : touche le cœur sur une recette.' : 'Aucune recette ne correspond.'}</p></div>`;
-  return `<div class="grid2">${list.map(r => `<button class="card tile" data-a="open" data-v="${r.id}"><div class="photo">${img(r)}${S.favs.includes(r.id) ? `<span class="fav">${I('heart')}</span>` : ''}</div><div class="tx"><b>${esc(r.name)}</b><div class="meta">${isAdapted(r) ? '<span class="tag m">adaptée</span>' : ''}<span>${r.time} min</span><span>≈ ${eur(perPortion(r))}/pers.</span></div></div></button>`).join('')}</div>`;
+  const n = ui.recN || 24, shown = list.slice(0, n);
+  return `<p class="mut"><b>${list.length}</b> plat${list.length > 1 ? 's' : ''} compatible${list.length > 1 ? 's' : ''} avec tes goûts</p>
+    <div class="grid2">${shown.map(r => `<button class="card tile" data-a="open" data-v="${r.id}"><div class="photo">${img(r)}${S.favs.includes(r.id) ? `<span class="fav">${I('heart')}</span>` : ''}</div><div class="tx"><b>${esc(r.name)}</b><div class="meta">${isAdapted(r) ? '<span class="tag m">adaptée</span>' : ''}<span>${r.time} min</span><span>≈ ${eur(perPortion(r))}/pers.</span></div></div></button>`).join('')}</div>
+    ${list.length > n ? `<button class="btn sec full" data-a="recmore" style="margin-top:12px">Voir plus de plats (encore ${list.length - n})</button>` : ''}`;
 }
 function recipesScreen() {
   const hidden = RECIPES.length - RECIPES.filter(recipeAllowed).length;
   return `<div class="wrap stack screen"><h1>Recettes</h1>
-    <div><label class="sr" for="recq">Chercher une recette ou un ingrédient</label><input type="search" id="recq" value="${esc(ui.recQ)}" placeholder="Chercher une recette, un ingrédient…" autocomplete="off"></div>
-    <div class="days" style="margin:0">${REC_FILTERS.map(([v, l]) => `<button class="chip ${ui.recF === v ? 'on' : ''}" data-a="recf" data-v="${v}" style="flex:none">${l}</button>`).join('')}</div>
+    <div><label class="sr" for="recq">Chercher une recette ou un ingrédient</label><input type="search" id="recq" value="${esc(ui.recQ)}" placeholder="Chercher un plat, un ingrédient…" autocomplete="off"></div>
+    <div class="days" style="margin:0">${REC_FILTERS.map(([v, l]) => `<button class="chip ${ui.recF === v ? 'on' : ''}" data-a="recf" data-v="${v}" aria-pressed="${ui.recF === v}" style="flex:none">${l}</button>`).join('')}</div>
+    <div class="days" style="margin:0">${REC_CUIS.map(([v, l]) => `<button class="chip ${(ui.recC || 'all') === v ? 'on' : ''}" data-a="recc" data-v="${v}" aria-pressed="${(ui.recC || 'all') === v}" style="flex:none">${l}</button>`).join('')}</div>
     <div id="reclist">${recipeTiles(recipeList())}</div>
-    ${hidden ? `<p class="est">${hidden} recette${hidden > 1 ? 's sont cachées' : ' est cachée'} car elle${hidden > 1 ? 's contiennent' : ' contient'} un aliment que tu as exclu.</p>` : ''}
-    <p class="est">Photos : Wikimedia Commons (licences libres), une photo par recette.</p></div>`;
+    ${hidden ? `<p class="est">${hidden} recette${hidden > 1 ? 's sont cachées' : ' est cachée'} : elle${hidden > 1 ? 's ont' : ' a'} besoin d'un aliment que tu as exclu, sans remplaçant possible.</p>` : ''}
+    <p class="est">Photos : Wikimedia Commons (licences libres). Pour les variantes, c'est une vraie photo d'un plat du même type, indiquée « photo d'illustration ».</p></div>`;
 }
 function coursesScreen() {
   const seg = `<div class="seg" role="tablist"><button role="tab" aria-selected="${ui.shopTab === 'liste'}" class="${ui.shopTab === 'liste' ? 'on' : ''}" data-a="shoptab" data-v="liste">Liste de courses</button><button role="tab" aria-selected="${ui.shopTab === 'frigo'}" class="${ui.shopTab === 'frigo' ? 'on' : ''}" data-a="shoptab" data-v="frigo">Frigo & placard</button></div>`;
@@ -639,8 +823,9 @@ function coursesScreen() {
     ${seg}
     ${!S.plan && !S.extra.length ? `<div class="card empty"><span class="em">🛒</span><p class="mut">Ta liste se remplit toute seule à partir de ton planning.</p><button class="btn" data-a="gen">Créer mon planning</button></div>` : `
     <div class="card"><div class="row between"><b>${done} sur ${all.length} dans le panier</b><b>≈ ${eur(L.total)}</b></div><div class="bar" style="margin-top:8px"><i style="width:${all.length ? done / all.length * 100 : 0}%"></i></div>
-      <p class="est" style="margin-top:6px">Paquets réellement vendus, prix estimés. Il reste ≈ ${eur(left)} à acheter.${S.plan && L.total - usedCost() > 1 ? ` Dont ≈ ${eur(L.total - usedCost())} de produits qui te resteront après ce planning (paquets entiers).` : ''}</p>
+      <p class="est" style="margin-top:6px">Paquets réellement vendus. ${L.realN ? `${L.realN} prix réel${L.realN > 1 ? 's' : ''} (tapé${L.realN > 1 ? 's' : ''} par toi), le reste estimé.` : 'Prix estimés : touche un prix pour mettre le vrai prix de ton magasin.'} Il reste ≈ ${eur(left)} à acheter.</p>
       <div class="acts"><button class="btn small ${ui.storeMode ? 'mint' : 'sec'}" data-a="storemode" aria-pressed="${ui.storeMode}">${I('eye')} Mode magasin</button>${done ? `<button class="btn small sec" data-a="uncheck">Tout décocher</button>` : ''}</div></div>
+    ${S.plan ? statusCard() : ''}
     <form class="row" data-form="extra"><label class="sr" for="extra">Ajouter un article</label><input type="text" id="extra" placeholder="Ajouter un article (ex. papier toilette)" autocomplete="off"><button class="btn small yel" type="submit" aria-label="Ajouter">${I('plus')}</button></form>
     ${done === all.length && all.length ? paidCard(L.total) : ''}
     ${Object.keys(groups).map(a => `<div class="card aisle"><h3><span>${a === 'xx' ? 'Divers' : AISLES[a]}</span><small class="mut">${groups[a].length}</small></h3>${groups[a].map(itemRow).join('')}</div>`).join('')}
@@ -653,8 +838,8 @@ function itemRow(it) {
   if (it.extra) return `<div class="it ${on ? 'done' : ''}"><button class="cbx" data-a="chk" data-v="${it.id}" aria-label="${on ? 'Décocher' : 'Cocher'} ${esc(it.extra.t)}" aria-pressed="${on}">${on ? I('check') : ''}</button><div class="grow"><span class="nm">${esc(it.extra.t)}</span></div><button class="ib" data-a="rmextra" data-v="${it.extra.id}" aria-label="Supprimer" style="width:40px;height:40px;box-shadow:none">${I('x')}</button></div>`;
   const g = ING[it.id];
   return `<div class="it ${on ? 'done' : ''}"><button class="cbx" data-a="chk" data-v="${it.id}" aria-label="${on ? 'Décocher' : 'Cocher'} ${esc(g.name)}" aria-pressed="${on}">${on ? I('check') : ''}</button>
-    <div class="grow"><span class="nm">${esc(g.name)}</span><span class="q">${packText(it)} · il te faut ${qtyText(g, it.need)}</span></div>
-    <div style="text-align:right"><div class="pr">≈ ${eur(it.price)}</div>${on ? '' : `<button class="btn ghost" data-a="own" data-v="${it.id}" style="min-height:32px;padding:0;font:700 13px var(--f2)">j'en ai</button>`}</div></div>`;
+    <div class="grow"><span class="nm">${esc(g.name)}</span><span class="q">${packText(it)} · il te faut ${qtyText(g, it.need)}</span>${(() => { const b = cheaperAlt(it.id); return b && !on ? `<span class="q" style="color:var(--ok)">💡 Moins cher : ${esc(ING[b].name.toLowerCase())}</span>` : ''; })()}</div>
+    <div style="text-align:right"><button class="btn ghost pr" data-a="setprice" data-v="${it.id}" aria-label="Prix de ${esc(g.name)} : ${it.real ? 'prix réel' : 'estimé'} ${eur(it.price)}. Modifier" style="min-height:32px;padding:0">${it.real ? '' : '≈ '}${eur(it.price)}</button><div style="font:700 11px var(--f2);color:var(--mut)">${it.real ? 'prix réel' : 'estimation'}</div>${on ? '' : `<button class="btn ghost" data-a="own" data-v="${it.id}" style="min-height:32px;padding:0;font:700 13px var(--f2)">j'en ai</button>`}</div></div>`;
 }
 function paidCard(total) {
   return `<div class="card" style="background:var(--mint);color:#2B1B10"><b style="font:600 20px var(--f1)">Tout est dans le panier ! 🎉</b><p style="margin:6px 0 10px">Combien as-tu payé ? Ça met ton budget à jour.</p>
@@ -711,11 +896,11 @@ function recipeOverlay(o) {
   const tw = traceWarn(r);
   const steps = r.steps.map(s => s.replace(/\s*\[(\d+)\]/, (m, x) => ` <span class="tag y">${I('clock')} ${x} min</span>`));
   return `<div class="fullscr" role="dialog" aria-modal="true" aria-label="${esc(r.name)}"><div class="inner">
-    <div class="photo hero">${img(r, true)}<div class="tb"><button class="ib" data-a="close" aria-label="Fermer">${I('back')}</button><button class="ib ${fav ? 'on' : ''}" data-a="fav" data-v="${r.id}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-pressed="${fav}">${I('heart')}</button></div><a class="credit" href="${commonsPage(r)}" target="_blank" rel="noopener">Photo : Wikimedia Commons ↗</a></div>
+    <div class="photo hero">${img(r, true)}<div class="tb"><button class="ib" data-a="close" aria-label="Fermer">${I('back')}</button><button class="ib ${fav ? 'on' : ''}" data-a="fav" data-v="${r.id}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-pressed="${fav}">${I('heart')}</button></div><a class="credit" href="${commonsPage(r)}" target="_blank" rel="noopener">${r.illus ? "Photo d'illustration (plat du même type)" : 'Photo'} : Wikimedia Commons ↗</a></div>
     <div class="stack" style="margin-top:16px">
       <h1>${esc(r.name)}</h1>
-      <div class="chips"><span class="tag y">${I('clock')} ${r.prep} min de préparation${r.cook ? ' + ' + r.cook + ' min de cuisson' : ''}</span><span class="tag">${['', 'Facile', 'Moyen', 'Plus long'][r.diff]}</span>${isRich(r) ? '<span class="tag p">Plat riche</span>' : r.tags.includes('leger') ? '<span class="tag m">Léger</span>' : ''}<span class="tag m">≈ ${eur(recipeCost(r, n))} pour ${fmtNum(n)} · ${eur(perPortion(r))}/pers.</span></div>
-      ${isAdapted(r) ? `<div class="soft" style="background:var(--mint);color:#2B1B10"><b>Adaptée pour toi</b>${ADAPT[r.id].removed.length ? `<br>Sans ${ADAPT[r.id].removed.map(id => ING[id].name.toLowerCase()).join(', ')} : ignore-les dans les étapes.` : ''}${ADAPT[r.id].subs.map(([a, b]) => `<br>${esc(ING[a].name)} → ${esc(ING[b].name.toLowerCase())}`).join('')}</div>` : ''}
+      <div class="chips"><span class="tag y">${I('clock')} ${r.prep} min de préparation${r.cook ? ' + ' + r.cook + ' min de cuisson' : ''}</span><span class="tag">${['', 'Facile', 'Moyen', 'Plus long'][r.diff]}</span>${isRich(r) ? '<span class="tag p">Plat riche</span>' : r.tags.includes('leger') ? '<span class="tag m">Léger</span>' : ''}<span class="tag m">≈ ${eur(recipeCost(r, n))} pour ${fmtNum(n)} · ${eur(perPortion(r))}/pers.</span>${r.prot >= 15 ? `<span class="tag">💪 ${r.prot} g de protéines/pers.</span>` : ''}</div>
+      ${isAdapted(r) ? `<div class="soft" style="background:var(--mint);color:#2B1B10"><b>Adaptée pour toi</b>${ADAPT[r.id].removed.length ? `<br>Sans ${ADAPT[r.id].removed.map(id => ING[id].name.toLowerCase()).join(', ')} : ignore-les dans les étapes.` : ''}${ADAPT[r.id].subs.map(([a, b]) => `<br>${esc(ING[a].name)} → ${esc(ING[b].name.toLowerCase())}`).join('')}${ADAPT[r.id].eco.map(([a, b]) => `<br>💡 ${esc(ING[a].name)} → ${esc(ING[b].name.toLowerCase())} (moins cher, même usage)`).join('')}</div>` : ''}
       ${algOf(r).length ? `<p><b>Contient :</b> ${algOf(r).map(a => ALG[a][1]).join(', ')}</p>` : '<p class="mut">Aucun des 14 allergènes majeurs dans les ingrédients.</p>'}
       ${tw.length ? `<div class="soft" style="background:var(--pink);color:#2B1B10"><b>⚠️ Attention :</b> selon la marque, un ingrédient peut contenir des traces de ${tw.map(a => ALG[a][1].toLowerCase()).join(', ')}. Vérifie l'étiquette.</div>` : ''}
       <div class="row between"><h2>Ingrédients</h2><div class="stepper"><button class="ib" data-a="rpor" data-v="-1" aria-label="Une part de moins">${I('minus')}</button><b style="font-size:22px">${fmtNum(n)}</b><button class="ib" data-a="rpor" data-v="1" aria-label="Une part de plus">${I('plus')}</button></div></div>
@@ -740,14 +925,21 @@ function cookOverlay(o) {
 }
 function swapSheet(o) {
   const s = S.plan.slots.find(x => x.id === o.slot); if (!s) return '';
-  const cur = REC[s.r], cc = recipeCost(cur, s.n);
+  const cur = REC[s.r];
   const q = norm(o.q || '');
-  let list = q ? eligible().filter(r => r.id !== cur.id && norm(r.name).includes(q)) : (o.list || (o.list = cheaperSwaps(s).map(r => r.id))).map(id => REC[id]);
-  return `<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Remplacer"><div class="inner">
-    <div class="row between"><h2>Remplacer « ${esc(cur.name)} »</h2><button class="ib" data-a="close" aria-label="Fermer">${I('x')}</button></div>
-    <div><label class="sr" for="swq">Chercher une recette</label><input type="search" id="swq" value="${esc(o.q || '')}" placeholder="Chercher une recette précise" autocomplete="off"></div>
-    <div class="stack" style="gap:10px" id="swlist">${list.map(r => { const d = recipeCost(r, s.n) - cc; return `<button class="card rc" data-a="doswap" data-v="${r.id}" style="padding:8px"><div class="photo" style="width:64px;height:64px">${img(r)}</div><div class="grow"><b>${esc(r.name)}</b><div class="meta">${isRich(r) ? '<span class="tag p">riche</span>' : ''}<span>${r.time} min</span><span style="font-weight:800;color:${d < 0 ? 'var(--ok)' : 'var(--warn)'}">${d < 0 ? '−' + eur(-d) : '+' + eur(d)}</span></div></div></button>`; }).join('') || '<p class="mut">Aucune recette trouvée.</p>'}</div>
-    ${q ? '' : `<button class="btn sec" data-a="moreswap">${I('refresh')} Autres idées</button>`}
+  let list;
+  if (q) list = poolFor(s.m).filter(r => r.id !== s.r && (r.nn.includes(q) || ingOf(r).some(x => ING[x.id].keys.some(k => k.includes(q))))).slice(0, o.qn || 20);
+  else if (o.mode === 'eco') list = (o.eco || (o.eco = cheapFor(s.m).filter(r => r.id !== s.r).slice(0, 40).map(r => [r, basketDelta(s, r.id)]).sort((a, b) => a[1] - b[1]).slice(0, 12).map(x => x[0].id))).map(id => REC[id]);
+  else list = (o.list || (o.list = swapIdeas(s).map(r => r.id))).map(id => REC[id]);
+  const total = planCost(S.plan.slots);
+  const rows = list.map(r => { const d = basketDelta(s, r.id), st = budgetStatus(total + d, S.plan.days); return `<button class="card rc" data-a="doswap" data-v="${r.id}" style="padding:8px"><div class="photo" style="width:64px;height:64px">${img(r)}</div><div class="grow"><b>${esc(r.name)}</b><div class="meta">${isRich(r) ? '<span class="tag p">riche</span>' : ''}${isAdapted(r) ? '<span class="tag m">adaptée</span>' : ''}<span>${r.time} min</span><span style="font-weight:800;color:${d < -0.005 ? 'var(--ok)' : d > 0.005 ? 'var(--warn)' : 'inherit'}">panier ${Math.abs(d) < 0.005 ? '= ' : d < 0 ? '−' + eur(-d) : '+' + eur(d)}</span>${st.k === 'over' && d > 0.005 ? '<span class="tag p">hors budget</span>' : ''}</div></div></button>`; }).join('');
+  return `<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Choisir un plat"><div class="inner">
+    <div class="row between"><h2>${cur ? `Remplacer « ${esc(cur.name)} »` : `Choisir : ${MEAL_LBL[s.m]}`}</h2><button class="ib" data-a="close" aria-label="Fermer">${I('x')}</button></div>
+    <p class="mut">Panier actuel : <b>${eur(total)}</b> (budget ${eur0(budgetOf(S.plan.days))}). Le chiffre de chaque plat = ce que ça change sur le panier.</p>
+    <div><label class="sr" for="swq">Chercher un plat ou un ingrédient</label><input type="search" id="swq" value="${esc(o.q || '')}" placeholder="Chercher parmi ${poolFor(s.m).length} plats possibles" autocomplete="off"></div>
+    ${q ? '' : `<div class="seg" role="group"><button class="${o.mode !== 'eco' ? 'on' : ''}" data-a="swmode" data-v="idees">Idées pour toi</button><button class="${o.mode === 'eco' ? 'on' : ''}" data-a="swmode" data-v="eco">Les moins chères</button></div>`}
+    <div class="stack" style="gap:10px" id="swlist">${rows || '<p class="mut">Aucun plat trouvé.</p>'}</div>
+    ${q ? (list.length >= (o.qn || 20) ? `<button class="btn sec" data-a="swqmore">Voir plus de résultats</button>` : '') : o.mode === 'eco' ? '' : `<button class="btn sec" data-a="moreswap">${I('refresh')} Autres idées</button>`}
   </div></div>`;
 }
 function addToSheet(o) {
@@ -758,7 +950,7 @@ function addToSheet(o) {
   return `<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Ajouter au planning"><div class="inner">
     <div class="row between"><h2>Ajouter « ${esc(r.name)} »</h2><button class="ib" data-a="close" aria-label="Fermer">${I('x')}</button></div>
     <p class="mut">Choisis le jour et le repas. S'il y a déjà un plat, il sera remplacé.</p>
-    <div class="stack" style="gap:8px">${dates.map(d => `<div class="row between card" style="padding:8px 12px"><b>${longDate(parse(d))}</b><div class="row">${['midi', 'soir'].map(m => `<button class="btn small ${pl.slots.some(s => s.d === d && s.m === m) ? 'sec' : 'yel'}" data-a="putin" data-v="${d}:${m}">${m}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="stack" style="gap:8px">${dates.map(d => `<div class="row between card" style="padding:8px 12px"><b>${longDate(parse(d))}</b><div class="row">${(r.course === 'plat' ? ['midi', 'soir'] : r.course === 'matin' ? ['matin'] : ['dessert', 'matin']).map(m => `<button class="btn small ${pl.slots.some(s => s.d === d && s.m === m && filled(s)) ? 'sec' : 'yel'}" data-a="putin" data-v="${d}:${m}">${MEAL_LBL[m].split(' ').slice(1).join(' ')}</button>`).join('')}</div></div>`).join('')}</div>
   </div></div>`;
 }
 function spendSheet() {
@@ -769,6 +961,14 @@ function spendSheet() {
       <div><label class="lbl" for="sdate">Date</label><input type="date" id="sdate" value="${ymd(today())}"></div>
       <button class="btn" type="submit">Enregistrer</button></form></div></div>`;
 }
+function priceSheet(o) {
+  const g = ING[o.id];
+  return `<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Prix réel"><div class="inner">
+    <div class="row between"><h2>Prix réel : ${esc(g.name)}</h2><button class="ib" data-a="close" aria-label="Fermer">${I('x')}</button></div>
+    <p class="mut">Tape le prix affiché dans ton magasin pour <b>${esc(g.pl)}</b>. Popote l'utilisera pour tous tes calculs à la place de l'estimation (≈ ${eur(g.price * storeF())}).</p>
+    <form class="stack" data-form="price" style="gap:12px"><div><label class="lbl" for="pprice">Prix du paquet (€)</label><input type="text" inputmode="decimal" id="pprice" value="${isReal(o.id) ? fmtNum(S.prices[o.id]) : ''}" placeholder="${fmtNum(g.price * storeF())}"></div>
+      <button class="btn" type="submit">Enregistrer ce prix</button>${isReal(o.id) ? `<button class="btn sec" type="button" data-a="rmprice" data-v="${o.id}">Revenir à l'estimation</button>` : ''}</form></div></div>`;
+}
 function confirmSheet(o) {
   return `<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="inner"><h2>${o.title}</h2><p>${o.text}</p><div class="acts"><button class="btn sec grow" data-a="close">Annuler</button><button class="btn grow" data-a="${o.ok}">${o.okLabel}</button></div></div></div>`;
 }
@@ -776,7 +976,7 @@ function renderOv() {
   const ov = $('#ov'), o = ui.ov;
   if (!o) { ov.className = ''; ov.innerHTML = ''; document.body.style.overflow = ''; return; }
   ov.className = 'show'; document.body.style.overflow = 'hidden';
-  const html = o.type === 'recipe' ? recipeOverlay(o) : o.type === 'cook' ? cookOverlay(o) : o.type === 'swap' ? swapSheet(o) : o.type === 'addto' ? addToSheet(o) : o.type === 'spend' ? spendSheet() : o.type === 'confirm' ? confirmSheet(o) : '';
+  const html = o.type === 'recipe' ? recipeOverlay(o) : o.type === 'cook' ? cookOverlay(o) : o.type === 'swap' ? swapSheet(o) : o.type === 'addto' ? addToSheet(o) : o.type === 'spend' ? spendSheet() : o.type === 'price' ? priceSheet(o) : o.type === 'confirm' ? confirmSheet(o) : '';
   ov.innerHTML = html;
 }
 function openOv(o) { ui.ovStack = ui.ov && o.type !== 'recipe' ? ui.ov : null; ui.ov = o; renderOv(); const f = $('#ov [data-a=close]'); if (f && o.type !== 'swap') f.focus({ preventScroll: true }); }
@@ -860,38 +1060,51 @@ document.addEventListener('click', e => {
     case 'strict': p.strict = !p.strict; break;
     case 'days': p.days = +v; break;
     case 'wday': toggle(p.weekdays, +v); p.weekdays.sort(); break;
-    case 'meal': toggle(p.meals, v); p.meals.sort(); break;
+    case 'meal': toggle(p.meals, v); p.meals.sort((a, b) => MEAL_ORD[a] - MEAL_ORD[b]); break;
     case 'tweek': p.tWeek = +v; break;
     case 'twe': p.tWeekend = +v; break;
     case 'level': p.level = +v; break;
     case 'equip': toggle(p.equip, v); break;
     case 'staple': toggle(p.staples, v); break;
     case 'leftovers': p.leftovers = !p.leftovers; break;
+    case 'tol': p.tol = +v; break;
+    case 'eco': p.eco = v; break;
     // navigation
     case 'tab': ui.tab = v; ui.confirm = null; save(); render(); window.scrollTo(0, 0); return;
     case 'shoptab': ui.tab = 'courses'; ui.shopTab = v; render(); window.scrollTo(0, 0); return;
     case 'edit': editGroup(v); window.scrollTo(0, 0); return;
     // planning
+    case 'manualplan': openOv({ type: 'confirm', title: 'Composer moi-même ?', text: `Un planning vide de ${p.days} jours démarre aujourd'hui. Tu choisis chaque plat (recherche dans tout le catalogue) et Popote recalcule le panier et le budget à chaque choix. L'ancien planning va dans l'historique.`, ok: 'genempty', okLabel: 'Composer' }); return;
+    case 'genempty': if (generate(null, { empty: true })) { ui.ov = null; renderOv(); ui.tab = 'plan'; toast('À toi de jouer : touche « Choisir un plat ».'); } render(); return;
+    case 'reopt': { const r = reoptimize(); render(); if (r) { const st = budgetStatus(r.after, S.plan.days); toast(r.after < r.before - 0.05 ? `Panier : ${eur(r.before)} → ${eur(r.after)}. ${STATUS[st.k][0]}.` : `Impossible de faire moins cher sans réduire les portions. ${STATUS[st.k][0]}.`); } } return;
     case 'gen': if (generate()) { ui.ov = null; renderOv(); ui.tab = 'plan'; toast('Ton planning est prêt !'); confetti(); } render(); return;
     case 'regen': openOv({ type: 'confirm', title: 'Refaire le planning ?', text: 'Tous les plats seront à nouveau choisis (les mêmes dates). L\'ancien planning va dans l\'historique.', ok: 'gen', okLabel: 'Refaire' }); return;
     case 'newplan': openOv({ type: 'confirm', title: 'Nouveau planning ?', text: `Un nouveau planning de ${p.days} jours démarre aujourd'hui. L'ancien va dans l'historique et la liste de courses est recalculée.`, ok: 'gen', okLabel: 'Créer' }); return;
     case 'day': ui.day = v; render(); return;
     case 'swap': openOv({ type: 'swap', slot: v }); return;
-    case 'moreswap': { const o = ui.ov, s = S.plan.slots.find(x => x.id === o.slot); const seen = new Set(o.list); const more = cheaperSwaps(s, 40).filter(r => !seen.has(r.id)); o.list = (more.length ? more : cheaperSwaps(s, 8)).slice(0, 8).map(r => r.id); renderOv(); } return;
-    case 'doswap': { const s = S.plan.slots.find(x => x.id === ui.ov.slot); setSlotRecipe(S.plan.slots, s, v); save(); ui.ov = null; renderOv(); render(); toast('Plat remplacé, liste et budget recalculés.'); } return;
-    case 'applysave': { const [sid, rid] = v.split(':'); const s = S.plan.slots.find(x => x.id === sid); if (s) { setSlotRecipe(S.plan.slots, s, rid); save(); render(); toast('Remplacé ! Ta liste de courses est à jour.'); } } return;
+    case 'moreswap': { const o = ui.ov, s = S.plan.slots.find(x => x.id === o.slot); o.seen = new Set([...(o.seen || []), ...(o.list || [])]); let more = swapIdeas(s, 8, o.seen); if (!more.length) { o.seen = new Set(); more = swapIdeas(s, 8); } o.list = more.map(r => r.id); renderOv(); } return;
+    case 'swmode': ui.ov.mode = v === 'eco' ? 'eco' : 'idees'; renderOv(); return;
+    case 'swqmore': ui.ov.qn = (ui.ov.qn || 20) + 20; renderOv(); return;
+    case 'doswap': { const s = S.plan.slots.find(x => x.id === ui.ov.slot); const was = !!s.r; s.lock = true; setSlotRecipe(S.plan.slots, s, v); save(); ui.ov = null; renderOv(); render(); let st = budgetStatus(planCost(S.plan.slots), S.plan.days), msg = '';
+      if (st.k === 'over' && !S.plan.manual) { const r = reoptimize(); st = budgetStatus(r.after, S.plan.days); render(); msg = r.after < r.before - 0.05 ? ` Trop cher : j'ai réoptimisé les autres plats (ton choix est gardé).` : ''; }
+      toast(`${was ? 'Plat remplacé' : 'Plat choisi'}. Panier ≈ ${eur(st.cost)} : ${STATUS[st.k][0].toLowerCase()}.${msg}`); } return;
+    case 'applysave': { const [sid, rid] = v.split(':'); const s = S.plan.slots.find(x => x.id === sid); if (s) { setSlotRecipe(S.plan.slots, s, rid); save(); render(); toast(`Remplacé ! Panier ≈ ${eur(planCost(S.plan.slots))}, liste à jour.`); } } return;
     case 'por': { const [sid, d] = v.split(':'); const s = S.plan.slots.find(x => x.id === sid); if (s) { s.n = Math.max(1, Math.round((s.n + +d) * 10) / 10); save(); render(); } } return;
     case 'rmslot': { const s = S.plan.slots.find(x => x.id === v); S.plan.slots = S.plan.slots.filter(x => x.id !== v && !(s && s.double && x.rest && x.r === s.r && x.d === ymd(addDays(parse(s.d), 1)))); save(); render(); toast('Repas retiré.'); } return;
-    case 'addslot': { const [d, m] = v.split(':'); const ctx = { used: {}, lastProt: null, target: mealTarget(7), pantry: pantryMap() }; S.plan.slots.forEach(s => { ctx.used[s.r] = (ctx.used[s.r] || 0) + 1; }); const pool = eligible(); if (!pool.length) { toast('Aucune recette possible avec tes critères.'); return; } const r = pickRecipe(pool, ctx, wd(parse(d)) >= 5 ? p.tWeekend : p.tWeek); const s = { id: uid(), d, m, r: r.id, n: Math.round(persons() * 10) / 10 }; S.plan.slots.push(s); save(); render(); openOv({ type: 'swap', slot: s.id }); toast('Plat ajouté : garde-le ou choisis-en un autre.'); } return;
+    case 'addslot': { const [d, m] = v.split(':'); const pool = poolFor(m); if (!pool.length) { toast('Aucune recette possible avec tes critères.'); return; } const s = { id: uid(), d, m, r: null, n: Math.round(persons() * 10) / 10 }; S.plan.slots.push(s); save(); render(); openOv({ type: 'swap', slot: s.id }); } return;
     case 'reuse': { const h = S.history[+v]; if (h && generate(h.recipes)) { ui.tab = 'plan'; toast('Menu repris à partir d\'aujourd\'hui.'); } render(); return; }
     // recettes
     case 'open': openOv({ type: 'recipe', id: v, slot: el.dataset.slot }); return;
-    case 'recf': ui.recF = v; render(); return;
+    case 'recf': ui.recF = v; ui.recN = 24; render(); return;
+    case 'recc': ui.recC = v; ui.recN = 24; render(); return;
+    case 'recmore': { ui.recN = (ui.recN || 24) + 24; const l = $('#reclist'); if (l) l.innerHTML = recipeTiles(recipeList()); } return;
+    case 'setprice': openOv({ type: 'price', id: v }); setTimeout(() => { const i = $('#pprice'); if (i) i.focus(); }, 50); return;
+    case 'rmprice': delete S.prices[v]; save(); refreshEx(); ui.ov = null; renderOv(); render(); toast('Retour au prix estimé.'); return;
     case 'fav': toggle(S.favs, v); save(); if (ui.ov) renderOv(); render(); toast(S.favs.includes(v) ? 'Ajouté aux favoris ♥' : 'Retiré des favoris'); return;
     case 'rpor': ui.ov.n = Math.max(1, Math.round((ui.ov.n + +v) * 10) / 10); renderOv(); return;
     case 'addto': openOv({ type: 'addto', id: v }); return;
-    case 'putin': { const [d, m] = v.split(':'); const rid = ui.ov.id; let s = S.plan.slots.find(x => x.d === d && x.m === m); if (s) { s.rest = false; s.double = false; s.r = rid; } else { S.plan.slots.push({ id: uid(), d, m, r: rid, n: Math.round(persons() * 10) / 10 }); } save(); ui.ov = null; ui.ovStack = null; renderOv(); ui.tab = 'plan'; ui.day = d; render(); toast('Ajouté au planning, liste de courses mise à jour.'); } return;
-    case 'cook': case 'cookfirst': openOv({ type: 'cook', id: v, i: 0 }); keepAwake(true); return;
+    case 'putin': { const [d, m] = v.split(':'); const rid = ui.ov.id; let s = S.plan.slots.find(x => x.d === d && x.m === m); if (s) { s.rest = false; s.double = false; s.r = rid; s.lock = true; } else { S.plan.slots.push({ id: uid(), d, m, r: rid, n: Math.round(persons() * 10) / 10, lock: true }); } save(); ui.ov = null; ui.ovStack = null; renderOv(); ui.tab = 'plan'; ui.day = d; render(); toast(`Ajouté. Panier ≈ ${eur(planCost(S.plan.slots))}, liste mise à jour.`); } return;
+    case 'cook': case 'cookfirst': if (!REC[v]) return; openOv({ type: 'cook', id: v, i: 0 }); keepAwake(true); return;
     case 'cnext': stopTimer(); ui.ov.timer = null; ui.ov.i++; renderOv(); return;
     case 'cprev': stopTimer(); ui.ov.timer = null; ui.ov.i = Math.max(0, ui.ov.i - 1); renderOv(); return;
     case 'cdone': stopTimer(); keepAwake(false); ui.ov = null; ui.ovStack = null; renderOv(); render(); confetti(); toast('Bon appétit ! 🍽️'); return;
@@ -936,6 +1149,14 @@ document.addEventListener('submit', e => {
     if (k === 'paid') { S.checked = {}; S.owned = {}; S.extra = []; }
     save(); ui.ov = null; renderOv(); render(); toast(`Dépense de ${eur(amt)} enregistrée.`);
   }
+  if (k === 'price') {
+    const id = ui.ov && ui.ov.id, v = parseFloat(String($('#pprice').value).replace(',', '.'));
+    if (!id) return;
+    if (!(v > 0 && v < 1000)) { toast('Entre un prix, par ex. 2,49.'); return; }
+    S.prices[id] = Math.round(v * 100) / 100; save(); refreshEx(); ui.ov = null; renderOv(); render();
+    const st = S.plan ? budgetStatus(planCost(S.plan.slots), S.plan.days) : null;
+    toast(`Prix réel enregistré.${st ? ` Panier ≈ ${eur(st.cost)} : ${STATUS[st.k][0].toLowerCase()}.` : ''}`);
+  }
   if (k === 'pantry') {
     const name = $('#pname').value.trim(); if (!name) return;
     const n = norm(name);
@@ -948,7 +1169,7 @@ document.addEventListener('submit', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'avq') { ui.avQ = t.value; const pos = t.selectionStart; render(); const i = $('#avq'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }
-  if (t.id === 'recq') { ui.recQ = t.value; const l = $('#reclist'); if (l) l.innerHTML = recipeTiles(recipeList()); }
+  if (t.id === 'recq') { ui.recQ = t.value; ui.recN = 24; const l = $('#reclist'); if (l) l.innerHTML = recipeTiles(recipeList()); }
   if (t.id === 'swq') { ui.ov.q = t.value; const pos = t.selectionStart; renderOv(); const i = $('#swq'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }
   if (t.id === 'amt') { const v = parseFloat(String(t.value).replace(',', '.')); if (v >= 5) { S.prof.amount = v; save(); } }
   if (t.id === 'ndays') { const v = parseInt(t.value); if (v >= 1 && v <= 31) { S.prof.days = v; save(); } }
@@ -963,7 +1184,7 @@ document.addEventListener('change', e => {
       try {
         const d = JSON.parse(rd.result);
         if (!d || typeof d !== 'object' || !d.prof) throw new Error('format');
-        S = Object.assign(DEFAULT(), d); S.prof = Object.assign(DEFAULT().prof, d.prof); save(); refreshEx(); render(); toast('Sauvegarde importée !');
+        S = Object.assign(DEFAULT(), d); S.prof = Object.assign(DEFAULT().prof, d.prof); sanitize(); save(); refreshEx(); render(); toast('Sauvegarde importée !');
       } catch (er) { toast("Ce fichier n'est pas une sauvegarde Popote."); }
     };
     rd.readAsText(f);

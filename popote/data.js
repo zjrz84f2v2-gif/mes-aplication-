@@ -131,6 +131,56 @@ cannelle|Cannelle|es|pc:c. à café|30|1 pot|1.49|||cannelle|
 ras|Ras el hanout|es|pc:c. à café|30|1 pot|1.79|||ras el hanout|
 origan|Origan séché|es|pc:c. à café|30|1 pot|1.29|||origan|
 bouquet|Bouquet garni|es|pc:bouquet|6|boîte de 6|1.39|||thym,laurier|
+dinde|Escalopes de dinde|bo|g|500|barquette 500 g|6.29|||dinde,volaille,viande|m
+porc_f|Échine de porc|bo|g|500|barquette 500 g|4.99|||porc,viande|mp
+boeuf_e|Émincé de bœuf|bo|g|400|barquette 400 g|7.29|||boeuf,viande|m
+steak_h|Steaks hachés 5 %|bo|pc:steak|4|boîte de 4 (400 g)|4.49|||boeuf,viande,viande hachee,steak hache|m
+steak|Steaks de bœuf|bo|g|300|2 steaks (300 g)|7.49|||boeuf,viande,steak|m
+merguez|Merguez|ch|g|400|6 merguez|3.99|||merguez,viande,boeuf,agneau|m
+saumon|Pavés de saumon|po|g|250|2 pavés|5.99|poisson||saumon,poisson|f
+colin|Filets de colin|su|g|400|sachet 400 g (surgelé)|3.99|poisson||colin,lieu,poisson|f
+poisson_pane|Poisson pané|su|pc:pièce|10|boîte de 10 (surgelé)|2.99|poisson,gluten|lait|poisson pane,poisson,ble|f
+frites|Frites au four|su|g|1000|sachet 1 kg (surgelé)|1.79|||frite,pomme de terre|
+epinard_s|Épinards hachés|su|g|1000|sachet 1 kg (surgelé)|1.99|||epinard|
+haricot_v_s|Haricots verts|su|g|1000|sachet 1 kg (surgelé)|1.99|||haricot vert|
+fruits_r|Fruits rouges|su|g|500|sachet 500 g (surgelé)|2.99|||fruits rouges,fraise,framboise,myrtille|
+patate_d|Patate douce|fl|g|1000|1 kg|2.79|||patate douce|
+brocoli|Brocoli|fl|g|500|1 pièce|1.79|||brocoli,chou|
+chou|Chou vert|fl|pc:chou|1|1 pièce|1.89|||chou|
+pomme|Pommes|fl|g|1500|sachet 1,5 kg|2.49|||pomme|
+banane|Bananes|fl|g|1000|1 kg|1.79|||banane|
+poire|Poires|fl|g|1000|1 kg|2.79|||poire|
+orange|Oranges|fl|g|2000|filet 2 kg|2.99|||orange|
+quinoa|Quinoa|fe|g|500|paquet 500 g|2.99|||quinoa|
+fusilli|Fusilli|fe|g|500|paquet 500 g|0.95|gluten||pates,ble|
+flocons|Flocons d'avoine|fe|g|500|paquet 500 g|1.19|gluten||avoine,flocons d'avoine|
+polenta|Polenta|fe|g|500|paquet 500 g|1.69|||polenta,mais|
+pois_c|Pois cassés|fe|g|500|paquet 500 g|1.49|||pois casse|
+chapelure|Chapelure|ep|g|250|paquet 250 g|0.99|gluten||chapelure,ble|
+miel|Miel|ep|g|250|pot 250 g|3.49|||miel|
+bbq|Sauce barbecue|ep|g|300|flacon 300 g|1.89|||sauce barbecue|
+ketchup|Ketchup|ep|g|560|flacon 560 g|1.79|||ketchup|
+vinaigre|Vinaigre de vin|ep|ml|500|bouteille 50 cl|0.99|sulfites||vinaigre|
+beurre_c|Beurre de cacahuète|ep|g|350|pot 350 g|2.99|arachides||cacahuete,beurre de cacahuete|
+chips_t|Chips de maïs (tortilla)|ep|g|200|sachet 200 g|1.79|||chips,mais|
+chocolat|Chocolat noir pâtissier|ep|g|200|tablette 200 g|1.99||lait,fruits_coque,soja|chocolat|
+cacao|Cacao en poudre|ep|g|250|boîte 250 g|2.49|||cacao,chocolat|
+levure|Levure chimique|ep|pc:sachet|6|6 sachets|0.89|||levure|
+vanille|Sucre vanillé|ep|pc:sachet|10|10 sachets|0.99|||vanille|
+confiture|Confiture|ep|g|370|pot 370 g|1.89|||confiture|
+amande|Amandes en poudre|ep|g|125|sachet 125 g|1.89|fruits_coque||amande|
+noix|Cerneaux de noix|ep|g|100|sachet 100 g|2.29|fruits_coque||noix|
+agar|Agar-agar|ep|pc:sachet|5|5 sachets|2.49|||agar|
+boudoir|Biscuits cuillère|ep|g|200|paquet 200 g|1.89|gluten,oeufs||biscuit,ble,oeuf|o
+cafe|Café soluble|ep|g|100|pot 100 g|3.49|||cafe|
+chevre|Bûche de chèvre|fr|g|180|bûche 180 g|2.29|lait||fromage de chevre,chevre,fromage|l
+raclette|Fromage à raclette|fr|g|400|barquette 400 g|5.49|lait||raclette,fromage|l
+mascarpone|Mascarpone|cr|g|250|pot 250 g|2.49|lait||mascarpone,fromage,lait|l
+yaourt_n|Yaourts nature|cr|pc:yaourt|8|8 × 125 g|1.69|lait||yaourt,lait|l
+fromage_b|Fromage blanc|cr|g|1000|pot 1 kg|2.29|lait||fromage blanc,lait|l
+pate_f|Pâte feuilletée|cr|pc:rouleau|1|1 rouleau|1.29|gluten||pate feuilletee,ble|
+choucroute|Choucroute cuite|cr|g|1000|barquette 1 kg|3.49|||choucroute,chou|
+pain_c|Pain complet|bl|pc:tranche|16|paquet 500 g|1.69|gluten|sesame|pain,ble|
 `;
 
 const AISLES = {fl:'Fruits & légumes',bo:'Boucherie & volaille',ch:'Charcuterie',po:'Poissonnerie',cr:'Crèmerie & frais',fr:'Fromages',fe:'Pâtes, riz & féculents',co:'Conserves',mo:'Produits du monde',ep:'Épicerie & sauces',es:'Épices & herbes',su:'Surgelés',bl:'Boulangerie',bv:'Boissons'};
@@ -147,7 +197,7 @@ const STORES = [['E.Leclerc',.95,'#0067B1'],['Carrefour',1,'#1E4FA0'],['Lidl',.8
 const DIETS = [['none','Je mange de tout','🍽️'],['vege','Végétarien','🥕'],['vegan','Vegan','🌱'],['pesco','Pescétarien','🐟'],['noporc','Sans porc','🚫'],['halal','Halal (sans porc ni alcool)','☪️'],['noalc','Sans alcool','🧃']];
 const DIET_FLAGS = {none:'',vege:'mpfc',vegan:'mpfclo',pesco:'mp',noporc:'p',halal:'pa',noalc:'a'};
 
-const LIKES = [['🍝','Pâtes','pates'],['🍚','Riz','riz'],['🥔','Pommes de terre','pdt'],['🍗','Poulet','poulet'],['🥩','Bœuf','boeuf'],['🥓','Porc','porc'],['🐟','Poisson','poisson'],['🦐','Fruits de mer','fdm'],['🥚','Œufs','oeuf'],['🧀','Fromage','fromage'],['🥦','Légumes','legumes'],['🫘','Légumineuses','legumineuse'],['🍲','Soupes','soupe'],['🥗','Salades','salade'],['🌯','Street food','streetfood'],['🫕','Plats mijotés','mijote'],['🧑‍🍳','Gratins & four','four'],['🌶️','Épicé','epice'],['🥖','Cuisine française','fr'],['🍕','Italienne','it'],['🥢','Asiatique','as'],['🍛','Indienne','in'],['🌮','Mexicaine','mx'],['🫒','Méditerranée & Orient','me'],['🥘','Espagnole','es'],['🍔','Américaine','us'],['⚡','Rapide','rapide'],['🌿','Léger','leger'],['🛋️','Réconfortant','reconfort'],['🥡','Bon en restes','restes']];
+const LIKES = [['🍝','Pâtes','pates'],['🍚','Riz','riz'],['🥔','Pommes de terre','pdt'],['🍗','Poulet','poulet'],['🥩','Bœuf','boeuf'],['🥓','Porc','porc'],['🐟','Poisson','poisson'],['🦐','Fruits de mer','fdm'],['🥚','Œufs','oeuf'],['🧀','Fromage','fromage'],['🥦','Légumes','legumes'],['🫘','Légumineuses','legumineuse'],['🍲','Soupes','soupe'],['🥗','Salades','salade'],['🌯','Street food','streetfood'],['🫕','Plats mijotés','mijote'],['🧑‍🍳','Gratins & four','four'],['🌶️','Épicé','epice'],['🥖','Cuisine française','fr'],['🍕','Italienne','it'],['🥢','Asiatique','as'],['🍛','Indienne','in'],['🌮','Mexicaine','mx'],['🫒','Méditerranée & Orient','me'],['🥘','Espagnole','es'],['🍔','Américaine','us'],['🌍','Africaine','af'],['⚡','Rapide','rapide'],['🌿','Léger','leger'],['🛋️','Réconfortant','reconfort'],['🥡','Bon en restes','restes']];
 
 const AVERSIONS = {
 'Légumes':'Ail, Artichaut, Asperge, Aubergine, Avocat, Betterave, Blette, Brocoli, Butternut, Carotte, Céleri, Céleri-rave, Champignon, Chou, Chou-fleur, Chou de Bruxelles, Chou rouge, Chou kale, Concombre, Cornichon, Courge, Courgette, Cresson, Échalote, Endive, Épinard, Fenouil, Germe, Haricot vert, Laitue, Mâche, Maïs, Navet, Oignon, Oignon rouge, Oignon nouveau, Okra, Olive, Pak choï, Panais, Patate douce, Petit pois, Piment, Poireau, Poivron, Pomme de terre, Potiron, Pousse de soja, Radis, Roquette, Rutabaga, Salade, Salsifis, Tomate, Tomate cerise, Topinambour, Algue, Câpre, Cœur de palmier',
