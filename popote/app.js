@@ -255,6 +255,12 @@ function score(r, ctx, m = 'soir') {
   ingOf(r).forEach(x => { if (ctx.exp && ctx.exp.has(x.id)) s += 3; else if (pm[x.id]) s += 0.4; });
   const over = perPortion(r) - ((ctx.tgt || {})[m] || 3);
   if (over > 0) s -= over * 1.6;
+  // Lors des nouveaux essais, partager les achats entre des plats différents.
+  if (ctx.shopping) {
+    for (const x of ingOf(r)) {
+      if (!ctx.shopping.has(x.id) && !pm[x.id]) s -= packPrice(x.id) * ctx.saving;
+    }
+  }
   const used = ctx.used[r.id] || 0; s -= used * 8;
   if ((ctx.recent || []).includes(r.id)) s -= 12;
   if (ctx.hist && ctx.hist.has(r.id)) s -= 5;
@@ -273,11 +279,60 @@ function prot(r) { for (const t of ['poulet', 'boeuf', 'porc', 'poisson', 'fdm']
 function fam(r) { for (const t of ['pates', 'riz', 'soupe', 'salade', 'pdt', 'streetfood']) if (r.tags.includes(t)) return t; return 'autre'; }
 /* « modèle » d'un plat : évite d'avoir 4 currys ou 4 gratins dans la même semaine */
 const tpl = r => r.gen ? r.id.split('_')[1] : 'c' + fam(r);
-function pickRecipe(pool, ctx, tmax, exclude = [], m = 'soir') {
+// Même préparation malgré une garniture ou une sauce différente.
+// Les classiques sans équivalent gardent leur propre identité.
+const dishGroups = {
+  pa: 'tagliatelles_bolo carbonara aglio_olio pesto amatriciana puttanesca penne_rosee alfredo primavera',
+  sa: 'nicoise cesar salade_pates salade_pdt grecque caprese cobb',
+  ve: 'soupe_lentilles veloute_potiron veloute_poireaux soupe_pois_casses soupe_tomate veloute_champi soupe_carotte_coco',
+  cu: 'curry_pc curry_vert curry_porc_thai korma massaman curry_japonais',
+  wr: 'wrap_poulet_avocat fajitas burrito', sw: 'club_sandwich jambon_beurre pan_bagnat panini',
+  bg: 'burger burger_vege', gr: 'gratin_dauph pates_four chou_fleur', wk: 'chowmein chowmein_crevettes yakisoba padthai',
+  cl: 'poisson_pane_puree steak_frites steak_poivre saucisses_puree fish_chips',
+  la: 'lasagnes', ri: 'risotto', ch: 'chili', qu: 'quiche', cr: 'croque', pz: 'pizza',
+  pa2: 'hachis cottage_pie', pe: 'paella', cc: 'couscous', gn: 'gnocchi_sauge',
+  oe: 'omelette frittata tortilla_esp', sn: 'ramen pho soupe_poulet laksa',
+  pr: 'porridge', pc: 'pancakes', sm: 'smoothie', bl: 'bol_granola'
+};
+const dishKey = new Map(RECIPES.map(r => [r.id, r.gen ? tpl(r) : r.id]));
+for (const [key, ids] of Object.entries(dishGroups)) {
+  for (const id of ids.split(' ')) dishKey.set(id, key);
+}
+// Sept jours glissants, y compris lors du remplacement d'un repas.
+// En dernier recours, deux plats de même famille peuvent partager des achats
+// si leur ingrédient principal change aussi (jamais seulement la sauce).
+function variantKey(r) {
+  const key = dishKey.get(r.id);
+  if (!r.gen || !['pa', 'sa', 've', 'fo', 'mj', 'po', 'wk'].includes(key)) return key;
+  return key + ':' + r.id.split('_')[key === 'po' ? 3 : 2];
+}
+// Deux variantes doivent également différer par la sauce ou la garniture.
+function garnishKey(r) {
+  const key = dishKey.get(r.id);
+  if (!r.gen || !['pa', 'po', 'mj', 'fo', 'wk'].includes(key)) return variantKey(r);
+  const parts = r.id.split('_');
+  return key + '/' + (key === 'po' ? parts[2] : parts.at(-2));
+}
+function nearbyDishes(slots, slot, flexible = false) {
+  const d = parse(slot.d), lo = ymd(addDays(d, -6)), hi = ymd(addDays(d, 6));
+  const other = slots.filter(x => x !== slot && !x.rest && filled(x) && x.d >= lo && x.d <= hi);
+  const keys = new Set(), groups = new Set();
+  for (const x of other) {
+    const group = dishKey.get(x.r);
+    keys.add(flexible ? variantKey(REC[x.r]) : group);
+    if (flexible) keys.add(garnishKey(REC[x.r]));
+    if (groups.has(group)) keys.add(group);
+    groups.add(group);
+  }
+  return keys;
+}
+function pickRecipe(pool, ctx, tmax, exclude = [], m = 'soir', nearby = new Set()) {
   const base = pool.filter(r => !exclude.includes(r.id));
-  const u = r => ctx.used[r.id] || 0;
-  // 1) jamais servi et dans le temps  2) jamais servi, un peu plus long  3) le moins servi dans le temps  4) n'importe lequel
-  const tiers = [r => !u(r) && r.time <= tmax, r => !u(r) && r.time <= tmax + 15, r => r.time <= tmax, () => true];
+  const fresh = r => !ctx.used[r.id];
+  const distinct = r => fresh(r) && !nearby.has(dishKey.get(r.id));
+  // Si les contraintes épuisent les choix, préférer une variante à un doublon.
+  const tiers = [r => distinct(r) && r.time <= tmax, r => distinct(r) && r.time <= tmax + 15,
+    r => fresh(r) && r.time <= tmax, r => fresh(r) && r.time <= tmax + 15, fresh, r => r.time <= tmax, () => true];
   let c = [];
   for (const f of tiers) { c = base.filter(f); if (c.length) break; }
   if (!c.length) c = pool;
@@ -287,6 +342,7 @@ function pickRecipe(pool, ctx, tmax, exclude = [], m = 'soir') {
   return best;
 }
 function note(ctx, r) {
+  if (ctx.shopping) ingOf(r).forEach(x => ctx.shopping.add(x.id));
   ctx.used[r.id] = (ctx.used[r.id] || 0) + 1;
   if (r.course !== 'plat') return;
   ctx.lastProt = prot(r);
@@ -309,6 +365,7 @@ function buildPlan(start, days, forced, opts = {}) {
   if (!opts.empty && !meals.some(m => poolFor(m).length)) return null;
   const n = Math.round(persons() * 10) / 10;
   const ctx = newCtx(days);
+  if (opts.saving) { ctx.shopping = new Set(p.staples); ctx.saving = opts.saving; }
   const slots = []; let pending = null; let fi = 0;
   for (let i = 0; i < days; i++) {
     const d = addDays(start, i), w = wd(d);
@@ -322,7 +379,7 @@ function buildPlan(start, days, forced, opts = {}) {
       const full = (ctx.rich[wk] || 0) >= fatLimit();
       if (full || (m === 'dessert' && fatLimit() < 99)) { const lp = pool.filter(x => !isRich(x)); if (lp.length) pool = lp; }
       let r = forced ? REC[forced[fi++ % forced.length]] : null;
-      if (!r || !recipeFits(r) || !inCourse(r, m) || (full && isRich(r)) || (ctx.used[r.id] && pool.length > 20)) r = pickRecipe(pool, ctx, tmax, [], m);
+      if (!r || !recipeFits(r) || !inCourse(r, m) || (full && isRich(r)) || (ctx.used[r.id] && pool.length > 20)) r = pickRecipe(pool, ctx, tmax, [], m, nearbyDishes(slots, { d: ymd(d) }));
       if (!r) continue;
       if (isRich(r) && r.course === 'plat') ctx.rich[wk] = (ctx.rich[wk] || 0) + 1;
       const s = { id: uid(), d: ymd(d), m, r: r.id, n };
@@ -364,10 +421,10 @@ function optimize(slots, days, maxIt = 60) {
   const cost = () => basket(needOf(slots), pm).total;
   let cur = cost(); const start0 = cur;
   const plats = slots.filter(s => !s.rest && filled(s) && REC[s.r].course === 'plat').length;
-  const maxTpl = Math.max(2, Math.ceil(plats / 4)), maxFam = Math.max(2, Math.ceil(plats / 3));
+  const maxFam = Math.max(2, Math.ceil(plats / 4));
   for (let it = 0; it < maxIt && cur > B + 0.01; it++) {
     const used = new Set(slots.filter(filled).map(s => s.r));
-    const cnt = (f, ex) => slots.filter(x => x !== ex && !x.rest && filled(x) && f(REC[x.r])).length;
+
     // 1) quels créneaux coûtent le plus au panier ? (ce qu'on économiserait en les retirant)
     const free = slots.filter(s => filled(s) && !s.rest && !s.lock).map(s => {
       const old = s.r; setSlotRecipe(slots, s, null); const c = cost(); setSlotRecipe(slots, s, old); return [s, cur - c];
@@ -380,9 +437,16 @@ function optimize(slots, days, maxIt = 60) {
       for (const id in need) { const g = ING[id]; if (!g || st.has(id)) continue; const q = need[id] - (pm[id] || 0); left[id] = q <= 0 ? (pm[id] === Infinity ? 1e9 : (pm[id] || 0) - need[id]) : Math.max(1, Math.ceil(q / g.pq - 0.04)) * g.pq - q; }
       // 2) coût marginal estimé de chaque plat possible : 0 si l'ingrédient reste d'un paquet déjà acheté
       const marg = r => { let m = 0; for (const x of ingOf(r)) { const g = ING[x.id]; if (!g || st.has(x.id)) continue; const q = x.q * s.n / r.b - (left[x.id] != null ? left[x.id] : (pm[x.id] || 0)); if (q > 0.0001) m += Math.max(1, Math.ceil(q / g.pq - 0.04)) * packPrice(x.id); } return m; };
-      const okR = r => r.id !== old && !used.has(r.id) && r.time <= tmax + 15 && (lim >= 99 || !isRich(r) || isRich(curR)) && (poolFor(s.m).length < 150 || !hist.has(r.id)) && (!r.season || r.season.includes(month)) &&
-        (r.course !== 'plat' || (cnt(x => tpl(x) === tpl(r), s) < maxTpl && (fam(r) === 'autre' || cnt(x => fam(x) === fam(r), s) < maxFam)));
-      const top = poolFor(s.m).filter(okR).map(r => [r, marg(r) + (hc[r.id] || 0) * 0.35]).sort((a, b) => a[1] - b[1]).slice(0, 8);
+      const flexible = it > 0 && cur > B + tolOf(days)[1];
+      const nearby = nearbyDishes(slots, s, flexible), counts = {};
+      for (const x of slots) {
+        if (x.rest || !filled(x) || REC[x.r].course !== 'plat') continue;
+        const f = fam(REC[x.r]);
+        counts[f] = (counts[f] || 0) + 1;
+      }
+      const okR = r => r.id !== old && !used.has(r.id) && !nearby.has(dishKey.get(r.id)) && (!flexible || (!nearby.has(variantKey(r)) && !nearby.has(garnishKey(r)))) && (!s.double || r.tags.includes('restes')) && r.time <= tmax + 15 && (lim >= 99 || !isRich(r) || isRich(curR)) && (poolFor(s.m).length < 150 || !hist.has(r.id)) && (!r.season || r.season.includes(month)) &&
+        (r.course !== 'plat' || fam(r) === 'autre' || (counts[fam(r)] || 0) < maxFam);
+      const top = poolFor(s.m).filter(okR).map(r => [r, marg(r) + 0.2 * perPortion(r) + (hc[r.id] || 0) * 0.35]).sort((a, b) => a[1] - b[1]).slice(0, 8);
       for (const [r] of top) {
         setSlotRecipe(slots, s, r.id); const c = cost();
         const gain = cur - c + (r.tags.some(t => S.prof.likes.includes(t)) ? 0.15 : 0);
@@ -400,7 +464,16 @@ function generate(forced, opts = {}) {
   const start = today(), days = Math.max(1, Math.min(31, +S.prof.days || 7));
   let slots = buildPlan(start, days, forced, opts);
   // plusieurs essais si le budget n'est pas tenu : on garde le panier le moins cher
-  if (slots && !opts.empty && !forced) { let bc = planCost(slots); for (let k = 0; k < 2 && budgetStatus(bc, days).k !== 'ideal'; k++) { const alt = buildPlan(start, days, null, opts); const c = alt ? planCost(alt) : 1e9; if (c < bc) { slots = alt; bc = c; } } }
+  if (slots && !opts.empty && !forced) {
+    let bestCost = planCost(slots);
+    for (const saving of [0.45, 0.95, 1.25, 0.7]) {
+      const status = budgetStatus(bestCost, days).k;
+      if (status === 'ideal' || (saving !== 0.45 && status !== 'over')) break;
+      const alt = buildPlan(start, days, null, { ...opts, saving });
+      const cost = alt ? planCost(alt) : Infinity;
+      if (cost < bestCost) { slots = alt; bestCost = cost; }
+    }
+  }
   if (!slots || (!opts.empty && !slots.length)) { ECO_TRY = null; refreshEx(); toast('Aucune recette ne correspond à tes critères. Assouplis un peu tes exclusions ou ton équipement.'); return false; }
   let eco = S.prof.eco === 'on';
   if (!opts.empty && S.prof.eco === 'auto') {
@@ -434,8 +507,8 @@ function fixPlanAfterProfileChange() {
   S.plan.slots.forEach(s => { if (filled(s)) ctx.used[s.r] = (ctx.used[s.r] || 0) + 1; });
   S.plan.slots.filter(s => !s.rest && filled(s)).forEach(s => {
     if (!recipeAllowed(REC[s.r])) {
-      const r = pickRecipe(poolFor(s.m), ctx, tmaxOf(s.d), [s.r], s.m);
-      if (r) { setSlotRecipe(S.plan.slots, s, r.id); changed++; } else { s.r = null; changed++; }
+      const r = pickRecipe(poolFor(s.m), ctx, tmaxOf(s.d), [s.r], s.m, nearbyDishes(S.plan.slots, s));
+      if (r) { setSlotRecipe(S.plan.slots, s, r.id); note(ctx, r); changed++; } else { s.r = null; changed++; }
     }
   });
   S.plan.slots = S.plan.slots.filter(s => s.r === null || recipeAllowed(REC[s.r]));
@@ -446,7 +519,7 @@ function fixPlanAfterProfileChange() {
       const wk = Math.floor((parse(s.d) - start) / 864e5 / 7);
       if (!isRich(REC[s.r])) return;
       cnt[wk] = (cnt[wk] || 0) + 1;
-      if (cnt[wk] > lim) { const lp = poolFor(s.m).filter(r => !isRich(r)); const r = pickRecipe(lp, ctx, tmaxOf(s.d), [s.r], s.m); if (r) { setSlotRecipe(S.plan.slots, s, r.id); ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; changed++; } }
+      if (cnt[wk] > lim) { const lp = poolFor(s.m).filter(r => !isRich(r)); const r = pickRecipe(lp, ctx, tmaxOf(s.d), [s.r], s.m, nearbyDishes(S.plan.slots, s)); if (r) { setSlotRecipe(S.plan.slots, s, r.id); ctx.used[r.id] = (ctx.used[r.id] || 0) + 1; changed++; } }
     });
   }
   return changed;
