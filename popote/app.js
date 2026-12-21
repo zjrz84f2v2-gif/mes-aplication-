@@ -103,7 +103,7 @@ const KEY = 'popote-v1';
 const DEFAULT = () => ({
   v: 1, onboarded: false, name: '',
   prof: { period: 'sem', amount: 60, preset: 60, store: '', storeDetail: '', adults: 2, kids: 0, diet: 'none', likes: [], dislikes: [], manual: [], allergies: [], strict: false,
-    days: 7, weekdays: [0, 1, 2, 3, 4, 5, 6], meals: ['midi', 'soir'], tWeek: 30, tWeekend: 60, tMidi: null, level: 2, equip: ['p', 'f', 'mo'], fat: 'libre', staples: ['huile_o', 'huile', 'farine', 'sucre', 'moutarde', 'cumin', 'paprika', 'herbes_p', 'muscade'], leftovers: true, tol: null, eco: 'auto' },
+    days: 7, weekdays: [0, 1, 2, 3, 4, 5, 6], meals: ['midi', 'soir'], tWeek: 30, tWeekend: 60, tMidi: null, favIng: [], level: 2, equip: ['p', 'f', 'mo'], fat: 'libre', staples: ['huile_o', 'huile', 'farine', 'sucre', 'moutarde', 'cumin', 'paprika', 'herbes_p', 'muscade'], leftovers: true, tol: null, eco: 'auto' },
   plan: null, favs: [], checked: {}, owned: {}, extra: [], pantry: [], spend: [], history: [], prices: {}, theme: 'auto'
 });
 let S;
@@ -295,6 +295,34 @@ function convQ(from, to, q, n) {
   if (DQ[from] && DQ[to]) { const v = q / DQ[from] * DQ[to]; return b.unit === 'pc' ? Math.max(0.5, Math.round(v * 2) / 2) : Math.round(v / 5) * 5 || v; }
   return a.unit === b.unit ? q : null;
 }
+/* Ingrédients adorés : ajoutés (une seule fois par plat) dans les plats où ils vont bien, jamais s'ils sont exclus ou allergènes. */
+const FAV = [['chevre', 'Chèvre', '🐐', 40], ['feta', 'Feta', '🧀', 40], ['mozza', 'Mozzarella', '🧀', 50], ['parmesan', 'Parmesan', '🧀', 15], ['comte', 'Comté', '🧀', 25], ['lardons', 'Lardons', '🥓', 50], ['bacon', 'Bacon', '🥓', 30],
+  ['champi', 'Champignons', '🍄', 75], ['avocat', 'Avocat', '🥑', 0.5], ['tomate_c', 'Tomates cerises', '🍅', 60], ['olive', 'Olives', '🫒', 20]];
+const STRONG = ['feta', 'chevre', 'mozza', 'burrata', 'raclette', 'reblochon', 'ricotta', 'boursin', 'comte', 'parmesan', 'cheddar'];
+const FAV_HOW = { chevre: 'Ajoute le chèvre émietté au moment de servir.', feta: 'Ajoute la feta émiettée au moment de servir.', mozza: 'Ajoute la mozzarella en morceaux (passe-la au four 3 min si tu veux qu\'elle fonde).', parmesan: 'Parsème de parmesan au moment de servir.', comte: 'Ajoute le comté râpé ou en dés au moment de servir.',
+  lardons: 'Fais dorer les lardons à la poêle et ajoute-les. [5]', bacon: 'Fais dorer le bacon en lanières et ajoute-le. [4]', champi: 'Fais poêler les champignons émincés et ajoute-les. [5]', avocat: "Ajoute l'avocat en tranches.", tomate_c: 'Ajoute les tomates cerises coupées en deux.', olive: 'Ajoute les olives.' };
+function favFits(r, id, ids) {
+  if (r.course !== 'plat' || ids.includes(id) || r.tags.some(t => ['as', 'in', 'mx', 'curry', 'soupe', 'dessert', 'matin'].includes(t))) return false;
+  const n = r.name, has = f => ids.some(x => ING[x] && f(ING[x]));
+  if (/curry|tandoori|mexicaine|soja|teriyaki|coco|barbecue|satay|cacahu|aigre/i.test(n)) return false;
+  // on regarde le type de plat (premier mot du nom), pas un accompagnement : « Côtes de porc & coquillettes » n'est pas un plat de pâtes
+  const PAT = /^(p[aâ]tes|penne|spaghetti|fusilli|coquillettes|macaronis?|tagliatelles?|gnocchis?|raviolis|tortellinis|gratin de p[aâ]tes)/i, SAL = /^salade/i, OEUF = /^(omelette|frittata|œufs (brouillés|au plat))/i,
+    TAR = /^(quiche|tarte|pizza|tartines?|bruschettas?|croque|feuilleté)/i, WR = /^(wraps?|pitas?|sandwichs?)/i, GR = /^(gratin|tartiflette|pommes de terre au four)/i;
+  const fish = has(g => /[fc]/.test(g.flags)), meat = has(g => /[mfc]/.test(g.flags));
+  if (['chevre', 'feta', 'mozza', 'parmesan', 'comte'].includes(id)) {
+    if (ids.some(x => STRONG.includes(x))) return false;
+    if (id === 'parmesan' || id === 'comte') return PAT.test(n) || GR.test(n) || /^risotto/i.test(n);
+    if (fish && !SAL.test(n)) return false;
+    return PAT.test(n) || SAL.test(n) || OEUF.test(n) || TAR.test(n) || (id !== 'mozza' && (WR.test(n) || GR.test(n)));
+  }
+  if (id === 'lardons' || id === 'bacon') return !meat && (PAT.test(n) || SAL.test(n) || OEUF.test(n) || TAR.test(n) || GR.test(n));
+  if (id === 'champi') return !fish && !ids.includes('champi_b') && (PAT.test(n) || OEUF.test(n) || TAR.test(n) || /^(risotto|riz sauté|poêlée)/i.test(n));
+  if (id === 'avocat') return SAL.test(n) || WR.test(n);
+  if (id === 'tomate_c') return !ids.some(x => /^tomate|passata/.test(x)) && (SAL.test(n) || PAT.test(n) || WR.test(n));
+  if (id === 'olive') return SAL.test(n) || /^(pizza|tarte)/i.test(n) || /provençale/i.test(n) && PAT.test(n);
+  return false;
+}
+const hstr = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 function adapt(r) {
   const fail = { ok: false, ing: r.ing, removed: [], subs: [], eco: [] };
   const ing = [], removed = [], subs = [], eco = [], ess = ESSENTIAL[r.id] || r.ess || [];
@@ -321,6 +349,12 @@ function adapt(r) {
     if (ECO_ACTIVE && ECO[id] && ecoCheaper(id, ECO[id]) && !named(r, id) && !taken.has(ECO[id])) { eco.push([id, ECO[id]]); id = ECO[id]; }
     ing.push({ id, q });
   }
+  // un ingrédient adoré, dans un plat sur deux où il va bien (pour ne pas en mettre partout)
+  const added = [];
+  for (const id of (S.prof.favIng || [])) {
+    const f = FAV.find(x => x[0] === id); if (!f || !ING[id] || EX[id] || added.length) continue;
+    if (favFits(r, id, ing.map(x => x.id)) && hstr(r.id + id) % 2 === 0) { added.push(id); ing.push({ id, q: f[3] * r.b }); }
+  }
   const m = {}; ing.forEach(x => { m[x.id] = (m[x.id] || 0) + x.q; });
   const fin = Object.keys(m);
   /* nom et étapes réécrits : « Burger de poisson pané » → « Burger de steak haché », « sans citron » retiré du nom */
@@ -334,10 +368,11 @@ function adapt(r) {
     const nm = dropFrom(name, ks); if (nm == null) return fail;
     name = nm; steps = dropFromSteps(steps, ks);
   }
+  for (const a of added) { name += ` (+ ${formOf(a)[0]})`; steps = [...steps.slice(0, -1), FAV_HOW[a], ...steps.slice(-1)]; }
   // sécurité : le nom ne doit plus citer un ingrédient exclu
   const nn = norm(name);
   if ([...removed, ...subs.map(s => s[0])].some(a => nameKeys(a, fin).some(k => !fin.some(o => ING[o].keys.includes(k)) && (' ' + nn + ' ').includes(' ' + k + ' ')))) return fail;
-  return { ok: true, ing: fin.map(id => ({ id, q: m[id] })), removed, subs, eco, name: name === r.name ? null : name, steps: steps === r.steps ? null : steps, nn: name === r.name ? r.nn : nn };
+  return { ok: true, ing: fin.map(id => ({ id, q: m[id] })), removed, subs, eco, added, name: name === r.name ? null : name, steps: steps === r.steps ? null : steps, nn: name === r.name ? r.nn : nn };
 }
 let EX = {}, ADAPT = {}, ELIG = null, POOLS = {}, MAINS = {};
 function refreshEx() {
@@ -355,7 +390,7 @@ const ingOf = r => (ADAPT[r.id] || {}).ing || r.ing;
 const nameOf = r => (ADAPT[r.id] || {}).name || r.name;
 const stepsOf = r => (ADAPT[r.id] || {}).steps || r.steps;
 const nnOf = r => (ADAPT[r.id] || {}).nn || r.nn;
-const isAdapted = r => ADAPT[r.id] && (ADAPT[r.id].removed.length || ADAPT[r.id].subs.length || ADAPT[r.id].eco.length);
+const isAdapted = r => ADAPT[r.id] && (ADAPT[r.id].removed.length || ADAPT[r.id].subs.length || ADAPT[r.id].eco.length || (ADAPT[r.id].added || []).length);
 const recipeAllowed = r => !!(r && ADAPT[r.id] && ADAPT[r.id].ok);
 function recipeFits(r) {
   const p = S.prof;
@@ -823,7 +858,8 @@ function obScreen(k) {
     case 'likes': return `<h2>Qu'est-ce que tu aimes manger ?</h2><p class="mut">Choisis autant que tu veux : on te proposera ça plus souvent.</p>
       <h3>Ton régime</h3><div class="chips">${DIETS.map(([v, l, e]) => `<button class="chip ${p.diet === v ? 'on' : ''}" data-a="diet" data-v="${v}" aria-pressed="${p.diet === v}">${e} ${esc(l)}</button>`).join('')}</div>
       ${p.diet === 'halal' ? '<p class="est">La viande doit être achetée certifiée halal : l\'appli retire le porc et l\'alcool des recettes.</p>' : ''}
-      <h3>Tes envies</h3><div class="opts g3">${LIKES.map(([e, l, t]) => `<button class="opt col ${p.likes.includes(t) ? 'on' : ''}" data-a="like" data-v="${t}" aria-pressed="${p.likes.includes(t)}"><span style="font-size:28px" aria-hidden="true">${e}</span><b>${esc(l)}</b></button>`).join('')}</div>`;
+      <h3>Tes envies</h3><div class="opts g3">${LIKES.map(([e, l, t]) => `<button class="opt col ${p.likes.includes(t) ? 'on' : ''}" data-a="like" data-v="${t}" aria-pressed="${p.likes.includes(t)}"><span style="font-size:28px" aria-hidden="true">${e}</span><b>${esc(l)}</b></button>`).join('')}</div>
+      <h3>Ingrédients que tu adores</h3><p class="mut">On en ajoute dans certains plats où ça va bien.</p><div class="chips">${FAV.map(([id, l, e]) => `<button class="chip ${(p.favIng || []).includes(id) ? 'on' : ''}" data-a="favi" data-v="${id}" aria-pressed="${(p.favIng || []).includes(id)}">${e} ${esc(l)}</button>`).join('')}</div>`;
     case 'sante': return `<h2>Tu veux manger moins gras ?</h2><p class="mut">Les plats riches (gratins, fromage fondu, crème, friture, charcuterie…) seront limités dans ton planning. Les plats légers seront proposés plus souvent.</p>
       <div class="opts">${FAT.map(([v, t, sub, e]) => opt('fat', v, (p.fat || 'libre') === v, e, t, sub)).join('')}</div>`;
     case 'avers': return aversScreen();
@@ -1129,7 +1165,7 @@ function recipeOverlay(o) {
     <div class="stack" style="margin-top:16px">
       <h1>${esc(nameOf(r))}</h1>
       <div class="chips"><span class="tag y">${I('clock')} ${r.prep} min de préparation${r.cook ? ' + ' + r.cook + ' min de cuisson' : ''}</span><span class="tag">${['', 'Facile', 'Moyen', 'Plus long'][r.diff]}</span>${isRich(r) ? '<span class="tag p">Plat riche</span>' : r.tags.includes('leger') ? '<span class="tag m">Léger</span>' : ''}<span class="tag m">≈ ${eur(recipeCost(r, n))} pour ${fmtNum(n)} · ${eur(perPortion(r))}/pers.</span>${r.prot >= 15 ? `<span class="tag">💪 ${r.prot} g de protéines/pers.</span>` : ''}</div>
-      ${isAdapted(r) ? `<div class="soft" style="background:var(--mint);color:#2B1B10"><b>Adaptée pour toi</b>${ADAPT[r.id].removed.length ? `<br>Sans ${ADAPT[r.id].removed.map(id => ING[id].name.toLowerCase()).join(', ')} (retiré des étapes).` : ''}${ADAPT[r.id].subs.map(([a, b]) => `<br>${esc(ING[a].name)} → ${esc(ING[b].name.toLowerCase())}`).join('')}${ADAPT[r.id].eco.map(([a, b]) => `<br>💡 ${esc(ING[a].name)} → ${esc(ING[b].name.toLowerCase())} (moins cher, même usage)`).join('')}</div>` : ''}
+      ${isAdapted(r) ? `<div class="soft" style="background:var(--mint);color:#2B1B10"><b>Adaptée pour toi</b>${ADAPT[r.id].removed.length ? `<br>Sans ${ADAPT[r.id].removed.map(id => ING[id].name.toLowerCase()).join(', ')} (retiré des étapes).` : ''}${ADAPT[r.id].subs.map(([a, b]) => `<br>${esc(ING[a].name)} → ${esc(ING[b].name.toLowerCase())}`).join('')}${ADAPT[r.id].eco.map(([a, b]) => `<br>💡 ${esc(ING[a].name)} → ${esc(ING[b].name.toLowerCase())} (moins cher, même usage)`).join('')}${(ADAPT[r.id].added || []).map(a => `<br>❤️ + ${esc(ING[a].name.toLowerCase())} (tu adores)`).join('')}</div>` : ''}
       ${algOf(r).length ? `<p><b>Contient :</b> ${algOf(r).map(a => ALG[a][1]).join(', ')}</p>` : '<p class="mut">Aucun des 14 allergènes majeurs dans les ingrédients.</p>'}
       ${tw.length ? `<div class="soft" style="background:var(--pink);color:#2B1B10"><b>⚠️ Attention :</b> selon la marque, un ingrédient peut contenir des traces de ${tw.map(a => ALG[a][1].toLowerCase()).join(', ')}. Vérifie l'étiquette.</div>` : ''}
       <div class="row between"><h2>Ingrédients</h2><div class="stepper"><button class="ib" data-a="rpor" data-v="-1" aria-label="Une part de moins">${I('minus')}</button><b style="font-size:22px">${fmtNum(n)}</b><button class="ib" data-a="rpor" data-v="1" aria-label="Une part de plus">${I('plus')}</button></div></div>
@@ -1282,6 +1318,7 @@ document.addEventListener('click', e => {
     case 'diet': p.diet = v; break;
     case 'fat': p.fat = v; break;
     case 'like': toggle(p.likes, v); break;
+    case 'favi': p.favIng = p.favIng || []; toggle(p.favIng, v); break;
     case 'avcat': ui.avCat = v; break;
     case 'dis': toggle(p.dislikes, v); break;
     case 'unman': toggle(p.manual, v); break;
