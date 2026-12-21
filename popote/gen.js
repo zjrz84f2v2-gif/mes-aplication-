@@ -39,9 +39,27 @@
     return Object.keys(m).map(id => id + ':' + Math.round(m[id] * 100) / 100).join(' ');
   }
   const SEEN = new Set(), NAMES = new Set(RECIPES.map(r => r.name));
+  /* plusieurs photos d'illustration par type de plat : deux plats au poulet n'ont plus forcément la même photo */
+  const PH2 = { marsala: '1/14/Flickr_preppybyday_4843102799--Chicken_marsala.jpg', cacciatore: 'a/ad/Flickr_preppybyday_4618397089--Chicken_cacciatore.jpg', brasa: '1/1e/Un_cuarto_de_Pollo_a_la_Brasa.JPG', chickenparm: '1/17/Chicken_parm_at_a_diner.jpg', kiev: '0/08/Chicken_Kiev_-_Ukrainian_East_Village_restaurant.jpg',
+    hamburgsteak: 'e/e0/Hamburg-Steak.jpg', salisbury: '6/67/Salisbury_steak_with_brown_sauce.jpg', merguez_p: 'b/bc/Merguez_sausages.jpg', toulouse: '2/24/Saucisse_de_Toulouse.jpg', fishfinger2: '6/64/Fishfinger_classic_fried_2.jpg',
+    meatballs: '7/7c/Spaghetti_and_meatballs_1.jpg', cacio: '9/99/Cacio_e_pepe.jpg', rigatoni: '8/84/Rigatoni.jpg', ratatouille_p: '3/37/Ratatouille_home_cooked.jpg', omelette_p: 'b/b1/FoodOmelete.jpg', frittata_p: '7/77/Frittata02.jpg',
+    stirfry: '6/62/Making_Stir-Fry_(3286445383).jpg', mash: '5/51/Sous_vide_mashed_potatoes.jpg', homefries: '3/30/Flickr_lifeontheedge_3672951574--Home_fried_potatoes.jpg', pastasalad: 'e/e1/Pasta_salad_closeup.JPG', potatosalad: 'e/e9/Potato_salad_(1).jpg',
+    carrotsoup: 'a/ab/Carrot_soup.jpg', pumpkinsoup: 'c/cd/Kürbissuppe_mit_Kernöl.JPG', peasoup: '4/4a/Hernekeitto.jpg', tomatosoup: '8/8c/Tomato_soup,_plant-based_(44040252791).jpg', shepherd: '5/52/Homerton_College_-_Shepherd\'s_pie_(cropped).jpg', schnitzel2: '2/22/Breitenlesau_Krug_Bräu_Schnitzel.JPG' };
+  const VAR = { roastchicken: ['paprikash', 'marsala', 'cacciatore', 'brasa', 'chickenparm'], steakfrites: ['hamburgsteak', 'salisbury'], bangers: ['merguez_p', 'toulouse'], fishfinger: ['fishfinger2', 'fishchips'],
+    macaroni: ['ziti', 'rigatoni'], pomodoro: ['meatballs', 'rigatoni', 'ziti'], alfredo: ['cacio', 'carbonara'], puttanesca: ['rigatoni', 'ziti'], vodka: ['rigatoni'], primavera: ['rigatoni'], padthai: ['chowmein', 'friedrice', 'stirfry'],
+    tian: ['ratatouille_p'], friedegg: ['omelette_p', 'frittata_p'], gratin: ['shepherd'], pizza: ['calzone'] };
+  const hsh = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  function photoFor(key, photo, name) {
+    const v = VAR[photo]; if (!v) return PH[photo] || PH2[photo] || photo;
+    // la photo suit d'abord l'accompagnement du nom (purée, pommes sautées), puis varie selon le plat
+    if (/purée/.test(name) && !/Poisson/.test(name)) return PH2.mash;
+    if (/pommes de terre sautées/.test(name) && photo !== 'roastchicken') return PH2.homefries;
+    const all = [photo, ...v], k = all[hsh(key) % all.length];
+    return PH[k] || PH2[k] || PH[photo];
+  }
   function add(key, name, photo, prep, cook, diff, tags, eq, ing, steps, x = {}) {
     if (SEEN.has(key) || NAMES.has(name)) return; SEEN.add(key); NAMES.add(name);
-    R('g_' + key, name, PH[photo] || photo, prep, cook, diff, [...new Set(tags.filter(Boolean))].join(','), [...new Set(eq.filter(Boolean))].join(','), ing, steps.filter(Boolean), x.b || 2);
+    R('g_' + key, name, photoFor(key, photo, name), prep, cook, diff, [...new Set(tags.filter(Boolean))].join(','), [...new Set(eq.filter(Boolean))].join(','), ing, steps.filter(Boolean), x.b || 2);
     const r = RECIPES[RECIPES.length - 1];
     r.gen = true; r.illus = true; r.ess = [...new Set(x.ess || [])]; if (x.season) r.season = x.season; r.ap = x.ap || 2;
   }
@@ -565,6 +583,27 @@
       [ba.st || bst(b === 'pates' ? 'penne' : b), v === 'salade' ? 'Lave la salade et coupe la tomate.' : `Fais cuire les ${ve.l.replace(/ poêlées$/, '')} (à l'eau, à la vapeur ou à la poêle). [10]`, pr.st, 'Sers bien chaud avec un filet d\'huile ou une noisette de beurre.'],
       { ess: essOf(pr.i.split(' ')[0], ba.i.split(' ')[0], ve.i.split(' ')[0]), ap: 3 });
   })));
+
+  /* 28. Repas express (10-15 min) : parfaits pour un midi pressé */
+  const XP = [
+    ['wrap_jf', 'Wraps jambon-fromage & crudités', 'wrap', 10, 2, 'tortilla:4 jambon:120 emmental:60 salade:0.5 tomate:150', ['Lave la salade, coupe la tomate en rondelles.', 'Garnis les tortillas de jambon, emmental et crudités, puis roule-les.', "Passe-les 2 minutes à la poêle pour faire fondre le fromage si tu veux. [2]"], 'p'],
+    ['quesa_jf', 'Quesadillas jambon-fromage & salade', 'quesadilla', 5, 6, 'tortilla:4 jambon:120 emmental:100 salade:0.5', ['Mets jambon et emmental sur une tortilla, couvre d\'une autre.', 'Fais dorer à la poêle sans matière grasse, 3 min par face. [6]', 'Coupe en parts et sers avec la salade.'], 'p'],
+    ['pita_thon', 'Pitas thon-crudités', 'gyros', 10, 2, 'pita:4 thon:140 tomate:150 salade:0.5 mayo:30', ['Mélange le thon égoutté avec la mayonnaise.', 'Réchauffe les pitas 1 minute au grille-pain. [2]', 'Garnis-les de thon, salade et tomate.'], ''],
+    ['sandw_dinde', 'Sandwichs dinde, emmental & crudités', 'croque_m', 10, 0, 'baguette:1 blanc_dinde:160 emmental:60 salade:0.5 tomate:150 beurre:15', ['Coupe la baguette en deux et beurre-la.', 'Garnis de blanc de dinde, emmental, salade et tomate.'], ''],
+    ['oeufs_jt', 'Œufs au plat, jambon & tartines', 'friedegg', 3, 5, 'oeuf:4 jambon:120 pain_c:4 salade:0.5', ['Fais griller le pain.', 'Fais cuire les œufs au plat à la poêle. [4]', 'Sers avec le jambon et un peu de salade.'], 'p'],
+    ['omel_jf', 'Omelette jambon-fromage & salade', 'omelette_p', 3, 6, 'oeuf:6 jambon:80 emmental:40 salade:0.5', ['Bats les œufs avec le jambon coupé et l\'emmental.', 'Fais cuire à la poêle à feu moyen. [6]', 'Sers avec la salade.'], 'p'],
+    ['riz_oeuf', 'Riz sauté express aux œufs & petits pois', 'friedrice', 5, 12, 'riz:150 oeuf:3 petit_pois:150 soja_s:20', ["Cuis le riz (ou utilise un reste de riz). [11]", 'Fais sauter les petits pois 2 minutes, ajoute le riz.', 'Pousse sur le côté, brouille les œufs, mélange avec la sauce soja. [3]'], 'p'],
+    ['sal_rtm', 'Salade express riz, thon & maïs', 'pastasalad', 5, 12, 'riz:150 thon:140 mais:140 tomate:150 huile:15', ['Cuis le riz puis rince-le à l\'eau froide. [11]', 'Mélange avec le thon, le maïs, la tomate en dés et un filet d\'huile.'], ''],
+    ['sal_pje', 'Salade de pâtes jambon, emmental & tomates', 'pastasalad', 5, 10, 'coquillettes:200 jambon:120 emmental:60 tomate:200 mayo:20', ["Cuis les coquillettes puis rince-les à l'eau froide. [9]", 'Mélange avec le jambon et la tomate en dés, l\'emmental et un peu de mayonnaise.'], ''],
+    ['nouil_x', 'Nouilles sautées express au poulet', 'chowmein', 5, 10, 'nouille_o:250 poulet:250 legumes_w:300 soja_s:30', ['Cuis les nouilles 3 minutes. [3]', 'Fais sauter le poulet en lanières puis les légumes surgelés. [7]', 'Ajoute les nouilles et la sauce soja, mélange.'], 'p'],
+    ['gnoc_x', 'Gnocchis poêlés au pesto & jambon cru', 'gnocchi', 2, 8, 'gnocchi:500 pesto:60 jambon_c:80 salade:0.5', ['Fais dorer les gnocchis à la poêle avec un filet d\'huile. [8]', 'Hors du feu, ajoute le pesto et le jambon cru en lanières.'], 'p'],
+    ['tart_tm', 'Croque-tartines tomate-mozzarella & salade', 'bruschetta', 5, 8, 'pain_c:6 tomate:200 mozza:125 salade:0.5', ['Garnis les tranches de pain de tomate et de mozzarella.', 'Passe-les au four ou au grille-pain. [8]', 'Sers avec la salade.'], 'f'],
+    ['sem_mg', 'Semoule express, merguez & tomates', 'merguez_p', 5, 12, 'semoule:150 merguez:300 tomate:200', ['Fais cuire les merguez à la poêle. [12]', "Verse l'eau bouillante salée sur la semoule, couvre 5 minutes. [5]", 'Sers avec les tomates en dés.'], 'p'],
+    ['wrap_px', 'Wraps poulet, crudités & sauce yaourt', 'wrap', 8, 8, 'tortilla:4 poulet:250 salade:0.5 tomate:150 yaourt:100', ['Fais dorer le poulet en lanières. [8]', 'Mélange le yaourt avec sel et poivre.', 'Garnis les tortillas et roule-les.'], 'p'],
+    ['pat_tt', 'Pâtes thon-tomate express', 'pomodoro', 3, 11, 'penne:200 thon:140 passata:300 herbes_p:1', ["Cuis les pâtes dans l'eau bouillante salée. [11]", 'Réchauffe le coulis avec le thon émietté et les herbes. [5]', 'Mélange et sers.'], 'p'],
+    ['croq_ex', 'Croque-monsieur express & salade', 'croque_m', 5, 8, 'pain_mie:6 jambon:120 emmental:80 beurre:15 salade:0.5', ['Beurre le pain, garnis de jambon et d\'emmental.', 'Fais dorer à la poêle ou au four, 4 min par face. [8]', 'Sers avec la salade.'], 'p']
+  ];
+  XP.forEach(([k, n, ph, pr, ck, i, st, eq]) => add('xp_' + k, n, ph === 'croque_m' ? '3/3e/Croque_monsieur.jpg' : ph, pr, ck, 1, ['fr', 'rapide', 'express'], [eq], i, st, { ess: essOf(i.split(' ')[0], i.split(' ')[1]), ap: 3 }));
 
   /* ---------- Petits-déjeuners, desserts & goûters ---------- */
   const FR = { banane: { i: 'banane:150', l: 'banane' }, pomme: { i: 'pomme:150', l: 'pomme' }, poire: { i: 'poire:150', l: 'poire' }, fruits_r: { i: 'fruits_r:150', l: 'fruits rouges' }, orange: { i: 'orange:250', l: 'orange' } };
