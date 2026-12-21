@@ -181,6 +181,31 @@ fromage_b|Fromage blanc|cr|g|1000|pot 1 kg|2.29|lait||fromage blanc,lait|l
 pate_f|Pâte feuilletée|cr|pc:rouleau|1|1 rouleau|1.29|gluten||pate feuilletee,ble|
 choucroute|Choucroute cuite|cr|g|1000|barquette 1 kg|3.49|||choucroute,chou|
 pain_c|Pain complet|bl|pc:tranche|16|paquet 500 g|1.69|gluten|sesame|pain,ble|
+bacon|Bacon en tranches|ch|g|120|barquette 120 g|1.89|||bacon,porc,viande|mp
+chipolata|Chipolatas|bo|g|400|barquette de 6 (400 g)|3.49|||chipolata,saucisse,porc,viande|mp
+knacki|Saucisses de Strasbourg|ch|pc:saucisse|10|paquet de 10 (350 g)|2.29|||saucisse de strasbourg,knacki,saucisse,porc,viande|mp
+cordon|Cordons bleus de dinde|bo|pc:cordon bleu|4|boîte de 4|3.49|gluten,lait|oeufs|cordon bleu,dinde,volaille,viande|m
+nuggets|Nuggets de poulet|su|g|500|sachet 500 g (surgelé)|3.29|gluten||nugget,poulet,volaille,viande|m
+cote_porc|Côtes de porc|bo|g|600|barquette de 4 (600 g)|4.99|||cote de porc,porc,viande|mp
+jambon_c|Jambon cru|ch|g|120|barquette 6 tranches|2.49|||jambon cru,jambon,porc,viande|mp
+blanc_dinde|Blanc de dinde en tranches|ch|g|160|4 tranches|2.19|||blanc de dinde,dinde,volaille,viande|m
+sardine|Sardines à l'huile|co|g|135|boîte 135 g|1.29|poisson||sardine,poisson|f
+maquereau|Maquereau à la tomate (boîte)|co|g|176|boîte 176 g|1.69|poisson||maquereau,poisson|f
+surimi|Surimi|cr|g|250|paquet 250 g|1.79|poisson,oeufs,gluten|crustaces|surimi,poisson|f
+comte|Comté|fr|g|200|morceau 200 g|3.19|lait||comte,fromage|l
+burrata|Burrata|fr|g|125|1 burrata 125 g|1.99|lait||burrata,mozzarella,fromage|l
+ricotta|Ricotta|fr|g|250|pot 250 g|1.89|lait||ricotta,fromage|l
+boursin|Fromage frais ail & fines herbes|fr|g|150|boîte 150 g|1.99|lait||fromage frais,boursin,fromage|l
+raviolis|Raviolis frais au fromage|cr|g|500|2 × 250 g|2.99|gluten,oeufs,lait||ravioli,raviole,pates,fromage,ble|
+tortellini|Tortellinis au jambon|cr|g|500|2 × 250 g|3.19|gluten,oeufs,lait||tortellini,pates,jambon,ble|p
+coquillettes|Coquillettes|fe|g|500|paquet 500 g|0.89|gluten||coquillette,pates,ble|
+legumes_p|Poêlée de légumes|su|g|1000|sachet 1 kg (surgelé)|2.49|||poelee de legumes,legumes|
+legumes_w|Légumes pour wok|su|g|750|sachet 750 g (surgelé)|2.29|||legumes wok,legumes|
+champi_b|Champignons émincés (boîte)|co|g|230|boîte 230 g|1.09|||champignon|
+pesto_r|Pesto rouge|ep|g|190|pot 190 g|2.29|lait|fruits_coque|pesto rouge,pesto|l
+radis|Radis|fl|pc:botte|1|1 botte|1.29|||radis|
+betterave|Betteraves cuites|fl|g|500|sachet 500 g|1.19|||betterave|
+pain_hd|Pains à hot-dog|bl|pc:pain|6|paquet de 6|1.49|gluten|lait,sesame|pain hot dog,pain,ble|
 `;
 
 const AISLES = {fl:'Fruits & légumes',bo:'Boucherie & volaille',ch:'Charcuterie',po:'Poissonnerie',cr:'Crèmerie & frais',fr:'Fromages',fe:'Pâtes, riz & féculents',co:'Conserves',mo:'Produits du monde',ep:'Épicerie & sauces',es:'Épices & herbes',su:'Surgelés',bl:'Boulangerie',bv:'Boissons'};

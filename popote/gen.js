@@ -22,6 +22,7 @@
     steakfrites: '9/9a/Reel_and_Brand_-_September_2021_-_Sarah_Stierch_05.jpg', schnitzel: '2/22/Breitenlesau_Krug_Bräu_Schnitzel.JPG', fishchips: 'f/ff/Fish_and_chips_blackpool.jpg', fishfinger: '6/64/Fishfinger_classic_fried_2.jpg', steakpoivre: '6/6c/Steak_au_poivre_2025.jpg',
     risotto: 'a/a5/Risotto_with_speck_and_goat_cheese_(6101067436).jpg', risotto2: 'c/cc/Flickr_-_cyclonebill_-_Risotto_med_citron_og_grønne_bønner.jpg', lasagne: 'b/ba/Lasagne_-_stonesoup.jpg', cannelloni: '6/6e/Cannelloni2.png', hachis: '5/5b/Hachis_parmentier_01.jpg', shepherd: "5/52/Homerton_College_-_Shepherd's_pie_(cropped).jpg",
     crepe: '0/09/Crepes_dsc07085.jpg', kofta: '3/38/Koofteh_tabrizi.jpg', kefta: '5/5b/Lula_kebab_2.jpg', falafel: '5/57/Falafels_2.jpg', couscous: '0/0c/Moroccan_cuscus,_from_Casablanca,_September_2018.jpg', paella: 'e/ed/01_Paella_Valenciana_original.jpg', gnocchi: '!8/86/Gnocchi_di_ricotta_burro_e_salvia.jpg', polenta: '0/0c/Cotechino-Servito-Polenta-Lenticchie.jpg',
+    ravioli: '9/95/Flickr_-_cyclonebill_-_Ravioli_med_skinke_og_asparges_i_mascarponecreme.jpg', tortellini: '4/42/Tortellini_Bolognesi.jpg', burrito: '6/60/Burrito.JPG', bakedpotato: '9/93/BakedPotatoWithButter.jpg', tartiflette: '0/0d/Une_tartiflette_sortie_du_four.jpg', burrata: 'f/f1/Burrata2.jpg', carbonara: '3/33/Espaguetis_carbonara.jpg', nuggets: '6/64/Chicken_Nuggets.jpg', cordon: 'c/cd/Cordon-bleu-2.jpg', hotdog: 'b/b1/Hot_dog_with_mustard.png', porkchop: '2/2b/Pork_chops_167541218.jpg', rosti: '3/3d/Roesti.jpg', bruschetta: '1/1f/2014_Bruschetta_The_Larder_Chiang_Mai.jpg', tortilla_e: '4/49/Tortilla_de_patata_-_San_Sebastián.jpg',
     porridge: '6/67/Oatmeal_(1).jpg', granola: '9/94/Granola,_yogurt,_fruit._(16696981528).jpg', fromage_b: '7/7e/Fromage-blanc1_cropped.jpg', pancake: '4/40/Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg', smoothie: '0/0c/Kiwi_Smoothie.jpg', avotoast: '5/5b/Avocado_toast_at_Voyager_Espresso_(33134505776).jpg', compote: 'f/fa/Applesauce.jpg', crumble: '2/2d/Vegan_apple_crumble_(8293111737).jpg', clafoutis: '6/6a/Clafoutis3.jpg', yogcake: '9/9a/Pound_cake_2.jpg', muffin: '2/25/NCI_Visuals_Food_Muffins.jpg', fruitsalad: '7/74/Fruktsallad_(Fruit_salad).jpg', bakedapple: 'f/f9/Hot_and_Sweet_Baked_Apples_-_50495578482.jpg', yogurt: 'b/b8/Joghurt.jpg', frenchtoast: '4/42/FrenchToast.JPG', bananabread: '5/55/Banana_bread_slices.jpg'
   };
 
@@ -42,7 +43,7 @@
     if (SEEN.has(key) || NAMES.has(name)) return; SEEN.add(key); NAMES.add(name);
     R('g_' + key, name, PH[photo] || photo, prep, cook, diff, [...new Set(tags.filter(Boolean))].join(','), [...new Set(eq.filter(Boolean))].join(','), ing, steps.filter(Boolean), x.b || 2);
     const r = RECIPES[RECIPES.length - 1];
-    r.gen = true; r.illus = true; r.ess = [...new Set(x.ess || [])]; if (x.season) r.season = x.season;
+    r.gen = true; r.illus = true; r.ess = [...new Set(x.ess || [])]; if (x.season) r.season = x.season; r.ap = x.ap || 2;
   }
   const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], ETE = [5, 6, 7, 8, 9, 10], HIVER = [10, 11, 12, 1, 2, 3, 4];
 
@@ -58,6 +59,8 @@
     merguez: { i: 'merguez:400', N: 'Merguez', a: 'aux merguez', k: 'vi', g: 1, st: "Fais griller les merguez à la poêle, puis coupe-les en tronçons. [8]" },
     jambon: { i: 'jambon:160', N: 'Jambon', a: 'au jambon', k: 'ch', st: 'Coupe le jambon en lanières.' },
     lardons: { i: 'lardons:150', N: 'Lardons', a: 'aux lardons', k: 'ch', g: 1, st: 'Fais dorer les lardons à sec. [4]' },
+    bacon: { i: 'bacon:120', N: 'Bacon', a: 'au bacon', k: 'ch', g: 1, st: 'Coupe le bacon en lanières et fais-le dorer à sec. [4]' },
+    chipolata: { i: 'chipolata:400', N: 'Chipolatas', a: 'aux chipolatas', k: 'vi', g: 1, st: 'Fais dorer les chipolatas à la poêle, puis coupe-les en morceaux. [12]' },
     saumon: { i: 'saumon:250', N: 'Saumon', a: 'au saumon', k: 'po', st: 'Fais cuire le saumon à la poêle, 3 min par face, puis effeuille-le. [6]' },
     colin: { i: 'colin:400', N: 'Colin', a: 'au colin', k: 'po', st: "Fais cuire le colin à la poêle dans un filet d'huile, 4 min par face, puis coupe-le en morceaux. [8]" },
     thon: { i: 'thon:280', N: 'Thon', a: 'au thon', k: 'po', st: 'Égoutte et émiette le thon.' },
@@ -93,7 +96,7 @@
   const seasonOf = list => { const fresh = list.filter(v => V[v] && V[v].s); if (!fresh.length) return null; return fresh.reduce((a, v) => a.filter(m => V[v].s.includes(m)), ALL.slice()); };
   // Féculents
   const B = {
-    spaghetti: { i: 'spaghetti:200', l: 'spaghetti', c: 10 }, penne: { i: 'penne:200', l: 'penne', c: 11 }, fusilli: { i: 'fusilli:200', l: 'fusilli', c: 11 }, tagliatelle: { i: 'tagliatelle:200', l: 'tagliatelles', c: 6 }, macaroni: { i: 'macaroni:200', l: 'macaronis', c: 10 },
+    spaghetti: { i: 'spaghetti:200', l: 'spaghetti', c: 10 }, coquillettes: { i: 'coquillettes:200', l: 'coquillettes', c: 9 }, penne: { i: 'penne:200', l: 'penne', c: 11 }, fusilli: { i: 'fusilli:200', l: 'fusilli', c: 11 }, tagliatelle: { i: 'tagliatelle:200', l: 'tagliatelles', c: 6 }, macaroni: { i: 'macaroni:200', l: 'macaronis', c: 10 },
     riz: { i: 'riz:160', l: 'riz', c: 12, st: "Cuis le riz dans l'eau bouillante salée. [12]" },
     basmati: { i: 'basmati:160', l: 'riz basmati', c: 11, st: "Cuis le riz basmati dans l'eau bouillante salée. [11]" },
     semoule: { i: 'semoule:160', l: 'semoule', c: 5, st: "Verse la même quantité d'eau bouillante salée sur la semoule, couvre et laisse gonfler, puis égrène. [5]" },
@@ -111,49 +114,52 @@
   const bst = b => B[b].st || `Cuis les ${B[b].l} dans une grande casserole d'eau bouillante salée. [${B[b].c}]`;
   // Sauces de poêlée / pâtes
   const S = {
-    tomate: { i: 'passata:300 ail:1 herbes_p:1', p: 'sauce tomate', a: 'sauce tomate', st: "Ajoute le coulis, l'ail haché et les herbes, laisse mijoter. [10]", ok: 'vol vi ch po fdm leg fro', e: 'passata', ph: 'pomodoro', cu: 'it', l: 1 },
-    creme: { i: 'creme_l:200 moutarde:10', p: 'crème moutardée', a: 'à la crème moutardée', st: 'Verse la crème et la moutarde, laisse épaissir. [3]', ok: 'vol vi ch po', e: 'creme_l', ph: 'alfredo', cu: 'fr', g: 1 },
-    pesto: { i: 'pesto:90', p: 'pesto', a: 'au pesto', st: 'Hors du feu, ajoute le pesto et mélange.', ok: 'vol po fdm leg fro', e: 'pesto', ph: 'pesto', cu: 'it' },
-    fromage: { i: 'creme_l:100 emmental:80', p: 'sauce fromagère', a: 'sauce fromagère', st: "Ajoute la crème et le fromage, mélange jusqu'à ce qu'il fonde. [3]", ok: 'vol vi ch', e: 'emmental', ph: 'macaroni', cu: 'fr', g: 1 },
-    citron: { i: 'citron:1 huile_o:20 persil:0.5 ail:1', p: 'citron & herbes', a: 'au citron & aux herbes', st: "Ajoute le jus et le zeste du citron, l'ail, l'huile d'olive et le persil.", ok: 'vol po fdm leg fro oeuf', e: 'citron', ph: 'primavera', cu: 'me', l: 1 },
-    provencale: { i: 'tomate_cc:400 herbes_p:1 ail:2 olive:40', p: 'sauce provençale', a: 'à la provençale', st: "Ajoute les tomates, l'ail, les herbes et les olives, laisse mijoter. [12]", ok: 'vol vi po leg fro', e: 'tomate_cc', ph: 'puttanesca', cu: 'fr', l: 1 },
-    rosee: { i: 'passata:250 creme_l:100', p: 'sauce tomate-crème', a: 'sauce tomate-crème', st: 'Verse le coulis et la crème, laisse mijoter. [8]', ok: 'vol vi ch po fdm leg', e: 'passata', ph: 'vodka', cu: 'it' },
-    ail_persil: { i: 'beurre:20 ail:2 persil:0.5', p: 'ail & persil', a: "à l'ail & au persil", st: "Ajoute le beurre, l'ail haché et le persil, mélange 1 minute.", ok: 'vol po fdm', e: 'ail', ph: 'primavera', cu: 'fr' },
-    curry: { i: 'lait_coco:400 curry_e:2 ail:1', p: 'curry coco', a: 'au curry coco', st: 'Ajoute le curry, puis le lait de coco, laisse mijoter. [10]', ok: 'vol vi po fdm leg oeuf', e: 'lait_coco', ph: 'massaman', cu: 'in' },
-    tikka: { i: 'yaourt:150 tomate_cc:400 garam:2 ail:1', p: 'sauce tikka', a: 'sauce tikka', st: 'Ajoute le garam masala et les tomates, laisse mijoter, puis le yaourt hors du feu. [12]', ok: 'vol leg po fdm', e: 'garam', ph: 'tikka', cu: 'in' },
-    soja: { i: 'soja_s:40 miel:20 ail:1 gingembre:10', p: 'sauce soja-miel', a: 'sauce soja-miel', st: "Ajoute la sauce soja, le miel, l'ail et le gingembre, laisse caraméliser. [3]", ok: 'vol vi po fdm leg', e: 'soja_s', ph: 'teriyaki', cu: 'as', l: 1 },
-    mexi: { i: 'tomate_cc:400 cumin:1 paprika:1 piment_p:0.3', p: 'sauce mexicaine', a: 'à la mexicaine', st: 'Ajoute les tomates et les épices, laisse mijoter. [10]', ok: 'vol vi leg', e: 'tomate_cc', ph: 'ricebeans', cu: 'mx', l: 1 },
-    paprika: { i: 'creme_l:150 paprika:2', p: 'crème au paprika', a: 'au paprika & à la crème', st: 'Ajoute le paprika puis la crème, laisse épaissir. [5]', ok: 'vol vi', e: 'creme_l', ph: 'paprikash', cu: 'me', g: 1 },
-    satay: { i: 'beurre_c:60 lait_coco:200 soja_s:20', p: 'sauce cacahuète', a: 'sauce cacahuète', st: "Ajoute le beurre de cacahuète, le lait de coco et la sauce soja, mélange jusqu'à ce que ce soit nappant. [4]", ok: 'vol vi leg', e: 'beurre_c', ph: 'mafe', cu: 'as' },
-    miel_mout: { i: 'miel:20 moutarde:20 creme_l:100', p: 'sauce miel-moutarde', a: 'au miel & à la moutarde', st: 'Ajoute le miel, la moutarde et la crème, laisse réduire. [4]', ok: 'vol vi', e: 'moutarde', ph: 'roastchicken', cu: 'fr' },
-    aigre: { i: 'ketchup:40 vinaigre:20 sucre:15 soja_s:20', p: 'sauce aigre-douce', a: 'sauce aigre-douce', st: "Ajoute ketchup, vinaigre, sucre et sauce soja, laisse napper. [3]", ok: 'vol vi fdm leg', e: 'ketchup', ph: 'sweetsour', cu: 'as' }
+    tomate: { i: 'passata:300 ail:1 herbes_p:1', p: 'sauce tomate', a: 'sauce tomate', st: "Ajoute le coulis, l'ail haché et les herbes, laisse mijoter. [10]", ok: 'vol vi ch po fdm leg fro', e: 'passata', ph: 'pomodoro', cu: 'it', l: 1, v: 'courgette aubergine poivron champi epinard tomate_c haricot_v petit_pois', suf: 'sauce tomate' },
+    creme: { i: 'creme_l:200 parmesan:20', p: 'crème', a: 'à la crème', st: 'Verse la crème, laisse épaissir puis ajoute le parmesan. [3]', ok: 'vol vi ch po', e: 'creme_l', ph: 'alfredo', cu: 'fr', g: 1, v: 'champi poireau epinard brocoli petit_pois courgette haricot_v', suf: 'à la crème' },
+    pesto: { i: 'pesto:90', p: 'pesto', a: 'au pesto', st: 'Hors du feu, ajoute le pesto et mélange.', ok: 'vol po fdm fro ch', e: 'pesto', ph: 'pesto', cu: 'it', v: 'courgette tomate_c haricot_v brocoli petit_pois epinard', suf: 'au pesto' },
+    fromage: { i: 'creme_l:100 emmental:80', p: 'sauce fromagère', a: 'sauce fromagère', st: "Ajoute la crème et le fromage, mélange jusqu'à ce qu'il fonde. [3]", ok: 'vol vi ch', e: 'emmental', ph: 'macaroni', cu: 'fr', g: 1, v: 'brocoli champi petit_pois poireau chou_fleur', suf: 'sauce au fromage' },
+    citron: { i: 'citron:1 huile_o:20 persil:0.5 ail:1', p: 'citron & herbes', a: 'au citron & aux herbes', st: "Ajoute le jus et le zeste du citron, l'ail, l'huile d'olive et le persil.", ok: 'vol po fdm', e: 'citron', ph: 'primavera', cu: 'me', l: 1, v: 'courgette haricot_v brocoli petit_pois epinard', suf: 'au citron' },
+    provencale: { i: 'tomate_cc:400 herbes_p:1 ail:2 olive:40', p: 'sauce provençale', a: 'à la provençale', st: "Ajoute les tomates, l'ail, les herbes et les olives, laisse mijoter. [12]", ok: 'vol vi po fro', e: 'tomate_cc', ph: 'puttanesca', cu: 'fr', l: 1, v: 'courgette aubergine poivron tomate_c', suf: 'à la provençale' },
+    rosee: { i: 'passata:250 creme_l:100', p: 'sauce tomate-crème', a: 'sauce tomate-crème', st: 'Verse le coulis et la crème, laisse mijoter. [8]', ok: 'vol vi ch po fdm', e: 'passata', ph: 'vodka', cu: 'it', v: 'champi epinard courgette poivron petit_pois', suf: 'sauce tomate-crème' },
+    ail_persil: { i: 'beurre:20 ail:2 persil:0.5', p: 'ail & persil', a: "à l'ail & au persil", st: "Ajoute le beurre, l'ail haché et le persil, mélange 1 minute.", ok: 'po fdm', e: 'ail', ph: 'primavera', cu: 'fr', v: 'courgette tomate_c epinard haricot_v', suf: "à l'ail & au persil" },
+    curry: { i: 'lait_coco:400 curry_e:2 ail:1', p: 'curry coco', a: 'au curry coco', st: 'Ajoute le curry, puis le lait de coco, laisse mijoter. [10]', ok: 'vol vi po fdm', e: 'lait_coco', ph: 'massaman', cu: 'in', v: 'courgette carotte epinard chou_fleur petit_pois poivron haricot_v brocoli' },
+    tikka: { i: 'yaourt:150 tomate_cc:400 garam:2 ail:1', p: 'sauce tikka', a: 'sauce tikka', st: 'Ajoute le garam masala et les tomates, laisse mijoter, puis le yaourt hors du feu. [12]', ok: 'vol fdm', e: 'garam', ph: 'tikka', cu: 'in', v: 'epinard chou_fleur petit_pois poivron courgette' },
+    soja: { i: 'soja_s:40 miel:20 ail:1 gingembre:10', p: 'sauce soja-miel', a: 'sauce soja-miel', st: "Ajoute la sauce soja, le miel, l'ail et le gingembre, laisse caraméliser. [3]", ok: 'vol vi po fdm', e: 'soja_s', ph: 'teriyaki', cu: 'as', l: 1, v: 'brocoli poivron carotte haricot_v champi courgette' },
+    mexi: { i: 'tomate_cc:400 cumin:1 paprika:1 piment_p:0.3', p: 'sauce mexicaine', a: 'à la mexicaine', st: 'Ajoute les tomates et les épices, laisse mijoter. [10]', ok: 'vol vi', e: 'tomate_cc', ph: 'ricebeans', cu: 'mx', l: 1, v: 'poivron mais courgette' },
+    paprika: { i: 'creme_l:150 paprika:2', p: 'crème au paprika', a: 'au paprika & à la crème', st: 'Ajoute le paprika puis la crème, laisse épaissir. [5]', ok: 'vol vi', e: 'creme_l', ph: 'paprikash', cu: 'me', g: 1, v: 'poivron champi courgette' },
+    satay: { i: 'beurre_c:60 lait_coco:200 soja_s:20', p: 'sauce cacahuète', a: 'sauce cacahuète', st: "Ajoute le beurre de cacahuète, le lait de coco et la sauce soja, mélange jusqu'à ce que ce soit nappant. [4]", ok: 'vol vi', e: 'beurre_c', ph: 'mafe', cu: 'as', v: 'carotte poivron brocoli haricot_v' },
+    miel_mout: { i: 'miel:20 moutarde:20 creme_l:100', p: 'sauce miel-moutarde', a: 'au miel & à la moutarde', st: 'Ajoute le miel, la moutarde et la crème, laisse réduire. [4]', ok: 'vol vi', e: 'moutarde', ph: 'roastchicken', cu: 'fr', v: 'haricot_v carotte brocoli poireau champi' },
+    aigre: { i: 'ketchup:40 vinaigre:20 sucre:15 soja_s:20', p: 'sauce aigre-douce', a: 'sauce aigre-douce', st: "Ajoute ketchup, vinaigre, sucre et sauce soja, laisse napper. [3]", ok: 'vol vi fdm', e: 'ketchup', ph: 'sweetsour', cu: 'as', v: 'poivron carotte brocoli' }
   };
   const fits = (s, p) => S[s].ok.split(' ').includes(P[p].k);
+  const vOk = (s, list) => list.filter(v => (S[s].v || '').split(' ').includes(v));
   const essOf = (...parts) => parts.flatMap(ids);
 
   /* 1. Pâtes */
   const PATES_S = ['tomate', 'creme', 'pesto', 'fromage', 'citron', 'provencale', 'rosee', 'ail_persil'];
-  const PATES_P = ['poulet', 'dinde', 'boeuf', 'hache', 'porc', 'saucisse', 'jambon', 'lardons', 'saumon', 'thon', 'crevette', 'pois_ch', 'lentille', 'haricot_b', 'feta', 'chevre'];
+  const PATES_P = ['poulet', 'dinde', 'boeuf', 'hache', 'porc', 'saucisse', 'chipolata', 'jambon', 'lardons', 'bacon', 'saumon', 'thon', 'crevette', 'feta', 'chevre'];
+  const PATES_TOP = new Set(['poulet', 'hache', 'jambon', 'lardons', 'bacon', 'saumon', 'thon', 'chevre']);
   const PATES_V = ['courgette', 'champi', 'epinard', 'brocoli', 'poivron', 'tomate_c', 'petit_pois', 'aubergine', 'poireau', 'haricot_v'];
   PATES_P.forEach(p => PATES_S.forEach(s => {
     if (!fits(s, p)) return;
-    choose(PATES_V, 5, 'pv' + p + s).forEach(v => {
-      const b = pick(['spaghetti', 'penne', 'fusilli', 'tagliatelle', 'macaroni'], p + s + v), pr = P[p], sa = S[s], ve = V[v];
-      add(`pa_${p}_${s}_${v}`, `${cap(B[b].l)} ${pr.a}, ${ve.l} & ${sa.p}`, (p === 'hache' && s === 'tomate') ? 'tagliabolo' : (p === 'lardons' && s === 'tomate') ? 'amatriciana' : sa.ph,
+    [...choose(vOk(s, PATES_V), 4, 'pv' + p + s), 'none'].forEach(v => {
+      const b = pick(['spaghetti', 'penne', 'fusilli', 'tagliatelle', 'macaroni', 'coquillettes'], p + s + v), pr = P[p], sa = S[s], ve = v === 'none' ? { i: '', l: '', st: '.', c: 0 } : V[v];
+      add(`pa_${p}_${s}_${v}`, `${cap(B[b].l)} ${pr.a}${v === 'none' ? '' : ' & ' + ve.l} ${sa.suf}`, (p === 'hache' && s === 'tomate') ? 'tagliabolo' : (p === 'lardons' && s === 'tomate') ? 'amatriciana' : sa.ph,
         10, Math.max(B[b].c, (pr.c || 7) + ve.c + 8), 1, ['it', 'pates', sa.l && !pr.g ? 'leger' : '', sa.g || pr.g ? 'gras' : ''], ['p'],
-        ingJoin(B[b].i, pr.i, ve.i, sa.i, 'oignon:60 huile:15'),
-        ["Porte une grande casserole d'eau salée à ébullition.", pr.st, `Dans une sauteuse, fais revenir l'oignon émincé et les ${ve.l} (${ve.st.charAt(0).toLowerCase() + ve.st.slice(1, -1)}). [${ve.c}]`, sa.st, bst(b), `Égoutte les ${B[b].l}, mélange-les à la sauce avec ${pr.N.toLowerCase().startsWith('œ') ? 'les œufs' : 'le reste'} et sers bien chaud.`],
-        { ess: essOf(B[b].i, pr.i, ve.i, sa.e), season: seasonOf([v]) });
+        ingJoin(B[b].i, pr.i, ve.i, sa.i, v === 'none' ? 'oignon:60 huile:15 salade:0.5' : 'oignon:60 huile:15'),
+        ["Porte une grande casserole d'eau salée à ébullition.", pr.st, v === 'none' ? "Dans une sauteuse, fais revenir l'oignon émincé. [3]" : `Dans une sauteuse, fais revenir l'oignon émincé et les ${ve.l} (${ve.st.charAt(0).toLowerCase() + ve.st.slice(1, -1)}). [${ve.c}]`, sa.st, bst(b), `Égoutte les ${B[b].l}, mélange-les à la sauce avec le reste et sers bien chaud${v === 'none' ? ', avec une salade verte' : ''}.`],
+        { ess: essOf(B[b].i, pr.i, ve.i, sa.e), season: seasonOf(v === 'none' ? [] : [v]), ap: PATES_TOP.has(p) && ['tomate', 'creme', 'fromage', 'pesto', 'rosee'].includes(s) ? 3 : 2 });
     });
   }));
 
   /* 2. Poêlées & assiettes (protéine + sauce + légume + féculent) */
   const POE_B = { tomate: ['riz', 'semoule', 'boulgour', 'quinoa'], creme: ['riz', 'sautees', 'puree', 'tagl'], citron: ['quinoa', 'boulgour', 'semoule', 'riz'], provencale: ['semoule', 'riz', 'pdt', 'quinoa', 'polenta'], curry: ['basmati', 'riz'], tikka: ['basmati', 'pita'], soja: ['riz', 'basmati'], mexi: ['riz', 'patate_d'], paprika: ['riz', 'tagl', 'puree'], satay: ['riz', 'basmati'], miel_mout: ['sautees', 'riz', 'puree', 'patate_d'], aigre: ['riz'] };
-  const POE_P = ['poulet', 'dinde', 'boeuf', 'hache', 'porc', 'saucisse', 'merguez', 'saumon', 'colin', 'crevette', 'tofu', 'pois_ch', 'haricot_r', 'lentille', 'oeuf', 'feta'];
+  const POE_P = ['poulet', 'dinde', 'boeuf', 'hache', 'porc', 'saucisse', 'chipolata', 'merguez', 'saumon', 'colin', 'crevette', 'tofu'];
   Object.keys(POE_B).forEach(s => POE_P.forEach(p => {
-    if (!fits(s, p)) return;
+    if (!fits(s, p) && !(p === 'tofu' && ['soja', 'satay', 'aigre', 'curry'].includes(s))) return;
+    if (['saucisse', 'chipolata', 'merguez'].includes(p) && !['tomate', 'provencale', 'mexi', 'creme', 'miel_mout'].includes(s)) return;
     const sa = S[s], pr = P[p];
-    choose(vk.filter(v => v !== 'mais' || s === 'mexi'), 4, 'po' + s + p).forEach(v => {
+    choose(vOk(s, vk), 3, 'po' + s + p).forEach(v => {
       const b = pick(POE_B[s], s + p + v), ve = V[v], bb = B[b];
       let ph = sa.ph; if (pr.k === 'po' && (s === 'citron' || s === 'provencale' || s === 'creme')) ph = 'papillote'; if (pr.k === 'leg' && s === 'tomate') ph = 'chole'; if (p === 'oeuf' && s === 'tomate') ph = 'chakchouka';
       const oeufNote = p === 'oeuf' ? ' Ajoute les œufs coupés en deux au moment de servir.' : '';
@@ -161,7 +167,7 @@
         [sa.cu, b === 'riz' || b === 'basmati' ? 'riz' : '', sa.l && !pr.g ? 'leger' : '', sa.g || pr.g ? 'gras' : '', ['curry', 'tikka'].includes(s) ? 'curry' : '', ['curry', 'tikka', 'mexi'].includes(s) ? 'epice' : '', 'restes'], ['p', bb.eq],
         ingJoin(bb.i, pr.i, ve.i, sa.i, 'oignon:80 huile:15'),
         [bst(b), pr.st, `Ajoute l'oignon émincé et les ${ve.l}, laisse cuire. [${ve.c}]`, sa.st + oeufNote, `Sers avec ${b === 'pita' ? 'les' : /^(riz|quinoa|boulgour)/.test(bb.l) ? 'le' : /^(pommes|patates|frites|tagliatelles|pitas)/.test(bb.l) ? 'les' : 'la'} ${bb.l}.`],
-        { ess: essOf(bb.i.split(' ')[0], pr.i, ve.i, sa.e), season: seasonOf([v]) });
+        { ess: essOf(bb.i.split(' ')[0], pr.i, ve.i, sa.e), season: seasonOf([v]), ap: p === 'tofu' ? 1 : ['poulet', 'hache', 'boeuf', 'dinde'].includes(p) && ['creme', 'tomate', 'soja', 'curry', 'miel_mout', 'mexi'].includes(s) ? 3 : 2 });
     });
   }));
 
@@ -173,12 +179,12 @@
     const base = pick(['nouille_o', 'nouille_r', 'riz'], 'w' + p + s + v), pr = P[p], sa = S[s], ve = V[v];
     const pst = p === 'oeuf' ? 'Bats les œufs et fais-les cuire en omelette fine, puis coupe-la en lanières. [3]' : pr.st;
     const pi = p === 'oeuf' ? 'oeuf:4 cacahuete:30' : pr.i;
-    const nm = base === 'riz' ? `Riz sauté ${pr.a}, ${ve.l} & ${sa.p}` : `Wok de nouilles ${base === 'nouille_r' ? 'de riz ' : ''}${pr.a}, ${ve.l} & ${sa.p}`;
+    const nm = base === 'riz' ? `Riz sauté ${pr.a} & ${ve.l}, ${sa.p}` : `Nouilles ${base === 'nouille_r' ? 'de riz ' : ''}sautées ${pr.a} & ${ve.l}, ${sa.p}`;
     const ph = base === 'riz' ? pick(['friedrice', 'nasi', 'cantonais'], p + v) : base === 'nouille_r' ? 'padthai' : pick(['chowmein', 'yakisoba'], p + v);
     add(`wk_${p}_${s}_${v}_${base}`, nm, ph, 15, base === 'riz' ? 20 : 12, 1, ['as', 'wok', 'rapide', base === 'riz' ? 'riz' : '', s === 'soja' ? 'leger' : '', s === 'curry' ? 'epice' : ''], ['p'],
       ingJoin(base === 'riz' ? 'riz:180' : base + ':200', pi, ve.i, sa.i, 'oignon:60 huile:20'),
       [base === 'riz' ? "Cuis le riz (idéalement la veille) et laisse-le refroidir. [12]" : "Fais cuire les nouilles selon le paquet, égoutte-les. [5]", pst, `Fais sauter l'oignon et les ${ve.l} à feu vif. [${Math.min(ve.c, 5)}]`, base === 'riz' ? 'Ajoute le riz et fais-le sauter 3 minutes. [3]' : 'Ajoute les nouilles et mélange.', sa.st],
-      { ess: essOf(base, pi.split(' ')[0], ve.i, sa.e), season: seasonOf([v]) });
+      { ess: essOf(base, pi.split(' ')[0], ve.i, sa.e), season: seasonOf([v]), ap: p === 'tofu' ? 1 : s === 'soja' || s === 'aigre' ? 3 : 2 });
   })));
 
   /* 4. Gratins */
@@ -229,7 +235,7 @@
 
   /* 7. Burgers */
   const BG_P = { steak: { i: 'steak_h:2', n: 'Burger classique', st: 'Fais cuire les steaks à la poêle bien chaude, 3 min par face. [6]' }, poulet: { i: 'poulet:250 chapelure:40 oeuf:1 farine:15 huile:20', n: 'Burger poulet croustillant', st: "Passe le poulet en morceaux aplatis dans la farine, l'œuf puis la chapelure, et fais-le dorer. [8]" }, pois_ch: { i: 'pois_ch:400 farine:20 cumin:1', n: 'Burger végétarien aux pois chiches', st: 'Écrase les pois chiches avec la farine et le cumin, forme 2 galettes et fais-les dorer. [8]', veg: 1 }, poisson: { i: 'poisson_pane:4', n: 'Burger au poisson pané', st: 'Fais dorer le poisson pané à la poêle. [8]' }, dinde: { i: 'dinde:250', n: 'Burger à la dinde grillée', st: 'Fais griller les escalopes de dinde. [6]' }, chevre: { i: 'chevre:180 aubergine:200', n: 'Burger chèvre & aubergine grillée', st: "Fais griller les rondelles d'aubergine, ajoute le chèvre dessus en fin de cuisson. [8]", veg: 1 } };
-  const BG_T = { bbq: { i: 'cheddar:60 bbq:40', l: 'cheddar-barbecue' }, classic: { i: 'cheddar:60 ketchup:30 moutarde:10', l: 'cheddar, ketchup & moutarde' }, chevre: { i: 'chevre:90 miel:15', l: 'chèvre-miel' }, yaourt: { i: 'yaourt:80 persil:0.5 citron:0.3', l: 'sauce yaourt aux herbes' }, oignon: { i: 'oignon:200 emmental:60', l: 'oignons fondants & emmental' } };
+  const BG_T = { bbq: { i: 'cheddar:60 bbq:40', l: 'cheddar-barbecue' }, classic: { i: 'cheddar:60 ketchup:30 moutarde:10', l: 'cheddar, ketchup & moutarde' }, chevre: { i: 'chevre:90 miel:15', l: 'chèvre-miel' }, bacon: { i: 'cheddar:60 bacon:80', l: 'cheddar & bacon' }, yaourt: { i: 'yaourt:80 persil:0.5 citron:0.3', l: 'sauce yaourt aux herbes' }, oignon: { i: 'oignon:200 emmental:60', l: 'oignons fondants & emmental' } };
   const BG_S = { frites: 'frites', patate_d: 'patate_d', sautees: 'sautees', salade: null };
   Object.keys(BG_P).forEach(p => Object.keys(BG_T).forEach(t => Object.keys(BG_S).forEach(sd => {
     if (p === 'chevre' && t === 'chevre') return;
@@ -238,11 +244,12 @@
     add(`bg_${p}_${t}_${sd}`, `${pr.n}, ${tp.l} & ${side ? B[side].l : 'crudités'}`, pr.veg ? 'vburger' : 'burger', 15, 25, p === 'poulet' ? 2 : 1, ['us', 'burger', 'streetfood', sd === 'salade' && t === 'yaourt' ? 'leger' : 'gras', pr.veg ? 'legumineuse' : ''], ['p', side ? B[side].eq : ''],
       ingJoin('pain_b:2 salade:0.3 tomate:150', pr.i, tp.i, si),
       [side ? B[side].st : 'Râpe les carottes et lave la salade.', pr.st, t === 'oignon' ? 'Fais fondre les oignons émincés à la poêle. [10]' : '', 'Fais toaster les pains coupés en deux. [2]', `Monte les burgers : pain, salade, tomate, ${pr.n.includes('végétarien') ? 'galette' : 'garniture'}, ${tp.l}, pain.`],
-      { ess: essOf('pain_b', pr.i.split(' ')[0], tp.i.split(' ')[0]) });
+      { ess: essOf('pain_b', pr.i.split(' ')[0], tp.i.split(' ')[0]), ap: pr.veg || p === 'chevre' ? 1 : (p === 'steak' || p === 'poulet') && sd !== 'patate_d' ? 3 : 2 });
   })));
 
   /* 8. Wraps, quesadillas & tacos */
-  const WR_P = ['poulet', 'hache', 'dinde', 'crevette', 'thon', 'saumon', 'pois_ch', 'haricot_r', 'tofu', 'oeuf'];
+  const WR_P = ['poulet', 'hache', 'dinde', 'crevette', 'thon', 'saumon', 'oeuf', 'nuggets'];
+  P.nuggets = { i: 'nuggets:300', N: 'Poulet croustillant', a: 'au poulet croustillant', k: 'vol', st: 'Fais cuire les nuggets au four ou à la poêle. [12]' };
   const WR_S = { yaourt: { i: 'yaourt:100 citron:0.3 ail:1', l: 'sauce yaourt' }, salsa: { i: 'tomate:200 oignon_r:40 citron_v:1', l: 'salsa tomate' }, bbq: { i: 'bbq:60', l: 'sauce barbecue' }, guaca: { i: 'avocat:1 citron_v:1', l: 'guacamole' }, curry: { i: 'yaourt:100 curry_e:1', l: 'sauce yaourt-curry' } };
   const WR_C = { salade: { i: 'salade:0.5 tomate:150', l: 'salade-tomate' }, carotte: { i: 'carotte:200', l: 'carottes râpées' }, concombre: { i: 'concombre:1', l: 'concombre' }, mais: { i: 'mais:140 poivron:100', l: 'maïs & poivron' }, chou: { i: 'chou:0.25', l: 'chou croquant' }, poivron: { i: 'poivron:250', l: 'poivrons grillés' } };
   WR_P.forEach(p => Object.keys(WR_S).forEach(s => Object.keys(WR_C).forEach(c => {
@@ -252,7 +259,7 @@
       ingJoin(f === 'tacos' ? 'tortilla:6' : 'tortilla:4', f === 'quesadilla' ? 'cheddar:80' : '', pr.i, sa.i, cr.i, p === 'hache' || p === 'haricot_r' ? 'cumin:1 paprika:1' : ''),
       [pr.st, `Prépare la ${sa.l}${s === 'guaca' ? " : écrase l'avocat avec le citron vert" : s === 'salsa' ? ' : coupe tomate et oignon en petits dés, ajoute le citron vert' : ''}.`, cr.l === 'poivrons grillés' ? 'Fais griller les poivrons en lanières. [7]' : `Prépare les crudités (${cr.l}).`,
         f === 'quesadilla' ? 'Garnis une moitié de chaque tortilla de fromage et de garniture, replie et fais dorer à la poêle, 2 min par face. [4]' : f === 'tacos' ? 'Chauffe les tortillas à la poêle, garnis-les et plie-les. [2]' : 'Garnis les tortillas et roule-les bien serré.'],
-      { ess: essOf('tortilla', pr.i, sa.i.split(' ')[0], cr.i.split(' ')[0]) });
+      { ess: essOf('tortilla', pr.i, sa.i.split(' ')[0], cr.i.split(' ')[0]), ap: ['poulet', 'hache', 'nuggets'].includes(p) ? 3 : 2 });
   })));
 
   /* 9. Sandwichs chauds & pitas */
@@ -289,9 +296,8 @@
     patate_d: { i: 'patate_d:700', l: 'patate douce', ph: 's_potiron' }, epinard: { i: 'epinard_s:500 pdt:300', l: 'épinards', ph: 's_vert' }, lentille: { i: 'lentille_c:200 carotte:200', l: 'lentilles corail & carottes', ph: 's_lentille' }
   };
   const VE_F = { creme: { i: 'creme_l:100', l: 'à la crème' }, coco: { i: 'lait_coco:200 curry_e:1', l: 'coco-curry' }, cumin: { i: 'cumin:1 huile_o:15', l: 'au cumin', leg: 1 } };
-  const VE_T = { pain: { i: 'baguette:1 emmental:80', l: 'tartines gratinées', st: "Fais gratiner des tranches de pain couvertes d'emmental au four. [6]" }, oeuf: { i: 'oeuf:4 pain_c:4', l: 'œufs mollets & pain', st: "Fais cuire les œufs 6 min dans l'eau bouillante, refroidis-les et écale-les. [6]" }, pois_ch: { i: 'pois_ch:400 paprika:1 huile:10 pain_c:2', l: 'pois chiches rôtis', st: 'Fais rôtir les pois chiches égouttés avec le paprika à la poêle. [8]' }, lardons: { i: 'lardons:120 baguette:0.5', l: 'lardons & croûtons', st: 'Fais dorer les lardons et des petits cubes de pain. [6]' }, chevre: { i: 'chevre:150 baguette:1', l: 'tartines au chèvre', st: 'Fais griller des tartines couvertes de chèvre. [6]' } };
+  const VE_T = { pain: { i: 'baguette:1 emmental:80', l: 'tartines gratinées', st: "Fais gratiner des tranches de pain couvertes d'emmental au four. [6]" }, oeuf: { i: 'oeuf:4 pain_c:4', l: 'œufs mollets & pain', st: "Fais cuire les œufs 6 min dans l'eau bouillante, refroidis-les et écale-les. [6]" }, lardons: { i: 'lardons:120 baguette:0.5', l: 'lardons & croûtons', st: 'Fais dorer les lardons et des petits cubes de pain. [6]' }, chevre: { i: 'chevre:150 baguette:1', l: 'tartines au chèvre', st: 'Fais griller des tartines couvertes de chèvre. [6]' } };
   Object.keys(VE).forEach(v => Object.keys(VE_F).forEach(f => Object.keys(VE_T).forEach(t => {
-    if (v === 'lentille' && t === 'pois_ch') return;
     const ve = VE[v], fi = VE_F[f], tp = VE_T[t];
     add(`ve_${v}_${f}_${t}`, `Velouté ${de(ve.l)} ${fi.l}, ${tp.l}`, ve.ph, 10, 30, 1, [f === 'coco' ? 'in' : 'fr', 'soupe', fi.leg || f === 'coco' ? 'leger' : '', 'restes', 'legumes'], ['p'],
       ingJoin(ve.i, fi.i, tp.i, 'oignon:80 bouillon:1 huile:10'),
@@ -312,11 +318,12 @@
 
   /* 12. Salades composées */
   const SA_B = { pdt: { i: 'pdt:500', l: 'pommes de terre', st: "Cuis les pommes de terre dans l'eau salée, puis coupe-les. [20]" }, riz: { i: 'riz:140', l: 'riz', st: 'Cuis le riz et rince-le à l\'eau froide. [12]' }, pates: { i: 'fusilli:160', l: 'pâtes', st: "Cuis les pâtes et rince-les à l'eau froide. [11]" }, quinoa: { i: 'quinoa:140', l: 'quinoa', st: 'Cuis le quinoa et laisse-le refroidir. [15]' }, boulgour: { i: 'boulgour:140', l: 'boulgour', st: "Fais gonfler le boulgour dans l'eau bouillante. [12]" }, lentilles: { i: 'lentille_v:160', l: 'lentilles', st: "Cuis les lentilles dans l'eau non salée, puis refroidis-les. [20]" }, verte: { i: 'salade:1 baguette:1', l: 'verdure', st: 'Lave et essore la salade.' }, semoule: { i: 'semoule:140', l: 'semoule', st: "Fais gonfler la semoule dans l'eau bouillante, puis égrène-la. [5]" } };
-  const SA_P = { poulet: P.poulet, thon: P.thon, saumon: P.saumon, oeuf: P.oeuf, feta: P.feta, chevre: P.chevre, mozza: { i: 'mozza:250', N: 'Mozzarella', a: 'à la mozzarella', k: 'fro', st: 'Coupe la mozzarella en dés.' }, pois_ch: P.pois_ch, haricot_r: P.haricot_r, jambon: P.jambon, crevette: P.crevette, tofu: P.tofu };
+  const SA_P = { poulet: P.poulet, thon: P.thon, saumon: P.saumon, oeuf: P.oeuf, feta: P.feta, chevre: P.chevre, mozza: { i: 'mozza:250', N: 'Mozzarella', a: 'à la mozzarella', k: 'fro', st: 'Coupe la mozzarella en dés.' }, pois_ch: P.pois_ch, jambon: P.jambon, crevette: P.crevette, surimi: { i: 'surimi:250', N: 'Surimi', a: 'au surimi', k: 'po', st: 'Coupe le surimi en tronçons.' } };
   const SA_C = { tc: { i: 'tomate:300 concombre:0.5', l: 'tomates & concombre', s: ETE }, mp: { i: 'mais:140 poivron:150', l: 'maïs & poivron' }, ca: { i: 'carotte:250', l: 'carottes râpées' }, av: { i: 'avocat:1 tomate_c:150', l: 'avocat & tomates cerises' }, hv: { i: 'haricot_v_s:250', l: 'haricots verts' } };
   const SA_D = { vin: { i: 'huile:30 vinaigre:15 moutarde:5', l: 'vinaigrette moutardée' }, cit: { i: 'citron:1 huile_o:30', l: 'citron & huile d\'olive' }, yao: { i: 'yaourt:100 citron:0.3', l: 'sauce yaourt' }, soj: { i: 'soja_s:20 sesame:5 huile:15', l: 'sauce soja-sésame' } };
   Object.keys(SA_B).forEach(b => Object.keys(SA_P).forEach(p => {
     if (b === 'lentilles' && SA_P[p].k === 'leg') return;
+    if (p === 'pois_ch' && !['boulgour', 'semoule', 'quinoa', 'verte'].includes(b)) return;
     choose(Object.keys(SA_C), 3, 'sc' + b + p).forEach(c => {
       const ba = SA_B[b], pr = SA_P[p], cr = SA_C[c];
       const d = pick((b === 'riz' || b === 'quinoa' || p === 'tofu') ? ['soj', 'cit', 'yao'] : ['vin', 'cit', 'yao'], b + p + c), dr = SA_D[d];
@@ -327,21 +334,21 @@
       add(`sa_${b}_${p}_${c}`, nm, ph, 15, b === 'verte' ? 8 : 15, 1, [(b === 'boulgour' || b === 'semoule') ? 'me' : d === 'soj' ? 'as' : 'fr', 'salade', 'leger', b === 'verte' ? 'rapide' : 'restes'], ['p'],
         ingJoin(ba.i, pr.i, cr.i, dr.i),
         [ba.st, pr.st, `Prépare les légumes : ${cr.l}.`, `Mélange le tout avec la ${dr.l}.`],
-        { ess: essOf(ba.i.split(' ')[0], pr.i, cr.i.split(' ')[0]), season: cr.s || null });
+        { ess: essOf(ba.i.split(' ')[0], pr.i, cr.i.split(' ')[0]), season: cr.s || null, ap: ['pdt', 'pates', 'riz', 'verte'].includes(b) && ['poulet', 'thon', 'oeuf', 'jambon', 'mozza', 'surimi'].includes(p) ? 3 : 2 });
     });
   }));
 
   /* 13. Currys du monde */
-  const CU_S = { korma: { i: 'yaourt:100 creme_l:100 amande:30 garam:2', l: 'korma', ph: 'korma', cu: 'in', e: 'garam' }, vert: { i: 'lait_coco:400 curry_p:30', l: 'curry vert thaï', ph: 'curry_vert', cu: 'as', e: 'curry_p' }, massaman: { i: 'lait_coco:400 curry_p:30 beurre_c:40 pdt:300', l: 'massaman', ph: 'massaman', cu: 'as', e: 'beurre_c' }, jaune: { i: 'lait_coco:400 curry_e:3 tomate_cc:200', l: 'jaune', ph: 'chole', cu: 'in', e: 'curry_e' }, butter: { i: 'beurre:20 tomate_cc:400 creme_l:100 garam:2', l: 'butter', ph: 'butter', cu: 'in', e: 'garam', g: 1 } };
-  const CU_P = ['poulet', 'dinde', 'boeuf', 'crevette', 'colin', 'tofu', 'pois_ch', 'oeuf'];
+  const CU_S = { korma: { i: 'yaourt:100 creme_l:100 amande:30 garam:2', l: 'korma', ph: 'korma', cu: 'in', e: 'garam' }, vert: { i: 'lait_coco:400 curry_p:30', l: 'vert thaï', ph: 'curry_vert', cu: 'as', e: 'curry_p' }, massaman: { i: 'lait_coco:400 curry_p:30 beurre_c:40 pdt:300', l: 'massaman', ph: 'massaman', cu: 'as', e: 'beurre_c' }, jaune: { i: 'lait_coco:400 curry_e:3 tomate_cc:200', l: 'jaune', ph: 'chole', cu: 'in', e: 'curry_e' }, butter: { i: 'beurre:20 tomate_cc:400 creme_l:100 garam:2', l: 'butter', ph: 'butter', cu: 'in', e: 'garam', g: 1 } };
+  const CU_P = ['poulet', 'dinde', 'boeuf', 'crevette', 'colin', 'tofu', 'pois_ch'];
   const CU_V = ['epinard', 'courgette', 'poivron', 'haricot_v', 'chou_fleur', 'carotte', 'brocoli', 'aubergine', 'petit_pois', 'courge'];
-  Object.keys(CU_S).forEach(s => CU_P.forEach(p => choose(CU_V, 5, 'cu' + s + p).forEach(v => {
+  Object.keys(CU_S).forEach(s => CU_P.forEach(p => choose(CU_V, 3, 'cu' + s + p).forEach(v => {
     const sa = CU_S[s], pr = P[p], ve = V[v], b = pick(['basmati', 'riz', 'pita'], s + p + v);
     const nm = s === 'butter' ? `Curry butter ${pr.a}, ${ve.l} & ${B[b].l}` : `Curry ${sa.l} ${pr.a} & ${ve.l}, ${B[b].l}`;
     add(`cu_${s}_${p}_${v}`, nm, sa.ph, 15, 25, 1, [sa.cu, 'curry', 'epice', 'restes', b === 'pita' ? '' : 'riz', sa.g ? 'gras' : ''], ['p'],
       ingJoin(B[b].i, pr.i, ve.i, sa.i, 'oignon:80 ail:2 gingembre:10 huile:15'),
       [bst(b), "Fais revenir l'oignon, l'ail et le gingembre hachés. [4]", pr.st, `Ajoute les ${ve.l} et les ingrédients de la sauce (${sa.l}), laisse mijoter à couvert. [15]`, 'Goûte, rectifie le sel et sers.'],
-      { ess: essOf(pr.i, ve.i, sa.e), season: seasonOf([v]) });
+      { ess: essOf(pr.i, ve.i, sa.e), season: seasonOf([v]), ap: p === 'poulet' && (s === 'korma' || s === 'butter') ? 3 : p === 'tofu' ? 1 : 2 });
   })));
 
   /* 14. Mijotés */
@@ -372,7 +379,7 @@
   }));
 
   /* 15. Plaques au four */
-  const FO_P = { cuisse: { i: 'cuisse:800', N: 'Cuisses de poulet', c: 40, ph: 'roastchicken' }, poulet: { i: 'poulet:300', N: 'Poulet', c: 25, ph: 'roastchicken' }, saumon: { i: 'saumon:250', N: 'Saumon', c: 15, ph: 'papillote' }, colin: { i: 'colin:400', N: 'Colin', c: 18, ph: 'papillote' }, saucisse: { i: 'saucisse:400', N: 'Saucisses', c: 30, ph: 'bangers', g: 1 }, porc: { i: 'porc_f:400', N: 'Porc', c: 35, ph: 'souvlaki' }, pois_ch: { i: 'pois_ch:400', N: 'Pois chiches', c: 30, ph: 'buddha' }, tofu: { i: 'tofu:300', N: 'Tofu', c: 25, ph: 'buddha' }, merguez: { i: 'merguez:400', N: 'Merguez', c: 25, ph: 'bangers', g: 1 }, dinde: { i: 'dinde:300', N: 'Dinde', c: 25, ph: 'roastchicken' } };
+  const FO_P = { cuisse: { i: 'cuisse:800', N: 'Cuisses de poulet', c: 40, ph: 'roastchicken' }, poulet: { i: 'poulet:300', N: 'Poulet', c: 25, ph: 'roastchicken' }, saumon: { i: 'saumon:250', N: 'Saumon', c: 15, ph: 'papillote' }, colin: { i: 'colin:400', N: 'Colin', c: 18, ph: 'papillote' }, saucisse: { i: 'saucisse:400', N: 'Saucisses', c: 30, ph: 'bangers', g: 1 }, porc: { i: 'porc_f:400', N: 'Porc', c: 35, ph: 'souvlaki' }, merguez: { i: 'merguez:400', N: 'Merguez', c: 25, ph: 'bangers', g: 1 }, dinde: { i: 'dinde:300', N: 'Dinde', c: 25, ph: 'roastchicken' } };
   const FO_M = { citron: { i: 'citron:1 herbes_p:1 huile_o:20', a: 'citron & herbes' }, paprika: { i: 'paprika:2 ail:2 huile:20', a: 'paprika & ail' }, miel: { i: 'miel:20 moutarde:20 huile:10', a: 'miel-moutarde' }, tandoori: { i: 'yaourt:100 curry_e:2', a: 'façon tandoori' }, soja: { i: 'soja_s:30 miel:20 huile:10', a: 'soja-miel' }, bbq: { i: 'bbq:60 huile:10', a: 'barbecue' }, provence: { i: 'herbes_p:1 ail:2 tomate_c:250 huile_o:20', a: 'à la provençale' } };
   const FO_V = ['courgette', 'poivron', 'carotte', 'brocoli', 'chou_fleur', 'courge', 'aubergine', 'tomate_c', 'haricot_v'];
   const FO_B = ['pdt', 'patate_d', 'riz', 'semoule', 'quinoa'];
@@ -400,19 +407,19 @@
   })));
 
   /* 17. Plats « viande ou poisson + accompagnement » */
-  const CL_P = { steak_h: { i: 'steak_h:2', N: 'Steak haché', k: 'vi', st: 'Fais cuire les steaks à la poêle bien chaude, 3 min par face. [6]', ph: 'steakfrites' }, dinde: { i: 'dinde:300', N: 'Escalope de dinde', k: 'vol', st: 'Fais dorer les escalopes à la poêle, 3 min par face. [6]', ph: 'roastchicken' }, poulet: { i: 'poulet:300', N: 'Blanc de poulet', k: 'vol', st: 'Fais dorer le poulet à la poêle à feu moyen. [10]', ph: 'roastchicken' }, saucisse: { i: 'saucisse:400', N: 'Saucisses', k: 'vi', st: 'Fais dorer les saucisses à la poêle en les retournant. [15]', ph: 'bangers', g: 1 }, porc: { i: 'porc_f:400', N: 'Tranches de porc', k: 'vi', st: 'Fais griller les tranches de porc, 4 min par face. [8]', ph: 'souvlaki' }, saumon: { i: 'saumon:250', N: 'Pavé de saumon', k: 'po', st: 'Fais cuire le saumon côté peau, puis 2 min de l\'autre côté. [7]', ph: 'papillote' }, colin: { i: 'colin:400', N: 'Filet de colin', k: 'po', st: 'Fais cuire le colin à la poêle, 4 min par face. [8]', ph: 'papillote' }, pane: { i: 'poisson_pane:6', N: 'Poisson pané', k: 'po', st: 'Fais dorer le poisson pané à la poêle. [8]', ph: 'fishfinger' }, merguez: { i: 'merguez:400', N: 'Merguez grillées', k: 'vi', st: 'Fais griller les merguez. [10]', ph: 'bangers', g: 1 }, steak: { i: 'steak:300', N: 'Steak', k: 'vi', st: 'Saisis les steaks à feu vif, 2 à 3 min par face. [6]', ph: 'steakpoivre' } };
-  const CL_S = { nature: { i: '', a: '', ok: 'vi vol po' }, champi: { i: 'creme:100 champi:200', a: 'crème-champignons', ok: 'vol vi', ph: 'stroganoff', g: 1 }, moutarde: { i: 'moutarde:20 creme_l:100', a: 'sauce moutarde', ok: 'vol vi' }, citron: { i: 'beurre:20 citron:1', a: 'beurre citronné', ok: 'po' }, poivre: { i: 'creme:100', a: 'sauce au poivre', ok: 'vi', g: 1 }, tomate: { i: 'passata:200 herbes_p:1', a: 'sauce tomate', ok: 'vol vi po' }, persil: { i: 'ail:1 persil:0.5 beurre:15', a: 'persillade', ok: 'vi vol po' } };
-  const CL_D = { puree: B.puree, sautees: B.sautees, frites: B.frites, riz: B.riz, pates: { i: 'penne:200', l: 'pâtes', c: 11 }, hv: { i: 'haricot_v_s:400 pain_c:4', l: 'haricots verts & pain', c: 10, st: 'Cuis les haricots verts à l\'eau salée. [10]' }, leg: { i: 'courgette:300 carotte:200 huile:15 pain_c:4', l: 'légumes rôtis & pain', c: 30, eq: 'f', st: 'Fais rôtir courgettes et carottes en morceaux au four à 210 °C. [30]' }, ppc: { i: 'petit_pois:250 carotte:200 pdt:300', l: 'petits pois-carottes & pommes de terre', c: 20, st: 'Cuis petits pois, carottes en rondelles et pommes de terre en dés avec un fond d\'eau, à couvert. [20]' }, epi: { i: 'epinard_s:400 creme_l:100 riz:120', l: 'épinards à la crème & riz', c: 12, st: 'Cuis le riz ; fais chauffer les épinards avec la crème. [12]' } };
+  const CL_P = { steak_h: { i: 'steak_h:2', N: 'Steak haché', k: 'vi', st: 'Fais cuire les steaks à la poêle bien chaude, 3 min par face. [6]', ph: 'steakfrites' }, dinde: { i: 'dinde:300', N: 'Escalope de dinde', k: 'vol', st: 'Fais dorer les escalopes à la poêle, 3 min par face. [6]', ph: 'roastchicken' }, poulet: { i: 'poulet:300', N: 'Blanc de poulet', k: 'vol', st: 'Fais dorer le poulet à la poêle à feu moyen. [10]', ph: 'roastchicken' }, saucisse: { i: 'saucisse:400', N: 'Saucisses', k: 'vi', st: 'Fais dorer les saucisses à la poêle en les retournant. [15]', ph: 'bangers', g: 1 }, porc: { i: 'porc_f:400', N: 'Tranches de porc', k: 'vi', st: 'Fais griller les tranches de porc, 4 min par face. [8]', ph: 'souvlaki' }, saumon: { i: 'saumon:250', N: 'Pavé de saumon', k: 'po', st: 'Fais cuire le saumon côté peau, puis 2 min de l\'autre côté. [7]', ph: 'papillote' }, colin: { i: 'colin:400', N: 'Filet de colin', k: 'po', st: 'Fais cuire le colin à la poêle, 4 min par face. [8]', ph: 'papillote' }, pane: { i: 'poisson_pane:6', N: 'Poisson pané', k: 'po', st: 'Fais dorer le poisson pané à la poêle. [8]', ph: 'fishfinger' }, merguez: { i: 'merguez:400', N: 'Merguez grillées', k: 'vi', st: 'Fais griller les merguez. [10]', ph: 'bangers', g: 1 }, steak: { i: 'steak:300', N: 'Steak', k: 'vi', st: 'Saisis les steaks à feu vif, 2 à 3 min par face. [6]', ph: 'steakpoivre' }, cordon: { i: 'cordon:2', N: 'Cordons bleus', k: 'pane', st: 'Fais dorer les cordons bleus à la poêle, 5 min par face. [10]', ph: 'cordon' }, nuggets: { i: 'nuggets:300', N: 'Nuggets de poulet', k: 'pane', st: 'Fais cuire les nuggets au four à 200 °C. [15]', ph: 'nuggets' }, cote_porc: { i: 'cote_porc:300', N: 'Côtes de porc', k: 'vi', st: 'Fais griller les côtes de porc, 5 min par face. [10]', ph: 'porkchop' }, chipolata: { i: 'chipolata:400', N: 'Chipolatas', k: 'vi', st: 'Fais dorer les chipolatas à la poêle en les retournant. [12]', ph: 'bangers', g: 1 }, escalope_p: { i: 'dinde:300 chapelure:50 oeuf:1 farine:20 huile:20', N: 'Escalopes de dinde panées', k: 'pane', st: "Passe les escalopes dans la farine, l'œuf battu puis la chapelure, et fais-les dorer. [8]", ph: 'schnitzel' } };
+  const CL_S = { nature: { i: '', a: '', ok: 'vi vol po pane' }, champi: { i: 'creme:100 champi:200', a: 'crème-champignons', ok: 'vol vi', ph: 'stroganoff', g: 1 }, moutarde: { i: 'moutarde:20 creme_l:100', a: 'sauce moutarde', ok: 'vol vi' }, citron: { i: 'beurre:20 citron:1', a: 'beurre citronné', ok: 'po' }, poivre: { i: 'creme:100', a: 'sauce au poivre', ok: 'vi', g: 1 }, tomate: { i: 'passata:200 herbes_p:1', a: 'sauce tomate', ok: 'vol vi po' }, persil: { i: 'ail:1 persil:0.5 beurre:15', a: 'persillade', ok: 'vi vol po' } };
+  const CL_D = { coq: { i: 'coquillettes:200 beurre:15', l: 'coquillettes au beurre', c: 9 }, poelee: { i: 'legumes_p:500 pain_c:4', l: 'poêlée de légumes & pain', c: 12, st: 'Fais cuire la poêlée de légumes à la poêle avec un filet d\'huile. [12]' }, puree: B.puree, sautees: B.sautees, frites: B.frites, riz: B.riz, pates: { i: 'penne:200', l: 'pâtes', c: 11 }, hv: { i: 'haricot_v_s:400 pain_c:4', l: 'haricots verts & pain', c: 10, st: 'Cuis les haricots verts à l\'eau salée. [10]' }, leg: { i: 'courgette:300 carotte:200 huile:15 pain_c:4', l: 'légumes rôtis & pain', c: 30, eq: 'f', st: 'Fais rôtir courgettes et carottes en morceaux au four à 210 °C. [30]' }, ppc: { i: 'petit_pois:250 carotte:200 pdt:300', l: 'petits pois-carottes & pommes de terre', c: 20, st: 'Cuis petits pois, carottes en rondelles et pommes de terre en dés avec un fond d\'eau, à couvert. [20]' }, epi: { i: 'epinard_s:400 creme_l:100 riz:120', l: 'épinards à la crème & riz', c: 12, st: 'Cuis le riz ; fais chauffer les épinards avec la crème. [12]' } };
   Object.keys(CL_P).forEach(p => Object.keys(CL_S).forEach(s => {
     const pr = CL_P[p], sa = CL_S[s];
     if (!sa.ok.split(' ').includes(pr.k)) return;
     if (s === 'poivre' && p !== 'steak' && p !== 'steak_h') return;
-    choose(Object.keys(CL_D), 3, 'cl' + p + s).forEach(d => {
+    choose(Object.keys(CL_D), s === 'nature' ? 6 : 3, 'cl' + p + s).forEach(d => {
       const sd = CL_D[d];
       add(`cl_${p}_${s}_${d}`, `${pr.N}${sa.a ? ' ' + sa.a : ''} & ${sd.l}`, s === 'poivre' ? 'steakpoivre' : (d === 'frites' && pr.k === 'po') ? 'fishchips' : (d === 'frites' && pr.k === 'vi' && p !== 'saucisse') ? 'steakfrites' : (sa.ph && pr.k !== 'po') ? sa.ph : pr.ph, 10, Math.max(sd.c, 12), 1, ['fr', 'classique', sa.g || pr.g || d === 'frites' ? 'gras' : '', d === 'puree' || d === 'sautees' || d === 'frites' ? 'pdt' : '', d === 'riz' ? 'riz' : '', d === 'pates' ? 'pates' : '', pr.k === 'po' && s !== 'champi' ? 'leger' : ''], ['p', sd.eq],
         ingJoin(sd.i, pr.i, sa.i),
-        [sd.st || bst(d === 'pates' ? 'penne' : d), pr.st, s === 'nature' ? '' : s === 'champi' ? 'Dans la même poêle, fais revenir les champignons émincés, ajoute la crème et laisse épaissir. [6]' : s === 'moutarde' ? 'Déglace la poêle avec la crème et la moutarde, laisse épaissir. [2]' : s === 'citron' ? 'Fais fondre le beurre avec le jus de citron et verse sur le poisson.' : s === 'poivre' ? 'Déglace la poêle avec la crème et beaucoup de poivre concassé. [2]' : s === 'tomate' ? 'Fais chauffer le coulis avec les herbes. [5]' : "Fais fondre le beurre avec l'ail et le persil hachés, verse dessus.", 'Sers aussitôt.'],
-        { ess: essOf(pr.i, sa.i.split(' ')[0], sd.i.split(' ')[0]) });
+        [sd.st || bst(d === 'pates' ? 'penne' : d === 'coq' ? 'coquillettes' : d), pr.st, s === 'nature' ? '' : s === 'champi' ? 'Dans la même poêle, fais revenir les champignons émincés, ajoute la crème et laisse épaissir. [6]' : s === 'moutarde' ? 'Déglace la poêle avec la crème et la moutarde, laisse épaissir. [2]' : s === 'citron' ? 'Fais fondre le beurre avec le jus de citron et verse sur le poisson.' : s === 'poivre' ? 'Déglace la poêle avec la crème et beaucoup de poivre concassé. [2]' : s === 'tomate' ? 'Fais chauffer le coulis avec les herbes. [5]' : "Fais fondre le beurre avec l'ail et le persil hachés, verse dessus.", 'Sers aussitôt.'],
+        { ess: essOf(pr.i.split(' ')[0], sa.i.split(' ')[0], sd.i.split(' ')[0]), ap: s === 'nature' || s === 'ketchup' || s === 'champi' || s === 'moutarde' || s === 'citron' ? 3 : 2 });
     });
   }));
 
@@ -496,6 +503,67 @@
       ingJoin('gnocchi:500', sa.i, ve.i, pr ? pr.i.replace(/:(\d+)/, (m, q) => ':' + Math.round(q * 0.7)) : 'parmesan:30'),
       [pr ? pr.st : '', `${ve.st} Fais-les revenir à la poêle. [${ve.c}]`, sa.st, "Cuis les gnocchis dans l'eau bouillante : ils sont prêts quand ils remontent. [3]", 'Mélange les gnocchis à la sauce et sers.'],
       { ess: essOf('gnocchi', sa.e, ve.i, pr ? pr.i : ''), season: seasonOf([v]) });
+  })));
+
+  /* 23. Raviolis & tortellinis */
+  const RV_B = { raviolis: { i: 'raviolis:500', l: 'Raviolis au fromage', ph: 'ravioli' }, tortellini: { i: 'tortellini:500', l: 'Tortellinis au jambon', ph: 'tortellini' } };
+  const RV_S = { creme: { i: 'creme_l:200 parmesan:30', l: 'à la crème & au parmesan', st: 'Fais chauffer la crème, ajoute le parmesan. [3]', g: 1 }, tomate: { i: 'passata:300 herbes_p:1 parmesan:20', l: 'sauce tomate', st: 'Fais mijoter le coulis avec les herbes. [8]' }, pesto: { i: 'pesto:80 parmesan:20', l: 'au pesto', st: 'Mélange les pâtes égouttées avec le pesto.' }, beurre: { i: 'beurre:30 sauge:0.3 parmesan:30', l: 'au beurre & à la sauge', st: 'Fais mousser le beurre avec la sauge. [2]' }, gratin: { i: 'creme_l:200 emmental:80', l: 'gratinés au four', st: "Mets-les dans un plat avec la crème, couvre d'emmental et fais gratiner à 220 °C. [12]", g: 1, f: 1 } };
+  const RV_V = { none: null, champi: V.champi, epinard: V.epinard, tomate_c: V.tomate_c, jambon: { i: 'jambon:120', l: 'jambon', st: 'Coupe le jambon en lanières.', c: 0 }, bacon: { i: 'bacon:120', l: 'bacon', st: 'Fais dorer le bacon en lanières. [4]', c: 4 } };
+  Object.keys(RV_B).forEach(b => Object.keys(RV_S).forEach(sc => Object.keys(RV_V).forEach(v => {
+    if (b === 'tortellini' && v === 'jambon') return;
+    const ba = RV_B[b], sa = RV_S[sc], ve = RV_V[v];
+    add(`rv_${b}_${sc}_${v}`, `${ba.l}${ve ? ', ' + ve.l : ''} ${sa.l}`, ba.ph, 5, 12, 1, ['it', 'pates', 'rapide', sa.g ? 'gras' : ''], [sa.f ? 'f' : '', 'p'],
+      ingJoin(ba.i, sa.i, ve ? ve.i : '', 'salade:0.5'),
+      [ve ? `${ve.st} Fais-les revenir à la poêle. [${Math.max(3, ve.c)}]` : '', "Cuis les pâtes fraîches dans l'eau bouillante salée. [3]", sa.st, 'Mélange et sers avec une salade verte.'],
+      { ess: essOf(ba.i, sa.i.split(' ')[0], ve ? ve.i : ''), ap: v === 'none' || v === 'jambon' || v === 'champi' || v === 'bacon' ? 3 : 2 });
+  })));
+
+  /* 24. Gnocchis simples, coquillettes jambon-fromage, carbonara */
+  const GS = { creme: { i: 'creme_l:200 parmesan:40', l: 'à la crème & au parmesan' }, bacon: { i: 'bacon:120 creme_l:150 parmesan:30', l: 'poêlés au bacon & à la crème' }, tomate: { i: 'passata:300 mozza:125', l: 'à la tomate & mozzarella, gratinés', f: 1 }, pesto: { i: 'pesto:80 tomate_c:200', l: 'au pesto & tomates cerises' }, chevre: { i: 'chevre:150 creme_l:150 epinard_s:200', l: 'chèvre & épinards' }, beurre: { i: 'beurre:30 parmesan:40 sauge:0.3', l: 'poêlés au beurre & parmesan' }, gorgo: { i: 'creme_l:200 comte:80 jambon:120', l: 'jambon & comté à la crème' } };
+  Object.keys(GS).forEach(g => add(`gs_${g}`, `Gnocchis ${GS[g].l}`, 'gnocchi', 5, 12, 1, ['it', 'rapide', 'gras'], [GS[g].f ? 'f' : '', 'p'], ingJoin('gnocchi:500 salade:0.5', GS[g].i),
+    ['Fais dorer les gnocchis 5 minutes dans une poêle avec un filet d\'huile (ou cuis-les à l\'eau). [5]', 'Ajoute les ingrédients de la sauce et laisse napper. [4]', GS[g].f ? 'Mets dans un plat, ajoute la mozzarella et fais gratiner à 220 °C. [10]' : '', 'Sers avec une salade verte.'], { ess: essOf('gnocchi', GS[g].i.split(' ')[0]), ap: 3 }));
+  const CQ = { jambon: { i: 'jambon:160 emmental:80 beurre:15', l: 'Coquillettes jambon-fromage' }, comte: { i: 'jambon:160 comte:80 creme_l:100', l: 'Coquillettes jambon, comté & crème' }, poulet: { i: 'poulet:250 emmental:60 creme_l:100', l: 'Coquillettes au poulet & fromage' }, knacki: { i: 'knacki:4 emmental:60 beurre:15', l: 'Coquillettes & saucisses de Strasbourg' }, thon: { i: 'thon:140 creme_l:100 emmental:60', l: 'Coquillettes au thon & fromage' } };
+  Object.keys(CQ).forEach(c => add(`cq_${c}`, `${CQ[c].l}, salade`, 'macaroni', 5, 12, 1, ['fr', 'pates', 'rapide', 'gras', 'reconfort'], ['p'], ingJoin('coquillettes:250 salade:0.5', CQ[c].i),
+    ["Cuis les coquillettes dans l'eau bouillante salée. [9]", c === 'poulet' ? 'Fais dorer le poulet en dés. [7]' : c === 'knacki' ? 'Réchauffe les saucisses coupées en rondelles. [3]' : 'Coupe la garniture en petits morceaux.', 'Égoutte, ajoute la garniture et le fromage, mélange jusqu\'à ce qu\'il fonde.', 'Sers avec une salade verte.'], { ess: essOf('coquillettes', CQ[c].i.split(' ')[0]), ap: 3 }));
+  const CB = { lardons: 'lardons:150', bacon: 'bacon:120', champi: 'lardons:120 champi:200', courgette: 'lardons:120 courgette:250', poulet: 'poulet:200 lardons:80' };
+  const CBL = { lardons: 'Spaghetti carbonara', bacon: 'Spaghetti carbonara au bacon', champi: 'Pâtes carbonara aux champignons', courgette: 'Pâtes carbonara aux courgettes', poulet: 'Pâtes carbonara au poulet' };
+  Object.keys(CB).forEach(c => add(`cb2_${c}`, CBL[c], 'carbonara', 10, 12, 1, ['it', 'pates', 'rapide', 'gras'], ['p'], ingJoin(c === 'lardons' || c === 'bacon' ? 'spaghetti:200' : 'penne:200', CB[c], 'oeuf:2 parmesan:40'),
+    ["Cuis les pâtes dans l'eau bouillante salée. [10]", 'Fais dorer la garniture à la poêle. [6]', 'Bats les œufs avec le parmesan et du poivre.', 'Hors du feu, mélange les pâtes égouttées, la garniture et les œufs : la chaleur suffit à faire la sauce.'], { ess: essOf(CB[c].split(' ')[0], 'oeuf'), ap: 3 }));
+
+  /* 25. Pommes de terre au four garnies, tartiflettes, röstis */
+  const PF = { jambon: { i: 'boursin:150 jambon:120', l: 'fromage frais & jambon' }, bacon: { i: 'creme:100 bacon:120 emmental:60', l: 'crème, bacon & fromage' }, thon: { i: 'thon:140 creme:100', l: 'thon & crème' }, chevre: { i: 'chevre:150 miel:15', l: 'chèvre & miel' }, chili: { i: 'boeuf_h:200 haricot_r:200 tomate_cc:200 cumin:1 cheddar:60', l: 'chili & cheddar' }, poulet: { i: 'poulet:200 creme:100 emmental:60', l: 'poulet & fromage' } };
+  Object.keys(PF).forEach(f => add(`pf_${f}`, `Pommes de terre au four, ${PF[f].l} & salade`, 'bakedpotato', 10, 45, 1, ['fr', 'four', 'pdt', 'reconfort'], ['f'], ingJoin('pdt:800 salade:0.5', PF[f].i),
+    ['Lave les pommes de terre, pique-les et enveloppe-les dans du papier aluminium.', 'Enfourne à 210 °C jusqu\'à ce qu\'elles soient tendres. [45]', 'Prépare la garniture (à la poêle si besoin). [6]', 'Ouvre les pommes de terre, garnis-les et sers avec la salade.'], { ess: essOf('pdt', PF[f].i.split(' ')[0]), ap: 2 }));
+  const TF = { reblochon: { i: 'reblochon:1 lardons:200', l: 'Tartiflette' }, raclette: { i: 'raclette:250 lardons:150', l: 'Gratin de pommes de terre à la raclette' }, comte: { i: 'comte:150 jambon:160', l: 'Gratin savoyard au jambon & comté' }, chevre: { i: 'chevre:180 lardons:150', l: 'Tartiflette au chèvre' } };
+  Object.keys(TF).forEach(t => add(`tf_${t}`, `${TF[t].l} & salade verte`, 'tartiflette', 20, 35, 1, ['fr', 'four', 'gratin', 'pdt', 'gras', 'reconfort'], ['f', 'p'], ingJoin('pdt:900 oignon:100 creme:150 salade:1', TF[t].i),
+    ["Cuis les pommes de terre en rondelles 10 minutes dans l'eau salée. [10]", "Fais dorer l'oignon et la garniture. [8]", 'Mélange dans un plat avec la crème, couvre de fromage.', 'Enfourne à 200 °C. [25]', 'Sers avec la salade verte.'], { ess: essOf(TF[t].i), ap: 3 }));
+  const RO = { oeuf: { i: 'oeuf:2 salade:0.5', l: 'œuf au plat & salade' }, saumon: { i: 'saumon:250 creme:80', l: 'saumon & crème' }, jambon: { i: 'jambon_c:120 salade:0.5', l: 'jambon cru & salade' }, bacon: { i: 'bacon:120 salade:0.5', l: 'bacon & salade' } };
+  Object.keys(RO).forEach(r => add(`ro_${r}`, `Röstis de pommes de terre, ${RO[r].l}`, 'rosti', 15, 20, 1, ['fr', 'pdt', 'gras'], ['p'], ingJoin('pdt:700 oeuf:1 farine:20 huile:30', RO[r].i),
+    ['Râpe les pommes de terre et presse-les dans un torchon pour enlever l\'eau.', "Mélange avec l'œuf et la farine, forme des galettes.", "Fais-les dorer dans l'huile, 5 min par face. [12]", 'Sers avec la garniture.'], { ess: essOf('pdt', RO[r].i.split(' ')[0]), ap: 2 }));
+
+  /* 26. Hot-dogs, fajitas, burritos, tartines du soir */
+  const HD = { classic: { i: 'knacki:4 moutarde:10 ketchup:20', l: 'Hot-dogs classiques' }, cheese: { i: 'knacki:4 cheddar:60 oignon:60', l: 'Hot-dogs au cheddar & oignons' }, chipo: { i: 'chipolata:400 moutarde:10', l: 'Hot-dogs aux chipolatas' } };
+  Object.keys(HD).forEach(h => ['frites', 'salade', 'crudites'].forEach(sd => add(`hd_${h}_${sd}`, `${HD[h].l} & ${sd === 'frites' ? 'frites au four' : sd === 'salade' ? 'salade' : 'carottes râpées'}`, 'hotdog', 10, sd === 'frites' ? 25 : 10, 1, ['us', 'streetfood', 'sandwich', 'rapide', 'gras'], [sd === 'frites' ? 'f' : '', 'p'], ingJoin('pain_hd:4', HD[h].i, sd === 'frites' ? 'frites:400' : sd === 'salade' ? 'salade:0.5' : 'carotte:250'),
+    [sd === 'frites' ? 'Enfourne les frites. [25]' : sd === 'salade' ? 'Lave la salade.' : 'Râpe les carottes.', h === 'chipo' ? 'Fais dorer les chipolatas. [12]' : "Réchauffe les saucisses 5 minutes dans l'eau frémissante. [5]", 'Glisse-les dans les pains chauds avec la garniture.'], { ess: essOf(HD[h].i.split(' ')[0], 'pain_hd'), ap: 3 })));
+  const FJ = { poulet: { i: 'poulet:300', l: 'au poulet' }, boeuf: { i: 'boeuf_e:300', l: 'au bœuf' }, crevette: { i: 'crevette:250', l: 'aux crevettes' } };
+  Object.keys(FJ).forEach(f => ['fajitas', 'burritos'].forEach(t => add(`fj_${t}_${f}`, t === 'fajitas' ? `Fajitas ${FJ[f].l}, poivrons & crème` : `Burritos ${FJ[f].l}, riz, haricots & cheddar`, t === 'fajitas' ? 'fajita' : 'burrito', 15, 15, 1, ['mx', 'wrap', 'streetfood', 'epice'], ['p'],
+    ingJoin('tortilla:6', FJ[f].i, t === 'fajitas' ? 'poivron:300 oignon:100 creme:100 paprika:1 cumin:1' : 'riz:100 haricot_r:200 cheddar:80 tomate:150 cumin:1'),
+    [t === 'burritos' ? 'Cuis le riz. [12]' : '', `Fais sauter la viande en lanières avec les épices${t === 'fajitas' ? ', les poivrons et l\'oignon' : ''}. [8]`, t === 'burritos' ? 'Réchauffe les haricots rincés.' : '', 'Chauffe les tortillas, garnis-les et roule-les.'], { ess: essOf(FJ[f].i, 'tortilla'), ap: f === 'crevette' ? 2 : 3 })));
+  const TS = { chevre: { i: 'chevre:180 miel:15 salade:1', l: 'Tartines chèvre-miel & salade verte' }, burrata: { i: 'burrata:2 tomate:300 pesto:40 jambon_c:120', l: 'Burrata, tomates, pesto & jambon cru, pain grillé' }, croque_av: { i: 'oeuf:4 avocat:1 salade:0.5', l: 'Tartines avocat & œufs, salade' }, raclette: { i: 'raclette:200 jambon:120 salade:0.5', l: 'Tartines raclette-jambon & salade' }, bruschetta: { i: 'tomate:300 mozza:125 basilic:0.3 huile_o:15 jambon_c:80', l: 'Bruschettas tomate-mozzarella & jambon cru' }, sardine: { i: 'sardine:270 citron:0.5 salade:0.5', l: 'Tartines de sardines au citron & salade' } };
+  Object.keys(TS).forEach(t => add(`ts_${t}`, TS[t].l, t === 'burrata' ? 'burrata' : 'bruschetta', 10, 8, 1, ['fr', 'rapide', 'leger'], ['f'], ingJoin('pain_c:6', TS[t].i),
+    ['Fais griller les tranches de pain (au four ou au grille-pain). [5]', 'Garnis-les et passe-les 3 minutes au four si besoin. [3]', 'Sers avec la salade.'], { ess: essOf(TS[t].i.split(' ')[0]), ap: 2 }));
+
+  /* 27. Assiettes simples : protéine + féculent + légume, sans sauce compliquée */
+  const AS_P = { poulet: CL_P.poulet, dinde: CL_P.dinde, steak_h: CL_P.steak_h, saumon: CL_P.saumon, colin: CL_P.colin, cote_porc: CL_P.cote_porc, saucisse: CL_P.saucisse, chipolata: CL_P.chipolata, cordon: CL_P.cordon, oeuf: { i: 'oeuf:4', N: 'Œufs au plat', st: 'Fais cuire les œufs au plat. [4]', ph: 'friedegg' } };
+  const AS_B = { riz: B.riz, pdt: { i: 'pdt:600', l: 'pommes de terre vapeur', c: 20, st: "Cuis les pommes de terre à l'eau salée. [20]" }, puree: B.puree, pates: { i: 'penne:200', l: 'pâtes', c: 11 }, frites: B.frites, sautees: B.sautees };
+  const AS_V = { hv: { i: 'haricot_v_s:300', l: 'haricots verts' }, brocoli: { i: 'brocoli:400', l: 'brocoli' }, ppc: { i: 'petit_pois:250 carotte:150', l: 'petits pois-carottes' }, poelee: { i: 'legumes_p:400', l: 'poêlée de légumes' }, courgette: { i: 'courgette:300', l: 'courgettes poêlées' }, carotte: { i: 'carotte:300', l: 'carottes' }, salade: { i: 'salade:0.5 tomate:150', l: 'salade-tomate' } };
+  Object.keys(AS_P).forEach(p => Object.keys(AS_B).forEach(b => choose(Object.keys(AS_V), 2, 'as' + p + b).forEach(v => {
+    const pr = AS_P[p], ba = AS_B[b], ve = AS_V[v];
+    if (b === 'frites' && !['steak_h', 'cordon', 'saucisse', 'chipolata', 'colin', 'oeuf'].includes(p)) return;
+    add(`as_${p}_${b}_${v}`, `${pr.N}, ${ba.l} & ${ve.l}`, pr.ph, 10, Math.max(ba.c, 15), 1, ['fr', 'classique', b === 'frites' || b === 'sautees' ? 'gras' : 'leger', b === 'riz' ? 'riz' : b === 'pates' ? 'pates' : 'pdt', 'rapide'], ['p', ba.eq],
+      ingJoin(ba.i, pr.i, ve.i, 'huile:10'),
+      [ba.st || bst(b === 'pates' ? 'penne' : b), v === 'salade' ? 'Lave la salade et coupe la tomate.' : `Fais cuire les ${ve.l.replace(/ poêlées$/, '')} (à l'eau, à la vapeur ou à la poêle). [10]`, pr.st, 'Sers bien chaud avec un filet d\'huile ou une noisette de beurre.'],
+      { ess: essOf(pr.i.split(' ')[0], ba.i.split(' ')[0], ve.i.split(' ')[0]), ap: 3 });
   })));
 
   /* ---------- Petits-déjeuners, desserts & goûters ---------- */
