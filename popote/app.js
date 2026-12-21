@@ -408,10 +408,11 @@ const DIVK = { spaghetti: 'pates', penne: 'pates', fusilli: 'pates', macaroni: '
   frites: 'pdt', raviolis: 'pates_f', tortellini: 'pates_f', champi_b: 'champi', tomate_c: 'tomate', boeuf_e: 'boeuf', boeuf_b: 'boeuf', steak: 'boeuf', boeuf_p: 'boeuf', porc_f: 'porc', porc_ps: 'porc', cote_porc: 'porc', blanc_dinde: 'dinde',
   pesto_r: 'pesto', legumes_p: 'poelee', legumes_w: 'poelee', jambon_c: 'jambon', nuggets: 'pane', cordon: 'pane', poisson_pane: 'pane' };
 const LEGSEC = new Set(['pois_ch', 'haricot_r', 'haricot_b', 'lentille', 'pois_c']);
-const DIV_SKIP = new Set(['salade', 'romaine', 'oignon', 'oignon_r', 'oignon_v', 'echalote', 'ail', 'persil', 'coriandre', 'basilic', 'menthe', 'sauge', 'gingembre', 'piment', 'citron', 'citron_v', 'beurre', 'lait', 'farine', 'flocons', 'yaourt', 'yaourt_n', 'fromage_b',
+/* garnitures que tout le monde met partout (emmental râpé, parmesan) : elles peuvent revenir sans souci */
+const DIV_SKIP = new Set(['emmental', 'parmesan', 'salade', 'romaine', 'oignon', 'oignon_r', 'oignon_v', 'echalote', 'ail', 'persil', 'coriandre', 'basilic', 'menthe', 'sauge', 'gingembre', 'piment', 'citron', 'citron_v', 'beurre', 'lait', 'farine', 'flocons', 'yaourt', 'yaourt_n', 'fromage_b',
   'mascarpone', 'soja_s', 'nuoc_mam', 'miso', 'wakame', 'gochujang', 'concentre', 'olive', 'anchois', 'pomme', 'banane', 'poire', 'orange', 'fruits_r']);
 const DIV_IN = new Set(['fl', 'bo', 'ch', 'po', 'co', 'cr', 'fr', 'fe', 'mo', 'su', 'bl']), DIV_EP = new Set(['pesto', 'pesto_r', 'curry_p', 'lait_coco']);
-const DIV3 = new Set(['poulet', 'hache', 'oeuf', 'pates', 'riz', 'pdt', 'creme', 's_tomate', 'emmental', 'carotte', 'tomate', 'pain']);
+const DIV3 = new Set(['poulet', 'hache', 'oeuf', 'pates', 'riz', 'pdt', 'creme', 's_tomate', 'carotte', 'tomate', 'pain']);
 const divCap = k => LEGSEC.has(k) ? 1 : DIV3.has(k) ? 3 : 2;
 function mainsOf(r) {
   if (MAINS[r.id]) return MAINS[r.id];
