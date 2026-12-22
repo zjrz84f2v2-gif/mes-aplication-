@@ -1165,11 +1165,12 @@ function recipeOverlay(o) {
     <div class="stack" style="margin-top:16px">
       <h1>${esc(nameOf(r))}</h1>
       <div class="chips"><span class="tag y">${I('clock')} ${r.prep} min de préparation${r.cook ? ' + ' + r.cook + ' min de cuisson' : ''}</span><span class="tag">${['', 'Facile', 'Moyen', 'Plus long'][r.diff]}</span>${isRich(r) ? '<span class="tag p">Plat riche</span>' : r.tags.includes('leger') ? '<span class="tag m">Léger</span>' : ''}<span class="tag m">≈ ${eur(recipeCost(r, n))} pour ${fmtNum(n)} · ${eur(perPortion(r))}/pers.</span>${r.prot >= 15 ? `<span class="tag">💪 ${r.prot} g de protéines/pers.</span>` : ''}</div>
+      ${!recipeAllowed(r) ? `<div class="soft" style="background:var(--yel);color:#2B1B10"><b>Ce plat ne te sera plus proposé</b><br>Il contient un aliment que tu as exclu et qu'on ne peut pas enlever sans changer le plat.</div>` : ''}
       ${isAdapted(r) ? `<div class="soft" style="background:var(--mint);color:#2B1B10"><b>Adaptée pour toi</b>${ADAPT[r.id].removed.length ? `<br>Sans ${ADAPT[r.id].removed.map(id => ING[id].name.toLowerCase()).join(', ')} (retiré des étapes).` : ''}${ADAPT[r.id].subs.map(([a, b]) => `<br>${esc(ING[a].name)} → ${esc(ING[b].name.toLowerCase())}`).join('')}${ADAPT[r.id].eco.map(([a, b]) => `<br>💡 ${esc(ING[a].name)} → ${esc(ING[b].name.toLowerCase())} (moins cher, même usage)`).join('')}${(ADAPT[r.id].added || []).map(a => `<br>❤️ + ${esc(ING[a].name.toLowerCase())} (tu adores)`).join('')}</div>` : ''}
       ${algOf(r).length ? `<p><b>Contient :</b> ${algOf(r).map(a => ALG[a][1]).join(', ')}</p>` : '<p class="mut">Aucun des 14 allergènes majeurs dans les ingrédients.</p>'}
       ${tw.length ? `<div class="soft" style="background:var(--pink);color:#2B1B10"><b>⚠️ Attention :</b> selon la marque, un ingrédient peut contenir des traces de ${tw.map(a => ALG[a][1].toLowerCase()).join(', ')}. Vérifie l'étiquette.</div>` : ''}
       <div class="row between"><h2>Ingrédients</h2><div class="stepper"><button class="ib" data-a="rpor" data-v="-1" aria-label="Une part de moins">${I('minus')}</button><b style="font-size:22px">${fmtNum(n)}</b><button class="ib" data-a="rpor" data-v="1" aria-label="Une part de plus">${I('plus')}</button></div></div>
-      <div>${ingOf(r).map(x => { const g = ING[x.id]; const have = st.has(x.id) || pm[x.id]; return `<div class="ing"><span>${esc(g.name)}${have ? ' <span class="tag m">tu en as</span>' : ''}</span><b>${qtyText(g, x.q * n / r.b)}</b></div>`; }).join('')}<div class="ing"><span class="mut">Sel, poivre</span><span class="mut">au goût</span></div></div>
+      <div>${ingOf(r).map(x => { const g = ING[x.id]; const have = st.has(x.id) || pm[x.id]; return `<div class="ing"><span>${esc(g.name)}${have ? ' <span class="tag m">tu en as</span>' : ''}</span><span class="row" style="gap:4px;flex:none"><b>${qtyText(g, x.q * n / r.b)}</b><button class="nope" data-a="nolike" data-v="${x.id}" aria-label="Je n'aime pas : ${esc(g.name.toLowerCase())}" title="Je n'aime pas">👎</button></span></div>`; }).join('')}<div class="ing"><span class="mut">Sel, poivre</span><span class="mut">au goût</span></div></div>
       <h2>Préparation</h2><ol class="steps">${steps.map(s => `<li><p>${s}</p></li>`).join('')}</ol>
       <button class="btn full" data-a="cook" data-v="${r.id}">${I('play')} Cuisiner pas à pas</button>
       <button class="btn sec full" data-a="addto" data-v="${r.id}">${I('cal')} Ajouter au planning</button>
@@ -1367,6 +1368,14 @@ document.addEventListener('click', e => {
     case 'recmore': { ui.recN = (ui.recN || 24) + 24; const l = $('#reclist'); if (l) l.innerHTML = recipeTiles(recipeList()); } return;
     case 'setprice': openOv({ type: 'price', id: v }); setTimeout(() => { const i = $('#pprice'); if (i) i.focus(); }, 50); return;
     case 'rmprice': delete S.prices[v]; save(); refreshEx(); ui.ov = null; renderOv(); render(); toast('Retour au prix estimé.'); return;
+    case 'nolike': {
+      const g = ING[v]; if (!g) return;
+      // « Moutarde de Dijon » → « Moutarde » : on exclut l'aliment en général, pas seulement cette variété
+      const full = g.name.replace(/\s*\(.*\)/, '').trim(), w1 = full.split(/\s+/)[0], nm = full !== w1 && g.keys.includes(norm(w1)) ? w1 : full;
+      if (!S.prof.manual.some(m => norm(m) === norm(nm))) S.prof.manual.push(nm);
+      const n = fixPlanAfterProfileChange(); save(); if (ui.ov) renderOv(); render();
+      toast(`Noté : plus de ${nm.toLowerCase()} dans tes plats.${n ? ` ${n} plat${n > 1 ? 's remplacés' : ' remplacé'}.` : ''} Pour annuler : Profil, aliments exclus.`);
+    } return;
     case 'fav': toggle(S.favs, v); save(); if (ui.ov) renderOv(); render(); toast(S.favs.includes(v) ? 'Ajouté aux favoris ♥' : 'Retiré des favoris'); return;
     case 'rpor': ui.ov.n = Math.max(1, Math.round((ui.ov.n + +v) * 10) / 10); renderOv(); return;
     case 'addto': openOv({ type: 'addto', id: v }); return;
