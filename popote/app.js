@@ -156,6 +156,8 @@ function exclusionInfo() {
     if (!why && man.some(m => m && g.keys.some(k => (' ' + k + ' ').includes(' ' + m + ' ')))) why = 'aversion';
     if (why) ex[id] = why;
   }
+  // ne pas aimer les carottes, c'est aussi ne pas aimer les carottes râpées (l'inverse n'est pas vrai)
+  if (ex.carotte && !ex.carotte_r) ex.carotte_r = ex.carotte;
   return ex;
 }
 /* Adaptation : un ingrédient exclu mais pas indispensable est retiré, ou remplacé si possible.
@@ -186,7 +188,7 @@ const SUBR = {
   pois_ch: ['haricot_b', 'haricot_r', 'lentille_v'], haricot_b: ['pois_ch', 'haricot_r'], haricot_r: ['haricot_b', 'pois_ch'], lentille_v: ['lentille_c', 'pois_ch'], lentille_c: ['lentille_v'],
   courgette: ['aubergine', 'poivron', 'brocoli', 'champi'], aubergine: ['courgette', 'poivron'], poivron: ['courgette', 'tomate', 'carotte'], brocoli: ['haricot_v', 'chou_fleur', 'courgette'], chou_fleur: ['brocoli', 'courgette'],
   champi: ['champi_b', 'courgette'], champi_b: ['champi'], epinard: ['epinard_s', 'courgette'], epinard_s: ['epinard', 'courgette'], poireau: ['oignon', 'courgette'], courge: ['patate_d', 'carotte'], patate_d: ['pdt', 'courge', 'carotte'],
-  haricot_v: ['haricot_v_s', 'brocoli'], haricot_v_s: ['haricot_v', 'brocoli', 'petit_pois'], petit_pois: ['haricot_v_s', 'mais'], carotte: ['courgette', 'petit_pois'], tomate: ['tomate_c', 'poivron'], tomate_c: ['tomate'],
+  haricot_v: ['haricot_v_s', 'brocoli'], haricot_v_s: ['haricot_v', 'brocoli', 'petit_pois'], petit_pois: ['haricot_v_s', 'mais'], carotte: ['courgette', 'petit_pois'], carotte_r: ['concombre', 'chou', 'radis'], tomate: ['tomate_c', 'poivron'], tomate_c: ['tomate'],
   concombre: ['tomate', 'radis'], avocat: ['tomate', 'concombre'], celeri: ['carotte'], navet: ['carotte', 'pdt'], chou: ['brocoli', 'carotte'], mais: ['petit_pois', 'tomate'], radis: ['concombre'], betterave: ['carotte', 'tomate'],
   chevre: ['feta', 'mozza', 'emmental'], feta: ['chevre', 'mozza'], mozza: ['emmental', 'feta'], emmental: ['cheddar', 'comte', 'mozza'], cheddar: ['emmental', 'comte'], comte: ['emmental', 'cheddar'], parmesan: ['comte', 'emmental'],
   raclette: ['emmental', 'comte'], reblochon: ['raclette', 'emmental'], burrata: ['mozza'], ricotta: ['boursin', 'mozza'], boursin: ['ricotta', 'chevre'], mascarpone: ['ricotta'],
@@ -197,14 +199,14 @@ const SUBR = {
 const DQ = { poulet: 125, cuisse: 200, dinde: 125, porc_f: 125, porc_ps: 150, cote_porc: 150, boeuf_e: 125, boeuf_b: 150, boeuf_h: 110, steak: 125, veau: 125, steak_h: 1, cordon: 1, nuggets: 130, poisson_pane: 2, knacki: 2, chipolata: 130, saucisse: 130, merguez: 130, saucisse_f: 100,
   saumon: 125, colin: 125, cabillaud: 125, morue: 100, crevette: 90, thon: 70, sardine: 70, maquereau: 80, surimi: 70, lardons: 50, bacon: 40, jambon: 60, jambon_c: 40, blanc_dinde: 60, chorizo: 40, tofu: 100, oeuf: 1.5, canard: 1, poulet_e: 350,
   pois_ch: 100, haricot_b: 100, haricot_r: 100, lentille_v: 60, lentille_c: 60, gnocchi: 125, pdt: 250, penne: 90, spaghetti: 90, riz: 75, polenta: 70, semoule: 70, lait_coco: 100, creme_l: 50,
-  avocat: 0.5, concombre: 0.3, tomate: 100, radis: 0.25, carotte: 100, chou: 0.2, brocoli: 150, chou_fleur: 0.25, courgette: 150, petit_pois: 100, mais: 70, poivron: 100 };
+  avocat: 0.5, concombre: 0.3, tomate: 100, radis: 0.25, carotte: 100, carotte_r: 100, chou: 0.2, brocoli: 150, chou_fleur: 0.25, courgette: 150, petit_pois: 100, mais: 70, poivron: 100 };
 /* comment écrire le remplaçant dans le nom et les étapes (genre : m, f, p = pluriel) */
 const FORMS = { steak_h: ['steak haché', 'm'], boeuf_h: ['bœuf haché', 'm'], nuggets: ['nuggets de poulet', 'p'], cordon: ['cordons bleus', 'p'], colin: ['colin', 'm'], cabillaud: ['cabillaud', 'm'], saumon: ['saumon', 'm'],
   poulet: ['poulet', 'm'], cuisse: ['poulet', 'm'], dinde: ['dinde', 'f'], porc_f: ['porc', 'm'], porc_ps: ['porc', 'm'], boeuf_e: ['bœuf', 'm'], boeuf_b: ['bœuf', 'm'], jambon: ['jambon', 'm'], blanc_dinde: ['blanc de dinde', 'm'],
   bacon: ['bacon', 'm'], lardons: ['lardons', 'p'], oeuf: ['œufs', 'p'], thon: ['thon', 'm'], maquereau: ['maquereau', 'm'], sardine: ['sardines', 'fp'], crevette: ['crevettes', 'fp'], saucisse: ['saucisses', 'fp'], chipolata: ['chipolatas', 'fp'],
   merguez: ['merguez', 'fp'], knacki: ['saucisses de Strasbourg', 'fp'], pois_ch: ['pois chiches', 'p'], haricot_b: ['haricots blancs', 'p'], haricot_r: ['haricots rouges', 'p'], lentille_v: ['lentilles', 'fp'], lentille_c: ['lentilles corail', 'fp'],
   aubergine: ['aubergines', 'fp'], courgette: ['courgettes', 'fp'], poivron: ['poivrons', 'p'], brocoli: ['brocoli', 'm'], chou_fleur: ['chou-fleur', 'm'], champi: ['champignons', 'p'], champi_b: ['champignons', 'p'], epinard: ['épinards', 'p'],
-  epinard_s: ['épinards', 'p'], oignon: ['oignons', 'p'], carotte: ['carottes', 'fp'], petit_pois: ['petits pois', 'p'], haricot_v: ['haricots verts', 'p'], haricot_v_s: ['haricots verts', 'p'], tomate: ['tomates', 'fp'], tomate_c: ['tomates cerises', 'fp'],
+  epinard_s: ['épinards', 'p'], oignon: ['oignons', 'p'], carotte: ['carottes', 'fp'], carotte_r: ['carottes râpées', 'fp'], petit_pois: ['petits pois', 'p'], haricot_v: ['haricots verts', 'p'], haricot_v_s: ['haricots verts', 'p'], tomate: ['tomates', 'fp'], tomate_c: ['tomates cerises', 'fp'],
   courge: ['courge', 'f'], patate_d: ['patate douce', 'f'], pdt: ['pommes de terre', 'fp'], mais: ['maïs', 'm'], radis: ['radis', 'p'], concombre: ['concombre', 'm'], feta: ['feta', 'f'], chevre: ['chèvre', 'm'], mozza: ['mozzarella', 'f'],
   emmental: ['emmental', 'm'], cheddar: ['cheddar', 'm'], comte: ['comté', 'm'], raclette: ['raclette', 'f'], ricotta: ['ricotta', 'f'], boursin: ['fromage frais', 'm'], quinoa: ['quinoa', 'm'], boulgour: ['boulgour', 'm'], semoule: ['semoule', 'f'],
   riz: ['riz', 'm'], basmati: ['riz basmati', 'm'], penne: ['pâtes', 'p'], spaghetti: ['spaghetti', 'p'], macaroni: ['macaronis', 'p'], nouille_o: ['nouilles', 'fp'], nouille_r: ['nouilles de riz', 'fp'], creme_l: ['crème', 'f'], creme: ['crème', 'f'],
@@ -440,7 +442,7 @@ const expiring = () => S.pantry.filter(p => { const d = daysLeft(p); return d !=
 const DIVK = { spaghetti: 'pates', penne: 'pates', fusilli: 'pates', macaroni: 'pates', tagliatelle: 'pates', coquillettes: 'pates', lasagne: 'pates', riz: 'riz', basmati: 'riz', arborio: 'riz', poulet: 'poulet', cuisse: 'poulet', poulet_e: 'poulet',
   boeuf_h: 'hache', steak_h: 'hache', creme: 'creme', creme_l: 'creme', passata: 's_tomate', tomate_cc: 's_tomate', epinard_s: 'epinard', haricot_v_s: 'haricot_v', nouille_r: 'nouilles', nouille_o: 'nouilles', lentille_c: 'lentille', lentille_v: 'lentille',
   pate_b: 'pate_tarte', pate_f: 'pate_tarte', pate_p: 'pate_tarte', saucisse_f: 'saucisse', chipolata: 'saucisse', knacki: 'saucisse', merguez: 'saucisse', pain_c: 'pain', pain_mie: 'pain', baguette: 'pain', pain_b: 'pain', pain_hd: 'pain', pita: 'pain',
-  frites: 'pdt', raviolis: 'pates_f', tortellini: 'pates_f', champi_b: 'champi', tomate_c: 'tomate', boeuf_e: 'boeuf', boeuf_b: 'boeuf', steak: 'boeuf', boeuf_p: 'boeuf', porc_f: 'porc', porc_ps: 'porc', cote_porc: 'porc', blanc_dinde: 'dinde',
+  frites: 'pdt', carotte_r: 'carotte', raviolis: 'pates_f', tortellini: 'pates_f', champi_b: 'champi', tomate_c: 'tomate', boeuf_e: 'boeuf', boeuf_b: 'boeuf', steak: 'boeuf', boeuf_p: 'boeuf', porc_f: 'porc', porc_ps: 'porc', cote_porc: 'porc', blanc_dinde: 'dinde',
   pesto_r: 'pesto', legumes_p: 'poelee', legumes_w: 'poelee', jambon_c: 'jambon', nuggets: 'pane', cordon: 'pane', poisson_pane: 'pane' };
 const LEGSEC = new Set(['pois_ch', 'haricot_r', 'haricot_b', 'lentille', 'pois_c']);
 /* garnitures que tout le monde met partout (emmental râpé, parmesan) : elles peuvent revenir sans souci */

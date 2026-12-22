@@ -642,3 +642,9 @@
   });
   Object.keys(FR).forEach(f => ['yaourt_n', 'fromage_b'].forEach(y => add(`yf_${f}_${y}`, `${y === 'yaourt_n' ? 'Yaourt' : 'Fromage blanc'} & ${FR[f].l}`, y === 'yaourt_n' ? 'yogurt' : 'fromage_b', 2, 0, 1, ['gouter', 'dessert', 'rapide', 'leger'], [''], ingJoin(y === 'yaourt_n' ? 'yaourt_n:2' : 'fromage_b:200', FR[f].i), ['Sers le ' + (y === 'yaourt_n' ? 'yaourt' : 'fromage blanc') + ' avec le fruit coupé.'], { ess: [y, ...ids(FR[f].i)] })));
 })();
+
+/* Carottes râpées (crues) ≠ carottes cuites : un ingrédient à part, pour pouvoir aimer l'un et pas l'autre. */
+(function () {
+  const RX = /carottes? râpées?|râpe[rz]? (la |les )?carottes?|carottes?,? (finement )?râpé|carotte .{0,20}râp/i;
+  RECIPES.forEach(r => { if (/(^| )carotte:/.test(r.ingStr) && (RX.test(r.name) || RX.test(JSON.stringify(r.steps)))) r.ingStr = r.ingStr.replace(/(^| )carotte:/, '$1carotte_r:'); });
+})();
