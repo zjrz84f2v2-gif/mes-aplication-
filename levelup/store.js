@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const OLD = 'levelup-v1', IDX = 'levelup-profiles', P = 'levelup-p-', B = 'levelup-b-', X = 'levelup-x-';
-const TRASH_DAYS = 30, WAIT = 400, MAX_IMPORT = 12e6;
+const TRASH_DAYS = 30, WAIT = 120, MAX_IMPORT = 12e6;
 const St = window.Store = {};
 St.now = () => Date.now();
 const pad = n => String(n).padStart(2, '0');
@@ -139,7 +139,7 @@ St.state = () => live || (St.current ? read(St.current).s : null);
 let devId = ''; const dev = () => { if (!devId) { devId = get('levelup-dev') || ''; if (!/^[a-z0-9]{6}$/.test(devId)) { devId = rid(6); raw('levelup-dev', devId); } } return devId; };
 St.save = state => { if (!isO(state)) return false;
   // le moteur a changé d'objet alors qu'une fusion venait d'arriver dans l'ancien : on relira la version enregistrée
-  if (state !== live && moved) base = -1; live = state; moved = false; live.savedAt = St.now(); live.vv = Object.assign({}, live.vv, { [dev()]: live.savedAt }); dirty = true; if (!timer) timer = setTimeout(St.flush, WAIT); return true; };
+  if (state !== live && moved) base = -1; live = state; moved = false; live.savedAt = St.now(); live.vv = Object.assign({}, live.vv, { [dev()]: live.savedAt }); dirty = true; if (!timer) timer = setTimeout(St.flush, Math.max(0, Math.min(WAIT, lastW + WAIT - Date.now()))); return true; };
 /* Désigne l'objet vivant du moteur sans rien écrire : à appeler juste après chaque chargement (boot, switchTo, import…). */
 St.attach = state => { if (isO(state) && state !== live) { St.flush(); live = state; moved = false; } return state; };
 St.flush = () => {
@@ -148,7 +148,10 @@ St.flush = () => {
   const r = write('app'); if (r && !wrote) { wrote = true; if (num(live.xp) > 0) St.persist(); } return r;
 };
 const absorb = () => { const t = get(P + St.current), r = revOf(t); if (!r || r === base) return false; const e = parse(t); base = r; if (!good(e) || !e.s) return false; const m = St.merge(live, e.s), chg = !St.same(m, live); if (chg) { graft(live, m); moved = true; } return { chg, ahead: !St.same(m, e.s) }; };
+/* Écrit dès la fin de l'action en cours ; seules des actions très rapprochées sont groupées. Fermer juste après un geste ne perd donc rien. */
+let lastW = 0;
 const write = from => {
+  lastW = Date.now();
   const id = St.current, a = absorb(); backup(id);
   const r = newRev(base); if (!put(P + id, env(r, live))) { dirty = true; trouble(blocked ? 'blocked' : 'full'); return false; }
   base = r; dirty = false; if (St.problem && St.problem.code === 'full') trouble(null);
@@ -279,6 +282,7 @@ St.export = (what = 'current') => {
 };
 const bad = (code, msg) => Object.assign(new Error(msg), { code });
 /* Ne modifie rien : renvoie un aperçu, puis apply() fait le choix de la personne. */
+const even = (s, cur) => { const r = { ...s }; if (cur && cur.resetAt) r.resetAt = cur.resetAt; else delete r.resetAt; return r; };
 St.import = text => {
   if (typeof text !== 'string' || text.length > MAX_IMPORT) throw bad('size', 'Ce fichier est trop gros pour être une copie de Level Up.');
   const o = parse(text.replace(/^\uFEFF/, '')), NO = () => bad('format', 'Ce fichier n’est pas une copie de Level Up.'); if (!isO(o)) throw NO();
@@ -289,13 +293,14 @@ St.import = text => {
   const items = src.map(p => { const state = tidy(p.state), name = String(p.name || state.name || '').slice(0, 40); const m = list.find(x => x.id === p.id) || (name && list.find(x => x.name.toLowerCase() === name.toLowerCase())); return { name, avatar: p.avatar || null, state, same: m ? m.id : null }; });
   return {
     format, at: typeof o.at === 'string' ? o.at : null, profiles: items.map(p => ({ ...sum(p.state), name: p.name, avatar: p.avatar, same: p.same })), current: St.summary(St.state()),
+    /* Réunion demandée à la main : une ancienne remise à zéro ne doit faire ignorer aucun des deux côtés. */
     /* mode : 'merge' (réunir) | 'replace' (remplacer) dans le profil ouvert, 'new' (nouveau profil). i = numéro, ou 'all' pour tout remettre (réunit avec le profil du même nom, sinon en crée un). */
     apply(mode = 'merge', i = 0) {
-      if (i === 'all') { const done = items.map(p => { if (p.same && p.same === St.current) { St.receive(p.state, 'import'); return p.same; } if (p.same) { const c = read(p.same), m = St.merge(c.s, p.state); backup(p.same, 'x'); if (!put(P + p.same, env(newRev(c.r), m))) { trouble('full'); return null; } editIdx(x => { const q = x.list.find(z => z.id === p.same); if (q) Object.assign(q, card(q.id, m, q)); }); return p.same; } return St.create(p); }); if (!St.current && done[0]) St.switchTo(done[0]); return { ids: done, state: St.state() }; }
+      if (i === 'all') { const done = items.map(p => { if (p.same && p.same === St.current) { St.receive(even(p.state, St.state()), 'import'); return p.same; } if (p.same) { const c = read(p.same), m = St.merge(c.s, even(p.state, c.s)); backup(p.same, 'x'); if (!put(P + p.same, env(newRev(c.r), m))) { trouble('full'); return null; } editIdx(x => { const q = x.list.find(z => z.id === p.same); if (q) Object.assign(q, card(q.id, m, q)); }); return p.same; } return St.create(p); }); if (!St.current && done[0]) St.switchTo(done[0]); return { ids: done, state: St.state() }; }
       const p = items[i]; if (!p) throw bad('index', 'Profil introuvable dans cette copie.');
       if (mode === 'new' || !St.current) { const id = St.create(p); return { id, state: id ? St.switchTo(id) : null }; }
       if (mode === 'replace') return { id: St.current, state: St.replace(p.state) };
-      if (live && dirty) St.flush(); backup(St.current, 'x'); return { id: St.current, state: St.receive(p.state, 'import') };
+      if (live && dirty) St.flush(); backup(St.current, 'x'); return { id: St.current, state: St.receive(even(p.state, St.state()), 'import') };
     },
   };
 };

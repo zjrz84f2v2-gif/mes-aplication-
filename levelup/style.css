@@ -163,3 +163,5 @@ main.in .page>*{animation:up .5s var(--out) backwards}main.in .page>:nth-child(2
 :root[data-motion=reduce] *,:root[data-motion=reduce] ::before,:root[data-motion=reduce] ::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}:root[data-motion=reduce] .nd.cur::before{display:none}
 
 .cols>.sec{align-content:start;align-self:start}
+
+.stp{list-style:decimal;margin:14px 0 18px;padding-left:24px;display:grid;gap:8px}.stp li::marker{font-weight:700;color:var(--blue,currentColor)}

@@ -2,7 +2,7 @@
    D'autres applis partagent ce domaine : on ne lit, n'écrit et n'efface QUE les caches `levelup-…`.
    La progression n'est pas ici (elle est dans localStorage) : une mise à jour ne peut pas la toucher.
    À chaque publication : régénérer files.js et changer le numéro V. */
-const V = '4';
+const V = '5';
 try { importScripts('files.js?v=' + V); } catch (e) { /* sans la liste, on garde au moins la page */ }
 const SCOPE = new URL('./', self.location).href, PRE = 'levelup-', FONTS = 'levelup-fonts-1';
 const LIST = [...new Set(['./', ...(Array.isArray(self.LEVELUP_FILES) ? self.LEVELUP_FILES : [])].map(f => new URL(f, SCOPE).href.split('#')[0]))].filter(u => u.startsWith(SCOPE) && !/\/sw\.js(\?|$)/.test(u));
