@@ -1,6 +1,6 @@
 /* Level Up English — sauvegarde sur l'appareil : profils, copies de secours, import/export, fusion.
    La clé d'origine `levelup-v1` est seulement LUE, jamais modifiée ni effacée.
-   Clés utilisées : levelup-profiles (liste), levelup-p-<id> (progression), levelup-b-<id>-0|1|x (secours), levelup-x-<id> (texte abîmé gardé). */
+   Clés utilisées : levelup-profiles (liste), levelup-p-<id> (progression), levelup-b-<id>-0|1|x (secours), -s|t (bouton Sauvegarder), levelup-x-<id> (texte abîmé gardé). */
 (function () {
 'use strict';
 const OLD = 'levelup-v1', IDX = 'levelup-profiles', P = 'levelup-p-', B = 'levelup-b-', X = 'levelup-x-';
@@ -78,14 +78,21 @@ const fromBackup = id => {
   const b = slots(id)[0]; if (!b) { trouble('broken', { id }); return { s: null, r: 0 }; }
   const s = parse(get(b.key)).s, r = newRev(0); put(P + id, env(r, s)); trouble('recovered', { id, at: b.at }); return { s, r };
 };
-const slots = id => ['0', '1', 'x'].map(n => { const key = `${B}${id}-${n}`, e = parse(get(key)); return e && isO(e.s) ? { key, at: num(e.at), day: e.d, xp: num(e.s.xp), manual: n === 'x' } : null; }).filter(Boolean).sort((a, b) => b.at - a.at);
+const slots = id => ['0', '1', 'x', 's', 't'].map(n => { const key = `${B}${id}-${n}`, e = parse(get(key)); return e && isO(e.s) ? { key, at: num(e.at), day: e.d, xp: num(e.s.xp), manual: n === 'x', quick: n === 's' || n === 't' } : null; }).filter(Boolean).sort((a, b) => b.at - a.at);
 /* Copies tournantes : au premier enregistrement de chaque jour, la dernière version saine est mise de côté ; on garde les 2 plus récentes. */
 const backup = (id, slot) => {
   const t = get(P + id), e = parse(t); if (!good(e) || !e.s) return; const d = dayOf(St.now());
   if (slot == null) { const old = [0, 1].map(n => parse(get(`${B}${id}-${n}`))); if (old.some(o => o && o.d === d)) return; slot = !old[0] ? 0 : !old[1] ? 1 : num(old[0].at) <= num(old[1].at) ? 0 : 1; }
   raw(`${B}${id}-${slot}`, JSON.stringify({ d, at: num(e.at), s: e.s }));
 };
-St.backups = (id = St.current) => slots(id).map(({ key, at, day, xp, manual }) => ({ key, at, day, xp, manual }));
+St.backups = (id = St.current) => slots(id).map(({ key, at, day, xp, manual, quick }) => ({ key, at, day, xp, manual, quick }));
+/* Bouton « Sauvegarder » : écrit la progression, en garde un point de retour, puis relit les deux. Vrai seulement si tout est bien là.
+   Un point plus avancé que la progression actuelle (profil recommencé) est mis de côté au lieu d'être remplacé. */
+St.keep = () => {
+  if (!live || blocked) return false; dirty = true; if (!St.flush()) return false; const id = St.current, S1 = `${B}${id}-s`, S2 = `${B}${id}-t`;
+  const old = parse(get(S1)), far = parse(get(S2)); if (old && isO(old.s) && num(old.s.xp) > num(live.xp) && (!far || !isO(far.s) || num(old.s.xp) >= num(far.s.xp)) && !raw(S2, get(S1))) return false;
+  backup(id, 's'); const p = parse(get(P + id)), q = parse(get(S1)); return !!(p && q && q.at === num(p.at) && isO(q.s) && num(q.s.xp) === num(live.xp));
+};
 St.restoreBackup = key => { const e = parse(get(key)); if (!e || !isO(e.s) || !key.startsWith(`${B}${St.current}-`)) return null; return St.replace(e.s); };
 
 /* ---------- Démarrage ---------- */
@@ -113,7 +120,7 @@ St.boot = () => {
   return open(id);
 };
 const open = id => { live = null; dirty = false; wrote = moved = false; St.current = id; if (!id) { base = 0; return null; } const c = read(id); base = c.r; return c.s; };
-const wipe = id => { del(P + id); ['0', '1', 'x'].forEach(n => del(`${B}${id}-${n}`)); del(X + id); del('levelup-sync-' + id); };
+const wipe = id => { del(P + id); ['0', '1', 'x', 's', 't'].forEach(n => del(`${B}${id}-${n}`)); del(X + id); del('levelup-sync-' + id); };
 
 St.create = ({ name = '', avatar = null, state = null } = {}) => { const id = rid(8), s = isO(state) ? tidy(state) : null; if (!put(P + id, env(newRev(0), s))) { trouble('full'); return null; } editIdx(o => { o.list = o.list.filter(p => p.id !== id); o.list.push(Object.assign(card(id, s || {}, { name, avatar }), name ? { name: String(name).slice(0, 40) } : {})); }); return id; };
 St.switchTo = id => { if (!readIdx().list.some(p => p.id === id)) return null; St.flush(); editIdx(o => { o.cur = id; }); const s = open(id); emit('switch', { id, state: s }); return s; };
