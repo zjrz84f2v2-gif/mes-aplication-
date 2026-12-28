@@ -1,2 +1,2 @@
-/* Chargé en premier : les fichiers de contenu remplissent LU. */
-window.LU = { levels: [], bts: [], talks: [], placement: [], examiner: [], exams: { co: [], ce: [], ee: [], eo: [] } };
+/* Le contenu des leçons se range ici. */
+window.LU = { levels: [], bts: [], tracks: [], more: {}, talks: [], docs: [], placement: [], examiner: [], exams: { co: [], ce: [], ee: [], eo: [] } };

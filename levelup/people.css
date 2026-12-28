@@ -1,0 +1,63 @@
+/* Personnages (.pp-) et mini-films (.st-) */
+.pp{display:block;overflow:hidden;border-radius:50%}
+.pp[viewBox="0 0 132 240"]{border-radius:0;overflow:visible}
+.pp-j,.pp-talk,.pp-br,.pp-eyes{transform-origin:0 0}
+.pp-eyes{animation:pp-blink 5s var(--pd,0s) infinite}
+.pp-talk{animation:pp-talk .92s ease-in-out infinite}
+.pp-br{animation:pp-breath 3.600s ease-in-out var(--pd,0s) infinite}
+@keyframes pp-blink{0%,94%,100%{transform:scaleY(1)}96.500%,97.500%{transform:scaleY(.08)}}
+@keyframes pp-talk{0%,100%{transform:scale(1,.45)}18%{transform:scale(1.04,1.05)}34%{transform:scale(.8,.6)}52%{transform:scale(.95,1.15)}70%{transform:scale(1.05,.35)}86%{transform:scale(.72,.95)}}
+@keyframes pp-breath{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.300px)}}
+.pp-still .pp-eyes,.pp-still .pp-br,.pp-still .pp-talk{animation:none}
+
+/* scènes à décrire : fixes */
+.sc{display:block;width:100%;height:auto;border-radius:20px;background:#DCE6FF}
+.sc .pp-eyes,.sc .pp-br,.sc .pp-talk{animation:none}
+
+/* mini-films */
+.st{display:grid;gap:12px;width:100%}
+.st-screen{position:relative;overflow:hidden;border-radius:20px;background:#DCE6FF;aspect-ratio:16/10;isolation:isolate}
+.st-screen>svg{display:block;width:100%;height:100%}
+.st-a,.st-dir{transform-origin:0 0}
+.st-a{transition:transform var(--mv,.8s) cubic-bezier(.45,.05,.4,1),opacity .3s ease-out}
+.st-dir{transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+.st .pp-j{transition:transform .42s cubic-bezier(.34,1.35,.64,1)}
+.st-p{transition:transform var(--pt,.7s) cubic-bezier(.45,.05,.3,1),opacity .28s ease-out;transform-origin:0 0}
+.st-cam{transform-origin:0 0;transition:transform 1.100s cubic-bezier(.45,.05,.2,1)}
+.st-now .st-a,.st-now .st-dir,.st-now .pp-j,.st-now .st-p,.st-now .st-cam{transition:none!important}
+.st-walk .pp-j[data-j=ln1]{animation:st-leg .46s ease-in-out infinite alternate}
+.st-walk .pp-j[data-j=lf1]{animation:st-leg .46s ease-in-out infinite alternate-reverse}
+.st-walk .pp-j[data-j=ln2]{animation:st-shin .92s ease-in-out infinite}
+.st-walk .pp-j[data-j=lf2]{animation:st-shin .92s ease-in-out -.46s infinite}
+.st-walk .st-swing .pp-j[data-j=an1]{animation:st-arm .46s ease-in-out infinite alternate-reverse}
+.st-walk .pp-br{animation:st-bob .46s ease-in-out infinite}
+@keyframes st-leg{from{transform:rotate(24deg)}to{transform:rotate(-28deg)}}
+@keyframes st-shin{0%,100%{transform:rotate(26deg)}30%{transform:rotate(4deg)}60%{transform:rotate(6deg)}80%{transform:rotate(42deg)}}
+@keyframes st-arm{from{transform:rotate(22deg)}to{transform:rotate(-26deg)}}
+@keyframes st-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.st-wave .pp-j[data-j=af2]{animation:st-wave .34s ease-in-out infinite alternate}
+@keyframes st-wave{from{transform:rotate(-54deg)}to{transform:rotate(-8deg)}}
+.st-shake{animation:st-shake .24s ease-in-out infinite alternate}
+@keyframes st-shake{from{transform:translateX(-1.500px) rotate(-1.200deg)}to{transform:translateX(1.500px) rotate(1.200deg)}}
+.st-jump{animation:st-jump .5s cubic-bezier(.3,.6,.5,1) infinite alternate}
+@keyframes st-jump{to{transform:translateY(-16px)}}
+.st-wag{animation:st-wag .2s ease-in-out infinite alternate}
+@keyframes st-wag{from{transform:rotate(-14deg)}to{transform:rotate(18deg)}}
+.st-rain{animation:st-rain .7s linear infinite}
+@keyframes st-rain{to{transform:translate(-12px,60px)}}
+.st-steam{animation:st-steam 2.400s ease-out infinite}
+@keyframes st-steam{0%{transform:translateY(5px);opacity:0}35%{opacity:.8}100%{transform:translateY(-9px);opacity:0}}
+.st-paused *{animation-play-state:paused!important}
+.st-sub{min-height:86px;display:grid;align-content:start;gap:3px;text-align:center;text-wrap:balance;padding:0 6px}
+.st-sub b{font-weight:600;font-size:19px;line-height:1.35;color:var(--ink)}
+.st-sub span{font-size:15.500px;line-height:1.4;color:var(--mut)}
+.st-sub i{font-style:normal;font-size:14px;font-weight:600;color:var(--blueT)}
+.st-sub:empty{min-height:0}
+:root[data-motion=reduce] :is(.pp,.st) :is(.pp-eyes,.pp-br,.pp-talk,.pp-j,.st-shake,.st-jump,.st-wag,.st-rain,.st-steam){animation:none!important}
+:root[data-motion=reduce] .st :is(.st-a,.st-dir,.pp-j,.st-p,.st-cam){transition:none!important}
+:root[data-motion=reduce] .st-steam{opacity:.7}
+@media (prefers-reduced-motion:reduce){
+  :is(.pp,.st) :is(.pp-eyes,.pp-br,.pp-talk,.pp-j,.st-shake,.st-jump,.st-wag,.st-rain,.st-steam){animation:none!important}
+  .st :is(.st-a,.st-dir,.pp-j,.st-p,.st-cam){transition:none!important}
+  .st-steam{opacity:.7}
+}

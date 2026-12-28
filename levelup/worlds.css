@@ -1,0 +1,58 @@
+/* Univers : décor de la carte. Mouvements rares, transform et opacity seulement. */
+.wd{display:block;width:100%;height:auto;overflow:hidden;pointer-events:none;user-select:none}
+.wd-spin,.wd-spinx,.wd-sway,.wd-jet,.wd-flame,.wd-flag,.wd-ring,.wd-swing,.wd-arm,.wd-tick,.wd-wave,.wd-sand{transform-box:fill-box}
+.wd-spin{transform-origin:center;animation:wd-spin 14s linear infinite}
+.wd-tick{transform-origin:center;animation:wd-spin 30s linear infinite}
+.wd-spinx{transform-origin:center;animation:wd-spinx 2.4s ease-in-out infinite alternate}
+.wd-sway{transform-origin:50% 100%;animation:wd-sway 5s ease-in-out infinite alternate}
+.wd-swing{transform-origin:50% 0;animation:wd-swing 2.2s ease-in-out infinite alternate}
+.wd-ring{transform-origin:50% 0;animation:wd-ring 6s ease-in-out infinite}
+.wd-wave{transform-origin:0 100%;animation:wd-hi 3.6s ease-in-out infinite}
+.wd-flag{transform-origin:0 50%;animation:wd-flag 2.6s ease-in-out infinite alternate}
+.wd-jet{transform-origin:50% 100%;animation:wd-jet 1.8s ease-in-out infinite alternate}
+.wd-flame{transform-origin:50% 100%;animation:wd-flame .9s ease-in-out infinite alternate}
+.wd-arm{transform-origin:20% 100%;animation:wd-arm 4.5s ease-in-out infinite alternate}
+.wd-bob{animation:wd-bob 4.4s ease-in-out infinite alternate}
+.wd-bobs{animation:wd-side 5s ease-in-out infinite alternate}
+.wd-skate{animation:wd-skate 6s ease-in-out infinite alternate}
+.wd-drift{animation:wd-drift 16s ease-in-out infinite alternate}
+.wd-wave2{animation:wd-side 6s ease-in-out infinite alternate}
+.wd-fly{animation:wd-fly 11s ease-in-out infinite alternate}
+.wd-hook{animation:wd-hook 6s ease-in-out infinite alternate}
+.wd-cable{animation:wd-cable 9s ease-in-out infinite alternate}
+.wd-train{animation:wd-train 14s ease-in-out infinite}
+.wd-taxi{animation:wd-taxi 9s ease-in-out infinite alternate}
+.wd-belt{animation:wd-belt 2.6s cubic-bezier(.6,0,.3,1) infinite}
+.wd-rise{animation:wd-rise 2.4s ease-out infinite}
+.wd-sand{animation:wd-blink 1.6s ease-in-out infinite alternate}
+.wd-smoke{opacity:0;animation:wd-smoke 4.8s ease-out infinite}
+.wd-blink{animation:wd-blink 1.8s ease-in-out infinite alternate}
+.wd-glow{animation:wd-glow 5.2s ease-in-out infinite alternate}
+@keyframes wd-spin{to{transform:rotate(360deg)}}
+@keyframes wd-spinx{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
+@keyframes wd-sway{from{transform:rotate(-1.6deg)}to{transform:rotate(2deg)}}
+@keyframes wd-swing{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@keyframes wd-ring{0%,72%,100%{transform:none}78%,90%{transform:rotate(18deg)}84%,96%{transform:rotate(-16deg)}}
+@keyframes wd-hi{0%,55%,100%{transform:none}65%,85%{transform:rotate(-16deg)}75%,95%{transform:rotate(10deg)}}
+@keyframes wd-flag{from{transform:skewY(-3deg)}to{transform:skewY(4deg) scaleX(.95)}}
+@keyframes wd-jet{from{transform:scaleY(.86)}to{transform:none}}
+@keyframes wd-flame{from{transform:scale(1.04,.9)}to{transform:scale(.95,1.1)}}
+@keyframes wd-arm{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes wd-bob{from{transform:translateY(1px)}to{transform:translateY(-5px)}}
+@keyframes wd-side{from{transform:translateX(-5px)}to{transform:translateX(6px)}}
+@keyframes wd-skate{from{transform:translateX(-26px)}to{transform:translateX(6px)}}
+@keyframes wd-drift{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+@keyframes wd-fly{from{transform:none}to{transform:translate(18px,-12px)}}
+@keyframes wd-hook{from{transform:translateY(-10px)}to{transform:translateY(12px)}}
+@keyframes wd-cable{from{transform:translate(-34px,-8.6px)}to{transform:translate(34px,8.6px)}}
+@keyframes wd-train{0%,8%{transform:translateX(-215px)}34%,74%{transform:none}96%,100%{transform:translateX(-215px)}}
+@keyframes wd-taxi{0%,20%{transform:translateX(-10px)}80%,100%{transform:translateX(5px)}}
+@keyframes wd-belt{0%,30%{transform:none}100%{transform:translateX(72px)}}
+@keyframes wd-rise{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
+@keyframes wd-smoke{0%{opacity:0;transform:scale(.3)}18%{opacity:.75}100%{opacity:0;transform:translate(9px,-30px) scale(1.25)}}
+@keyframes wd-blink{from{opacity:1}to{opacity:.35}}
+@keyframes wd-glow{from{opacity:.15;transform:none}to{opacity:1;transform:translate(8px,-9px)}}
+.wd-off *{animation-play-state:paused!important}
+:root[data-motion=reduce] .wd *{animation:none!important}
+:root[data-motion=reduce] .wd-smoke:nth-child(2){opacity:.6;transform:translate(3px,-9px) scale(.7)}
+@media (prefers-reduced-motion:reduce){.wd *{animation:none!important}.wd-smoke:nth-child(2){opacity:.6;transform:translate(3px,-9px) scale(.7)}}

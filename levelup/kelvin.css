@@ -1,0 +1,174 @@
+/* Kelvin : mouvements du personnage (transform et opacity seulement) et effets de récompense. */
+.kv{display:inline-block;position:relative;flex:none;line-height:0;vertical-align:bottom;contain:layout style}
+.kv svg{overflow:visible;display:block}
+.kv g{transform-origin:0 0}
+.kv-ic{overflow:visible}.kv-ic *{animation:none!important}
+.kv{--io:cubic-bezier(.45,.05,.55,.95);--o:cubic-bezier(.16,1,.3,1);--i:cubic-bezier(.7,0,.84,0);--s:cubic-bezier(.34,1.56,.64,1)}
+
+/* poses : glissent d'une humeur à l'autre */
+.kv-a,.kv-f{transition:transform .5s var(--s)}
+.kv-h{transition:transform .3s var(--o)}.kv-h[data-f]{transform:scaleX(-1)}
+.kv-br{transition:transform .35s var(--s)}
+.kv-pu,.kv-ld,.kv-lo{transition:transform .3s var(--o)}
+.kv-fc{transition:transform .45s var(--o)}
+
+/* vie au repos : respiration, clignement, balancement */
+.kv .kv-all,.kv .kv-bd{transform-origin:0 200px}
+.kv-bd{animation:kv-br 3.4s var(--io) infinite}
+.kv-a.l .kv-sw{animation:kv-sw 3.4s var(--io) infinite}
+.kv-a.r .kv-sw{animation:kv-sw 3.4s var(--io) -.25s infinite}
+.kv-bk{animation:kv-bk 4.6s infinite}
+.kv-tail,.kv-cape{transform-origin:20px 176px!important;animation:kv-tail 3.6s var(--io) infinite}
+.kv-cape{transform-origin:0 120px!important;animation-name:kv-cape}
+.kv-hair{transform-origin:-24px 60px!important;animation:kv-tail 3.8s var(--io) infinite}
+.kv-hair.b{animation-delay:-.5s}
+.kv-fin{transform-origin:0 110px!important;animation:kv-fin 3.4s var(--io) infinite}
+.kv-wing{animation:kv-wl 2.8s var(--io) infinite}.kv-wing.l{transform-origin:-34px 124px!important}.kv-wing.r{transform-origin:34px 124px!important;animation-name:kv-wr}
+.kv-cl{animation:kv-cl 4.4s var(--io) infinite}
+.kv-bolt{animation:kv-bolt 3.6s infinite}
+.kv-halo{transform-origin:0 52px!important;animation:kv-spin 24s linear infinite}
+.kv-prop{animation:kv-prop .9s linear infinite}
+.kv-flm{transform-origin:0 22px!important;animation:kv-flm .5s var(--io) infinite alternate}
+.kv[data-s="10"] .kv-all{animation:kv-flt 3.4s var(--io) infinite}
+.kv[data-s="10"] .kv-l.l{transform:rotate(7deg)}.kv[data-s="10"] .kv-l.r{transform:rotate(4deg)}
+@keyframes kv-br{0%,100%{transform:none}50%{transform:scale(1.014,.982)}}
+@keyframes kv-sw{0%,100%{transform:none}50%{transform:rotate(5deg)}}
+@keyframes kv-bk{0%,44%,50%,94%,100%{transform:none;animation-timing-function:var(--i)}47%,97%{transform:translateY(25px);animation-timing-function:var(--o)}}
+@keyframes kv-tail{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes kv-cape{0%,100%{transform:none}50%{transform:scale(1.05,.985)}}
+@keyframes kv-fin{0%,100%{transform:none}50%{transform:translateY(-1.5px) scale(1.035,1)}}
+@keyframes kv-wl{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(6deg)}}
+@keyframes kv-wr{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-6deg)}}
+@keyframes kv-cl{0%,100%{transform:none}50%{transform:translateY(-3px)}}
+@keyframes kv-bolt{0%,62%,70%,78%,100%{opacity:1}66%,74%{opacity:.15}}
+@keyframes kv-spin{to{transform:rotate(360deg)}}
+@keyframes kv-prop{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+@keyframes kv-flm{from{transform:scale(1)}to{transform:scale(.8,1.2)}}
+@keyframes kv-flt{0%,100%{transform:translateY(-6px)}50%{transform:translateY(-12px)}}
+
+/* salue */
+.kv[data-m=hi] .kv-a.r .kv-fw{animation:kv-wave .62s var(--io) infinite alternate}
+.kv[data-m=hi] .kv-fc{transform:rotate(-2deg)}
+@keyframes kv-wave{from{transform:rotate(-20deg)}to{transform:rotate(16deg)}}
+/* saute de joie */
+.kv[data-m=happy] .kv-all,.kv[data-m=party] .kv-all{animation:kv-jump .86s infinite}
+.kv[data-m=happy] .kv-sh,.kv[data-m=party] .kv-sh{transform-origin:0 207px;animation:kv-jsh .86s infinite}
+.kv[data-m=happy] .kv-sw,.kv[data-m=party] .kv-sw{animation:kv-flap .43s var(--io) infinite alternate}
+.kv[data-m=happy] .kv-l,.kv[data-m=party] .kv-l{animation:kv-kick .86s infinite}
+.kv[data-m=party] .kv-all{animation-duration:1.05s}.kv[data-m=party] .kv-sh,.kv[data-m=party] .kv-l{animation-duration:1.05s}
+@keyframes kv-jump{0%,100%{transform:scale(1.07,.91);animation-timing-function:var(--o)}42%{transform:translateY(-20px) scale(.97,1.04);animation-timing-function:var(--i)}80%{transform:scale(1);animation-timing-function:ease-out}}
+@keyframes kv-jsh{0%,80%,100%{transform:none;animation-timing-function:var(--o)}42%{transform:scale(.72);animation-timing-function:var(--i)}}
+@keyframes kv-flap{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes kv-kick{0%,80%,100%{transform:none;animation-timing-function:var(--o)}42%{transform:rotate(16deg);animation-timing-function:var(--i)}}
+/* applaudit */
+.kv[data-m=clap] .kv-sw{animation:kv-clap .4s infinite}
+.kv[data-m=clap] .kv-ray{animation:kv-pop .4s infinite}
+.kv[data-m=clap] .kv-bd{animation-duration:.8s}
+@keyframes kv-clap{0%,100%{transform:none;animation-timing-function:var(--o)}50%{transform:rotate(20deg);animation-timing-function:var(--i)}}
+@keyframes kv-pop{0%,30%{opacity:1}70%,100%{opacity:0}}
+/* réfléchit */
+.kv[data-m=think] .kv-pu{transform:translate(2.6px,-3.6px)}
+.kv[data-m=think] .kv-fc{transform:rotate(3deg) translate(2px,-1px)}
+.kv[data-m=think] .kv-sw{animation:none}
+.kv[data-m=think] .kv-a.r .kv-fw{animation:kv-tap 1.5s infinite}
+.kv-dot{animation:kv-dot 2.6s var(--o) infinite}.kv-dot.b{animation-delay:.16s}.kv-dot.c{animation-delay:.32s}
+@keyframes kv-tap{0%,55%,75%,100%{transform:none}65%,85%{transform:rotate(-7deg)}}
+@keyframes kv-dot{0%{transform:scale(.2);opacity:0}16%,84%{transform:none;opacity:1}100%{transform:scale(.9);opacity:0}}
+/* encourage */
+.kv[data-m=cheer] .kv-all{animation:kv-bob .5s var(--io) infinite alternate}
+.kv[data-m=cheer] .kv-a.r .kv-sw{animation:kv-pump .5s infinite}
+.kv[data-m=cheer] .kv-a.l .kv-sw{animation:kv-flap .5s var(--io) infinite alternate}
+.kv[data-m=cheer] .kv-ray{animation:kv-pop .5s infinite}
+@keyframes kv-bob{from{transform:none}to{transform:translateY(-4px) rotate(2deg)}}
+@keyframes kv-pump{0%,100%{transform:translateY(5px) rotate(-16deg);animation-timing-function:var(--o)}50%{transform:translateY(-3px) rotate(4deg);animation-timing-function:var(--i)}}
+/* compatit */
+.kv[data-m=oops] .kv-pu{transform:translate(-1px,2.6px) scale(1.05)}
+.kv[data-m=oops] .kv-fc{transform:rotate(-4deg) translateY(1px)}
+.kv[data-m=oops] .kv-a.r .kv-fw{animation:kv-tap 1s var(--io) infinite}
+.kv-swt{animation:kv-swt 2.2s var(--i) infinite}
+@keyframes kv-swt{0%{transform:translateY(-6px) scale(.4);opacity:0}25%,60%{transform:none;opacity:1}100%{transform:translateY(16px);opacity:0}}
+/* dort */
+.kv[data-m=sleep] .kv-bd{animation:kv-slp 4.4s var(--io) infinite}
+.kv[data-m=sleep] .kv-sw{animation:none}
+.kv[data-m=sleep] .kv-fc{transform:rotate(4deg) translateY(2px)}
+.kv-sn{animation:kv-sn 4.4s var(--io) infinite}
+.kv-z{animation:kv-z 4.4s var(--o) infinite}.kv-z.b{animation-delay:.7s}
+@keyframes kv-slp{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(1.5deg) scale(1.03,.965)}}
+@keyframes kv-sn{0%,100%{transform:scale(1.15)}50%{transform:scale(.6)}}
+@keyframes kv-z{0%{transform:translate(-8px,10px) scale(.3);opacity:0}30%,70%{transform:none;opacity:1}100%{transform:translate(6px,-12px) scale(1.1);opacity:0}}
+/* fête */
+.kv-twk{animation:kv-twk 1.1s var(--io) infinite alternate}.kv-twk.b{animation-delay:-.6s}
+.kv-cf{animation:kv-cf 1.6s infinite;animation-delay:var(--d)}
+@keyframes kv-twk{from{transform:scale(.78) rotate(-8deg)}to{transform:scale(1.08) rotate(8deg)}}
+@keyframes kv-cf{0%{transform:translateY(16px) scale(.3);opacity:0;animation-timing-function:var(--o)}35%{transform:translateY(-8px);opacity:1;animation-timing-function:var(--i)}100%{transform:translateY(34px) rotate(200deg);opacity:0}}
+/* marche */
+.kv[data-m=walk] .kv-l{animation:kv-stp .72s var(--io) infinite}
+.kv[data-m=walk] .kv-l.r{animation-delay:-.36s}
+.kv[data-m=walk] .kv-a .kv-sw{animation:kv-arm .72s var(--io) infinite}
+.kv[data-m=walk] .kv-a.l .kv-sw{animation-delay:-.36s}
+.kv[data-m=walk] .kv-bd{animation:kv-wdl .72s var(--io) infinite}
+.kv[data-m=walk] .kv-pu{transform:translateX(1.8px)}
+.kv[data-m=walk] .kv-fc{transform:translateX(3px)}
+@keyframes kv-stp{0%,100%{transform:translateY(-7px) rotate(17deg)}50%{transform:rotate(-9deg)}}
+@keyframes kv-arm{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-14deg)}}
+@keyframes kv-wdl{0%,100%{transform:rotate(-2.6deg)}25%,75%{transform:translateY(-3px)}50%{transform:rotate(2.6deg)}}
+/* parle */
+.kv-tk{animation:kv-tk .56s var(--io) infinite}
+.kv[data-m=talk] .kv-a.r .kv-sw{animation:kv-ges 1.7s var(--io) infinite}
+.kv[data-m=talk] .kv-fc{animation:kv-nod 1.7s var(--io) infinite}
+@keyframes kv-tk{0%,100%{transform:scale(1,.35)}28%{transform:scale(.95,1)}52%{transform:scale(1.05,.55)}76%{transform:scale(.82,1.1)}}
+@keyframes kv-ges{0%,100%{transform:none}35%{transform:rotate(15deg)}65%{transform:rotate(-7deg)}}
+@keyframes kv-nod{0%,100%{transform:none}50%{transform:translateY(2px) rotate(1.5deg)}}
+/* fierté */
+.kv[data-m=proud] .kv-ld{transform:translateY(6.5px)}
+.kv[data-m=proud] .kv-sw{animation:none}
+.kv[data-m=proud] .kv-fc{transform:translateY(-2px)}
+/* wow */
+.kv[data-m=wow] .kv-pu{transform:scale(.8)}
+.kv[data-m=wow] .kv-sw{animation-duration:1.2s}
+.kv[data-m=wow] .kv-ray{animation:kv-ray 1.2s var(--o) infinite}
+@keyframes kv-ray{0%{transform:scale(.94);opacity:0}30%,75%{transform:none;opacity:1}100%{opacity:0}}
+/* particules de l'effet porté */
+.kv-p{animation:kv-p 4.2s var(--io) infinite;animation-delay:var(--d)}
+.kv[data-x=fx-flocons] .kv-p,.kv[data-x=fx-petales] .kv-p{animation-name:kv-pd}
+.kv[data-x=fx-lucioles] .kv-p{animation-name:kv-pl}
+@keyframes kv-p{0%{transform:translateY(16px) scale(.3);opacity:0}25%,72%{opacity:1}50%{transform:translate(3px,-4px)}100%{transform:translateY(-20px) scale(.85);opacity:0}}
+@keyframes kv-pd{0%{transform:translateY(-18px) rotate(-30deg);opacity:0}22%,75%{opacity:1}50%{transform:translate(5px,2px) rotate(20deg)}100%{transform:translateY(20px) rotate(60deg);opacity:0}}
+@keyframes kv-pl{0%,100%{transform:none;opacity:.25}30%{transform:translate(6px,-7px);opacity:1}65%{transform:translate(-5px,-3px);opacity:.5}80%{opacity:1}}
+
+/* arrêts */
+.kv.still *{animation:none!important;transition:none!important}
+.kv.off *{animation-play-state:paused!important}
+:root[data-motion=reduce] .kv *,:root[data-motion=reduce] .kv-up,:root[data-motion=reduce] .kv-up *,:root[data-motion=reduce] .kv-chest *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.kv *,.kv-up,.kv-up *,.kv-chest *{animation:none!important;transition:none!important}}
+
+/* ---------- effets ---------- */
+.kv-layer{position:fixed;inset:0;z-index:950;pointer-events:none;overflow:hidden;contain:strict}
+.kv-layer i{position:absolute;display:block;will-change:transform,opacity}
+.kv-layer svg{display:block}
+.kv-chest{display:grid;justify-items:center;position:relative;text-align:center;width:100%}
+.kv-chest>svg{width:min(210px,58vw);height:auto;overflow:visible;transform-origin:50% 92%}
+.kv-chest.full{position:fixed;inset:0;z-index:900;align-content:center;background:var(--bg,#0A0F2E)}
+.kv-clid{transform-origin:100px 92px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.kv-cbk,.kv-cin{opacity:0}.kv-cin{transform:translateY(22px);transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
+.kv-chest.open .kv-cbk,.kv-chest.open .kv-cin{opacity:1}.kv-chest.open .kv-cin{transform:none}
+.kv-chest.open .kv-clid{transform:translateY(-46px) scale(1,.5)}
+.kv-loot{display:grid;justify-items:center;gap:8px;margin-top:4px;opacity:0;transform:translateY(34px) scale(.7);transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .25s cubic-bezier(.16,1,.3,1)}
+.kv-chest.show .kv-loot{opacity:1;transform:none}
+.kv-loot p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;margin:0;font-size:19px;font-weight:600;color:var(--ink,#fff)}
+.kv-li{display:grid;place-items:center;width:112px;height:112px;border-radius:28px;background:var(--sf,#141C4A)}
+.kv-lc{display:inline-flex;align-items:center;gap:8px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.kv-lc>span{width:30px;height:30px;line-height:0}
+.kv-up{position:fixed;inset:0;z-index:940;display:grid;overflow:auto;background:#0A0F2E;color:#fff;animation:kv-in .3s cubic-bezier(.16,1,.3,1)}
+.kv-uin{margin:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));width:min(100%,420px);display:grid;justify-items:center;gap:10px;text-align:center}
+.kv-us{position:relative;margin:clamp(6px,3vh,26px) 0 14px}.kv-uin>:not(.kv-us){position:relative;z-index:1}.kv-u1{position:relative;transform-origin:50% 90%}
+.kv-sun{position:absolute;left:-42%;top:-36%;width:184%;height:auto;overflow:visible;fill:#1B2A7A;opacity:0;transform:scale(.5);transition:opacity .3s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.kv-sun path:nth-child(even){fill:#2A2080}
+.kv-up.on .kv-sun{opacity:1;transform:none}
+.kv-ur{margin:0;padding:5px 16px;border-radius:12px;background:#FFC861;color:#3A2400;font-weight:700;font-size:17px}
+.kv-up h2{font-size:clamp(24px,7.4vw,31px);line-height:1.15;margin:4px 0 0;color:#fff}.kv-ud{margin:0;color:#C3CCF5;font-size:17px;min-height:3em;max-width:32ch}
+.kv-ur,.kv-up h2,.kv-ud,.kv-up .btn{opacity:0;transform:translateY(16px);transition:opacity .3s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.34,1.56,.64,1)}
+.kv-up.on .kv-ur,.kv-up.on h2,.kv-up.on .kv-ud,.kv-up.on .btn{opacity:1;transform:none}
+.kv-up.on h2{transition-delay:.08s}.kv-up.on .kv-ud{transition-delay:.15s}.kv-up.on .btn{transition-delay:.24s}
+.kv-up .btn{margin-top:8px}.kv-up .btn:not(.x){min-height:54px;width:100%;border-radius:17px;background:#23D791;color:#04261A;font-weight:600;font-size:17.5px;border:0;text-align:center}
+.kv-up .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes kv-in{from{opacity:0}}
