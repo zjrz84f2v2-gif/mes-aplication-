@@ -140,8 +140,8 @@ function hitRx(re, x) {
 const plays = {};
 const tierOf = l => { if (typeof l === 'string') { const s = l.toUpperCase(); if (/^A1|^PRE/.test(s)) return 0; if (/^A2|^B1/.test(s)) return 1; if (/^[BC]/.test(s)) return 2; l = +l || 1; } l = l == null ? 1 : +l; return l <= 3 ? 0 : l <= 9 ? 1 : 2; };
 const slotsIn = s => [...s.matchAll(/\{(\w+)!?\}/g)].map(m => m[1]);
-const SCR = { 'intro-1': 'emma', 'intro-2': 'david', 'hobby-1': 'jack', 'hobby-2': 'emma', 'food-1': 'sofia', 'food-2': 'sofia', 'travel-1': 'grace', 'travel-2': 'omar', 'job-1': 'grace', 'job-2': 'hughes', 'company-1': 'sam', 'company-2': 'olsen', 'exam-1': 'nora', 'exam-2': 'hughes' };
-const SCW = { intro: 'bureau', hobby: 'village', food: 'restaurant', travel: 'voyage', job: 'bureau', company: 'industrie', exam: 'examens' };
+const SCR = { 'intro-1': 'emma', 'intro-2': 'david', 'hobby-1': 'jack', 'hobby-2': 'emma', 'food-1': 'sofia', 'food-2': 'sofia', 'travel-1': 'grace', 'travel-2': 'omar', 'job-1': 'grace', 'job-2': 'hughes', 'company-1': 'sam', 'company-2': 'olsen', 'exam-1': 'nora', 'exam-2': 'hughes', 'archi-1': 'sofia', 'archi-2': 'hughes' };
+const SCW = { intro: 'bureau', hobby: 'village', food: 'restaurant', travel: 'voyage', job: 'bureau', company: 'industrie', exam: 'examens', archi: 'maison' };
 const talkOf = id => ((window.LU || {}).talks || []).find(t => t.id === id);
 const sceneOf = id => id === 'free' ? D.FREE : D.SCENES.find(s => s.id === id);
 const theme = id => D.THEMES.find(t => t.id === id);
@@ -337,7 +337,7 @@ function start(id, opt = {}) {
 
 const meta = s => ({ id: s.id, who: s.who, title: s.title, place: s.place, lvl: s.lvl, world: s.world, goal: s.goal, kind: s.kind || 'scene' });
 window.Dialog = {
-  get LIST() { return [...D.SCENES.map(meta), { ...meta(D.FREE), themes: D.THEMES.map(t => ({ id: t.id, fr: t.fr })) }, ...((window.LU || {}).talks || []).map(t => ({ id: t.id, who: SCR[t.id] || 'emma', title: t.title, place: t.scene, lvl: t.lvl, world: SCW[t.id.split('-')[0]] || 'village', goal: `Dialogue guidé en ${t.turns.length} répliques.`, kind: 'script' }))]; },
+  get LIST() { return [...D.SCENES.map(meta), { ...meta(D.FREE), themes: D.THEMES.map(t => ({ id: t.id, fr: t.fr })) }, ...((window.LU || {}).talks || []).map(t => ({ id: t.id, who: SCR[t.id] || 'emma', title: t.title, place: t.scene, lvl: t.lvl, job: t.job, world: SCW[t.id.split('-')[0]] || 'village', goal: `Dialogue guidé en ${t.turns.length} répliques.`, kind: 'script' }))]; },
   start, _norm: norm, _extract: extract
 };
 })();
