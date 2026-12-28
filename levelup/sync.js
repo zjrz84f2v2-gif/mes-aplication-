@@ -12,9 +12,9 @@ Object.defineProperty(Sy, 'ready', { get: () => !!(cfg().apiKey && cfg().project
 /* ---------- États lisibles ---------- */
 const TXT = { off: 'Synchronisation non disponible sur cette version.', out: 'Pas de compte relié : ta progression est gardée sur cet appareil.', choice: 'Ce compte a déjà une progression : choisis quoi en faire.', syncing: 'Synchronisation en cours…', ok: 'Ta progression est à jour sur tous tes appareils.', pending: 'Des progrès attendent d’être envoyés.', offline: 'Hors connexion : tout est gardé ici et partira au retour du réseau.', error: 'La synchronisation a échoué. Rien n’est perdu, on réessaiera.' };
 const ERR = {
-  EMAIL_EXISTS: 'Un compte existe déjà avec cette adresse. Connecte-toi.', INVALID_EMAIL: 'Cette adresse e-mail n’est pas valide.', MISSING_EMAIL: 'Écris ton adresse e-mail.', MISSING_PASSWORD: 'Écris ton mot de passe.', WEAK_PASSWORD: 'Mot de passe trop court : 8 caractères minimum.', PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'Mot de passe trop simple : mélange lettres, chiffres et symboles.',
-  EMAIL_NOT_FOUND: 'Adresse ou mot de passe incorrect.', INVALID_PASSWORD: 'Adresse ou mot de passe incorrect.', INVALID_LOGIN_CREDENTIALS: 'Adresse ou mot de passe incorrect.', USER_DISABLED: 'Ce compte a été désactivé.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Trop d’essais. Attends quelques minutes.', RESET_PASSWORD_EXCEED_LIMIT: 'Trop de demandes. Réessaie plus tard.',
-  SESSION: 'Ta session a expiré. Reconnecte-toi : ta progression est toujours ici.', OPERATION_NOT_ALLOWED: 'La connexion par e-mail n’est pas activée dans Firebase.', CONFIGURATION_NOT_FOUND: 'La connexion par e-mail n’est pas activée dans Firebase.', BAD_KEY: 'La configuration Firebase est refusée (clé ou nom de projet).', PERMISSION_DENIED: 'Accès refusé par le serveur : les règles de sécurité sont à vérifier.', NO_DB: 'La base de données n’est pas encore créée dans Firebase.', RESOURCE_EXHAUSTED: 'Le service est saturé pour aujourd’hui. On réessaiera plus tard.',
+  EMAIL_EXISTS: 'Ce pseudo est déjà pris. Choisis-en un autre, ou connecte-toi si c’est le tien.', INVALID_EMAIL: 'Pseudo : 3 à 20 lettres ou chiffres, sans symbole.', MISSING_EMAIL: 'Écris ton pseudo.', MISSING_PASSWORD: 'Écris ton code secret.', WEAK_PASSWORD: 'Code secret trop court : 8 caractères minimum.', PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'Code secret trop simple : mélange lettres, chiffres et symboles.',
+  EMAIL_NOT_FOUND: 'Pseudo ou code secret incorrect.', INVALID_PASSWORD: 'Pseudo ou code secret incorrect.', INVALID_LOGIN_CREDENTIALS: 'Pseudo ou code secret incorrect.', USER_DISABLED: 'Ce compte a été désactivé.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Trop d’essais. Attends quelques minutes.', RESET_PASSWORD_EXCEED_LIMIT: 'Trop de demandes. Réessaie plus tard.',
+  SESSION: 'Ta session a expiré. Reconnecte-toi : ta progression est toujours ici.', OPERATION_NOT_ALLOWED: 'La connexion n’est pas activée dans Firebase.', CONFIGURATION_NOT_FOUND: 'La connexion n’est pas activée dans Firebase.', BAD_KEY: 'La configuration Firebase est refusée (clé ou nom de projet).', PERMISSION_DENIED: 'Accès refusé par le serveur : les règles de sécurité sont à vérifier.', NO_DB: 'La base de données n’est pas encore créée dans Firebase.', RESOURCE_EXHAUSTED: 'Le service est saturé pour aujourd’hui. On réessaiera plus tard.',
   OFFLINE: 'Pas de connexion Internet. Réessaie quand le réseau revient.', TOO_BIG: 'Ta progression est trop grosse pour être envoyée. Fais une copie dans un fichier.', BAD_DATA: 'La sauvegarde en ligne est illisible. Rien n’a été modifié ici.', BUSY: 'Un autre appareil enregistre en même temps. On réessaiera.', NOT_READY: 'Les comptes ne sont pas encore activés sur cette version.', NO_PROFILE: 'Crée d’abord ton profil.', WRONG_ACCOUNT: 'Ce n’est pas le compte relié à ce profil.', UNKNOWN: 'Une erreur est survenue. Réessaie dans un moment.',
 };
 const fail = (code, detail) => Object.assign(new Error(ERR[code] || ERR.UNKNOWN), { code: ERR[code] ? code : 'UNKNOWN', detail: detail || code });
@@ -109,7 +109,9 @@ Sy.now = () => {
 
 /* ---------- Compte ---------- */
 const need = () => { if (!Sy.ready) throw fail('NOT_READY'); if (!St() || !St().current) throw fail('NO_PROFILE'); if (offline()) throw fail('OFFLINE'); };
-const mail = e => { e = String(e || '').trim(); if (!e) throw fail('MISSING_EMAIL'); if (!/^\S+@\S+\.\S+$/.test(e)) throw fail('INVALID_EMAIL'); return e; };
+/* Compte = pseudo + code secret, sans e-mail. Firebase exige une adresse : on en fabrique une sous example.com, domaine réservé qui ne reçoit jamais rien. */
+const DOM = '@levelup.example.com', pseudo = e => String(e || '').replace(DOM, '');
+const mail = e => { e = String(e || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-'); if (!e) throw fail('MISSING_EMAIL'); if (!/^[a-z0-9](?:[a-z0-9_-]{1,18})[a-z0-9]$/.test(e)) throw fail('INVALID_EMAIL'); return e + DOM; };
 const begin = (j, pid) => { if (St().current !== pid) throw fail('UNKNOWN', 'profil changé'); ses = { pid, uid: j.localId, email: j.email, refresh: j.refreshToken, linked: false, dirty: true, at: 0 }; setTok(ses, j.idToken, j.expiresIn); return ses; };
 const link = async () => { ses.linked = true; delete ses.expired; keep(ses); if (job) await job; await Sy.now(); return { status }; };
 Sy.signUp = async (email, password) => { need(); email = mail(email); if (String(password || '').length < 8) throw fail('WEAK_PASSWORD'); const pid = St().current; const j = await idp('signUp', { email, password, returnSecureToken: true }); begin(j, pid); return link(); };
@@ -131,7 +133,6 @@ Sy.choose = async how => {
 /* Se déconnecter garde la progression sur l'appareil. On tente d'abord un dernier envoi. */
 Sy.signOut = async () => { if (!ses) return set(Sy.ready ? 'out' : 'off'); const s = ses; if (s.linked && !offline()) await Sy.now(); forget(s); return status; };
 const forget = s => { try { localStorage.removeItem(KEY + s.pid); } catch (e) { /* bloqué */ } if (ses === s) { clearTimeout(timer); timer = null; ses = null; tok = null; set('out'); } };
-Sy.resetPassword = async email => { if (!Sy.ready) throw fail('NOT_READY'); email = mail(email); try { await idp('sendOobCode', { requestType: 'PASSWORD_RESET', email }); } catch (e) { if (e.code !== 'EMAIL_NOT_FOUND') throw e; } return { msg: 'Si un compte existe avec cette adresse, un e-mail vient de partir. Regarde aussi les indésirables.' }; };
 /* Efface les données en ligne puis le compte. La progression reste sur l'appareil. Le mot de passe est redemandé. */
 Sy.deleteAccount = async password => {
   need(); if (!ses) throw fail('SESSION'); if (!password) throw fail('MISSING_PASSWORD'); const s = ses; if (job) await job;
@@ -143,7 +144,7 @@ Sy.deleteAccount = async password => {
   } catch (e) { s.linked = true; throw e; }
   forget(s); return { msg: 'Ton compte et ta sauvegarde en ligne sont supprimés. Ta progression reste sur cet appareil.' };
 };
-Object.defineProperty(Sy, 'user', { get: () => ses && ses.linked ? { email: ses.email, uid: ses.uid } : null });
+Object.defineProperty(Sy, 'user', { get: () => ses && ses.linked ? { name: pseudo(ses.email), uid: ses.uid } : null });
 
 /* ---------- Démarrage : à appeler après Store.boot() ---------- */
 let hooked = false;

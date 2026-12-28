@@ -214,7 +214,7 @@ addEventListener('pagehide', keepRun);
 
 /* ---------- Test de niveau (complet ou rapide) ---------- */
 const placeEx = p => p.skill === 'co' ? { t: 'listen', place: 1, skill: 'co', lvl: p.lvl, q: 'Écoute, puis réponds', title: '', lines: p.lines, fr: null, qs: [p] } : p.skill === 'ce' ? { t: 'mcq', place: 1, skill: 'ce', lvl: p.lvl, text: p.text, q: p.q, a: p.a, opts: C.shuffle([p.a, ...p.w]), why: p.why } : p.type === 'write' ? Object.assign({ t: 'write', place: 1 }, p) : { t: 'mcq', place: 1, skill: p.skill, lvl: p.lvl, q: p.q, a: p.a, opts: C.shuffle([p.a, ...p.w]), why: p.why };
-A.place = () => App.run({ key: 'place', kind: 'place', place: 1, title: 'Test de niveau', res: [], list: LU.placement.map(placeEx) });
+A.place = () => { if (window.Store) Store.persist(); App.run({ key: 'place', kind: 'place', place: 1, title: 'Test de niveau', res: [], list: LU.placement.map(placeEx) }); };
 A.quick = () => { const i = C.quickNext([]); App.run({ key: 'quick', kind: 'place', quick: 1, place: 1, title: 'Test rapide', log: [], cur: i, list: [placeEx(LU.placement[i])] }); };
 function placeNext(r) {
   const P = App.P; fx('tap');
