@@ -137,3 +137,7 @@
 :root[data-motion=reduce] .gm *,:root[data-motion=reduce] .gm *::before,:root[data-motion=reduce] .gm *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 :root[data-motion=reduce] .gm-fish{transform:translate(90px,50px);animation:none!important}
 @media(prefers-reduced-motion:reduce){.gm-fish{transform:translate(90px,50px);animation:none!important}}
+
+/* Difficulté : cartes plus petites, mots seulement à l'oreille */
+.gm-cards.x4{grid-template-columns:repeat(4,1fr);gap:8px}.gm-cards.x4 .gm-card{border-radius:15px}.gm-hear{display:grid;place-items:center;color:#1D45C4}.gm-face .late{display:none}.gm-card.won .gm-hear{display:none}.gm-card.won .late{display:block}
+.gm-re{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:inherit}.gm-say .gm-re{padding:8px 18px;border-radius:16px;background:var(--sf2)}

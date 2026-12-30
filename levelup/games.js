@@ -1,5 +1,5 @@
 /* Level Up English — six mini-jeux (window.Games). Marche seul ; se sert de Sound, Fx et Pron s'ils sont là.
-   Games.mount(el, id, {words:[[en,fr,emoji]], sents:[{en,fr,alt?}], lvl, onend}) → {destroy} */
+   Games.mount(el, id, {words:[[en,fr,emoji]], sents:[{en,fr,alt?}], lvl, hard: 0 facile | 1 moyen | 2 difficile, onend}) → {destroy} */
 (function () {
 'use strict';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -34,7 +34,7 @@ function stage(el, id, o) {
   const root = document.createElement('div'); root.className = 'gm gm-' + id; el.innerHTML = ''; el.appendChild(root);
   const timers = new Set(), offs = [], seen = new Map(); let raf = 0, over = false, spoke = false, t0 = performance.now();
   const g = {
-    root, o, lvl: +o.lvl || 0, words: clean(o.words), calm: calmNow(), kb: false, dragged: false, ok: 0, ko: 0,
+    root, o, lvl: +o.lvl || 0, hard: +o.hard || 0, get voice() { return !!(window.Sound && Sound.canSpeak); }, words: clean(o.words), calm: calmNow(), kb: false, dragged: false, ok: 0, ko: 0,
     get over() { return over; },
     $: s => root.querySelector(s), $$: s => Array.from(root.querySelectorAll(s)),
     later(f, ms) { const t = setTimeout(() => { timers.delete(t); if (!over) f(); }, ms); timers.add(t); return t; },
@@ -81,12 +81,12 @@ function flip(g, nodes, change) {
 /* ================= 1. Cartes jumelles ================= */
 const DROP = '<path d="M30 9C22 21 14 29 14 40a16 16 0 0 0 32 0C46 29 38 21 30 9z" fill="#8FB0FF"/><path d="M30 9c8 12 16 20 16 31a16 16 0 0 1-16 16c7-4 10-10 10-18 0-10-5-19-10-29z" fill="#7A4DFF" opacity=".55"/><path d="M20 37c0-5 3-9 5-12" stroke="#DCE7FF" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="25" cy="41" r="2.400" fill="#14204F"/><circle cx="35" cy="41" r="2.400" fill="#14204F"/><path d="M27 47q3 3 6 0" stroke="#14204F" stroke-width="2" stroke-linecap="round" fill="none"/>';
 function memory(g) {
-  const W = shuffle(g.words).slice(0, 6), cards = shuffle(W.flatMap((w, i) => [{ i, en: true }, { i, en: false }]));
-  const cw = (g.root.clientWidth - 40) / (g.root.clientWidth >= 520 ? 4 : 3) - 14;
+  const H = g.hard, ear = H === 2 && g.voice, W = shuffle(g.words).slice(0, H ? 8 : 6), known = new Set(), cards = shuffle(W.flatMap((w, i) => [{ i, en: true }, { i, en: false }]));
+  const cw = (g.root.clientWidth - 40) / (H || g.root.clientWidth >= 520 ? 4 : 3) - 14;
   let open = [], left = W.length, back = 0, peeked = false, busy = false;
-  g.root.innerHTML = frame('Retourne deux cartes qui veulent dire la même chose.', `<div class="gm-cards" role="group" aria-label="Cartes">${cards.map((c, k) => { const w = W[c.i];
-    return `<button type="button" class="gm-card" data-k="${k}"><span class="gm-flip" aria-hidden="true"><span class="gm-back"><svg viewBox="0 0 60 64">${DROP}</svg></span><span class="gm-face ${c.en ? 'en' : 'fr'}">${c.en ? `<b style="font-size:${fit(w.en, cw, 23)}px">${esc(w.en)}</b>` : w.em ? `<i class="gm-em">${w.em}</i><small style="font-size:${fit(w.fr, cw, 14.5, 11)}px">${esc(w.fr)}</small>` : `<b style="font-size:${fit(w.fr, cw, 20)}px">${esc(w.fr)}</b>`}</span></span></button>`; }).join('')}</div>`,
-    tool('peek', 'eye', 'Coup d’œil'));
+  g.root.innerHTML = frame(ear ? 'Écoute la carte anglaise, puis trouve sa traduction.' : 'Retourne deux cartes qui veulent dire la même chose.', `<div class="gm-cards${H ? ' x4' : ''}" role="group" aria-label="Cartes">${cards.map((c, k) => { const w = W[c.i];
+    return `<button type="button" class="gm-card" data-k="${k}"><span class="gm-flip" aria-hidden="true"><span class="gm-back"><svg viewBox="0 0 60 64">${DROP}</svg></span><span class="gm-face ${c.en ? 'en' : 'fr'}">${c.en ? ear ? `<span class="gm-hear">${icon(IC.sound, 30)}</span><b class="late" style="font-size:${fit(w.en, cw, 20)}px">${esc(w.en)}</b>` : `<b style="font-size:${fit(w.en, cw, 23)}px">${esc(w.en)}</b>` : w.em && !H ? `<i class="gm-em">${w.em}</i><small style="font-size:${fit(w.fr, cw, 14.5, 11)}px">${esc(w.fr)}</small>` : `<b style="font-size:${fit(w.fr, cw, 20)}px">${esc(w.fr)}</b>`}</span></span></button>`; }).join('')}</div>`,
+    H === 2 ? '' : tool('peek', 'eye', 'Coup d’œil'));
   const els = g.$$('.gm-card');
   const name = k => { const c = cards[k], w = W[c.i]; return c.en ? `${w.en}, en anglais` : w.fr; };
   const label = () => els.forEach((n, k) => { const st = n.classList; n.setAttribute('aria-label', `Carte ${k + 1} : ` + (st.contains('won') ? name(k) + ', paire trouvée' : st.contains('up') ? name(k) : 'cachée')); });
@@ -97,7 +97,7 @@ function memory(g) {
     if (cards[k].en) g.say(W[cards[k].i].en);
     if (open.length < 2) return;
     const [a, b] = open;
-    if (cards[a].i !== cards[b].i) { back = g.later(hide, 1500); return; }
+    if (cards[a].i !== cards[b].i) { if (H && known.has(a) && known.has(b)) g.ko++; known.add(a); known.add(b); back = g.later(hide, 1500); return; }
     const w = W[cards[a].i]; open = []; left--; g.mark(w.en, true);
     g.later(() => { [a, b].forEach(x => { els[x].classList.add('won'); g.burst(els[x]); }); g.fx('good'); label(); g.note(`<b lang="en">${esc(w.en)}</b> = ${esc(w.fr)}`, 'ok'); g.count(W.length - left, W.length, 'paires'); if (!left) g.finish(1500); }, g.calm ? 0 : 320);
   };
@@ -105,7 +105,7 @@ function memory(g) {
     if (e.target.closest('[data-t=peek]') && !peeked) { peeked = busy = true; if (back) hide(); open.forEach(k => els[k].classList.remove('up')); open = []; const h = els.filter(n => !n.classList.contains('won')); h.forEach(n => n.classList.add('up')); label(); const b = g.$('[data-t=peek]'); b.disabled = true; b.querySelector('span').textContent = 'Regarde bien';
       g.later(() => { h.forEach(n => n.classList.remove('up')); busy = false; label(); b.querySelector('span').textContent = 'Déjà utilisé'; }, 2600); } });
   g.on(g.$('.gm-cards'), 'keydown', e => { const k = els.indexOf(document.activeElement), cols = getComputedStyle(g.$('.gm-cards')).gridTemplateColumns.split(' ').length, d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key]; if (k < 0 || !d) return; e.preventDefault(); const n = els[k + d]; if (n) n.focus(); });
-  label(); g.count(0, W.length, 'paires'); g.note(`${plur(W.length, 'paire')} à trouver. Tu peux regarder toutes les cartes une fois.`);
+  label(); g.count(0, W.length, 'paires'); g.note(`${plur(W.length, 'paire')} à trouver. ${H === 2 ? 'Retiens bien les places.' : 'Tu peux regarder toutes les cartes une fois.'}`);
 }
 
 /* ================= 2. Plein de bulles ================= */
@@ -117,27 +117,28 @@ const SEA = `<svg class="gm-sea" viewBox="0 0 400 420" preserveAspectRatio="xMid
 <path class="s4" d="M0 392c50-16 90 2 150-4s130-16 250 2v30H0z"/><path class="s5" d="M250 398c0-20 12-30 30-30s34 12 34 30z"/><path class="s6" d="M296 372c12 5 18 14 18 26h-20c6-8 6-17 2-26z"/><path d="M96 399l5-9 5 9 10 1-7 7 2 9-10-5-9 5 2-9-8-7z" fill="#FFC861"/>
 </svg>`;
 function bulles(g) {
-  const W = shuffle(g.words), n = Math.min(10, Math.max(W.length, Math.min(8, W.length * 2))), SPD = [0, 24, 46];
-  const Q = Array.from({ length: n }, (_, i) => W[i % W.length]); let i = -1, spd = g.calm ? 0 : 1, bubs = [], done = false, clean1 = true, w = 0, h = 0, t = 0;
+  const W = shuffle(g.words), n = Math.min(10, Math.max(W.length, Math.min(8, W.length * 2))), SPD = [0, 24, 46, 66], H = g.hard; let ear = H === 2 && g.voice;
+  const Q = Array.from({ length: n }, (_, i) => W[i % W.length]); let i = -1, spd = g.calm ? 0 : H + 1, bubs = [], done = false, clean1 = true, w = 0, h = 0, t = 0;
   const fine = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
-  g.root.innerHTML = frame('Éclate la bulle de la bonne traduction.', `<div class="gm-tank">${SEA}<p class="gm-ask"></p><div class="gm-field" role="group" aria-label="Bulles"></div></div>`,
-    g.calm ? '' : `<div class="gm-seg" role="radiogroup" aria-label="Vitesse des bulles">${['Fixes', 'Douces', 'Vives'].map((x, k) => `<button type="button" role="radio" aria-checked="${k === 1}" tabindex="${k === 1 ? 0 : -1}" data-s="${k}">${x}</button>`).join('')}</div>`);
+  g.root.innerHTML = frame(ear ? 'Écoute, puis éclate la bonne traduction.' : 'Éclate la bulle de la bonne traduction.', `<div class="gm-tank">${SEA}<p class="gm-ask"></p><div class="gm-field" role="group" aria-label="Bulles"></div></div>`,
+    g.calm || H === 2 ? '' : `<div class="gm-seg" role="radiogroup" aria-label="Vitesse des bulles">${['Fixes', 'Douces', 'Vives'].map((x, k) => `<button type="button" role="radio" aria-checked="${k === spd}" tabindex="${k === spd ? 0 : -1}" data-s="${k}">${x}</button>`).join('')}</div>`);
   const field = g.$('.gm-field'), D = 106;
   const place = b => { const y = spd ? b.y : b.fix * (h - D - 26) + 6, x = b.x + (spd ? Math.sin(t * .9 + b.k * 1.7) * b.sway : 0); b.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; };
   const size = () => { w = field.clientWidth; h = field.clientHeight; const lanes = Math.max(2, Math.min(5, Math.floor(w / (D + 8)))), step = w / lanes; bubs.forEach((b, k) => { b.x = step * (k % lanes) + (step - D) / 2; b.sway = Math.max(0, Math.min(9, (step - D) / 2 - 1)); place(b); }); };
   function next() {
     i++; if (i >= n) return g.finish(300);
-    done = false; clean1 = true; const q = Q[i], rev = g.lvl >= 2 && i >= n / 2, show = x => rev ? x.en : x.fr, cnt = Math.min(W.length, field.clientWidth < (D + 8) * 3 ? 4 : 5);
+    done = false; clean1 = true; const q = Q[i], rev = !ear && (g.lvl >= 2 || H) && i >= n / 2, show = x => rev ? x.en : x.fr, cnt = Math.min(W.length, field.clientWidth < (D + 8) * 3 ? 4 : 5);
     const set = shuffle([q, ...shuffle(W.filter(x => x !== q)).slice(0, cnt - 1)]);
-    const ask = g.$('.gm-ask'); ask.lang = rev ? 'fr' : 'en'; ask.textContent = rev ? q.fr : q.en; ask.style.fontSize = fit(rev ? q.fr : q.en, 270, 27, 17) + 'px';
+    const ask = g.$('.gm-ask'); ask.lang = rev ? 'fr' : 'en'; ask.textContent = rev ? q.fr : q.en; ask.style.fontSize = fit(rev ? q.fr : q.en, 270, 27, 17) + 'px'; if (ear) { ask.lang = 'fr'; ask.style.fontSize = '19px'; ask.innerHTML = `<button type="button" class="gm-re">${icon(IC.sound, 24)} Réécouter</button>`; }
     field.innerHTML = set.map((x, k) => `<button type="button" class="gm-bub" data-k="${k}" lang="${rev ? 'en' : 'fr'}" aria-keyshortcuts="${k + 1}"><span class="gm-orb"><b style="font-size:${fit(show(x), 82, 17.500)}px">${esc(show(x))}</b>${fine ? `<small aria-hidden="true">${k + 1}</small>` : ''}</span></button>`).join('');
     h = field.clientHeight; const L = h + D;
     bubs = set.map((x, k) => ({ w: x, k, el: field.children[k], y: ((k * L / set.length + L * .12) % L) - D * .25, fix: set.length > 1 ? k / (set.length - 1) : .4 })); size();
-    g.count(i, n, 'mots'); g.live(`Trouve : ${rev ? q.fr : q.en}`); if (!rev) g.say(q.en); g.focus(bubs[0].el);
+    g.count(i, n, 'mots'); if (!ear) g.live(`Trouve : ${rev ? q.fr : q.en}`); if (!rev) g.say(q.en).then(ok => { if (ear && !ok && !document.hidden && !done && Q[i] === q) { ear = false; ask.lang = 'en'; ask.textContent = q.en; g.note('La voix n’est pas disponible ici : lis le mot.'); } }); g.focus(bubs[0].el);
   }
   const hit = k => { const b = bubs[k], q = Q[i]; if (!b || done || b.el.classList.contains('no')) return;
-    if (b.w === q) { done = true; b.el.classList.add('pop'); bubs.forEach(x => { if (x !== b) x.el.classList.add('bye'); }); g.fx('good'); g.burst(b.el); g.mark(q.en, clean1); g.count(i + 1, n, 'mots'); g.note(`<b lang="en">${esc(q.en)}</b> = ${esc(q.fr)}`, 'ok'); if (g.lvl >= 2 && i >= n / 2) g.say(q.en); return g.later(next, 1000); }
+    if (b.w === q) { done = true; b.el.classList.add('pop'); bubs.forEach(x => { if (x !== b) x.el.classList.add('bye'); }); g.fx('good'); g.burst(b.el); g.mark(q.en, clean1); g.count(i + 1, n, 'mots'); g.note(`<b lang="en">${esc(q.en)}</b> = ${esc(q.fr)}`, 'ok'); if (!ear && (g.lvl >= 2 || H) && i >= n / 2) g.say(q.en); return g.later(next, 1000); }
     clean1 = false; g.fx('tap'); b.el.classList.add('no'); b.el.setAttribute('aria-disabled', 'true'); g.note(`Ici, c’est <b lang="en">${esc(b.w.en)}</b> = ${esc(b.w.fr)}. Cherche encore.`); };
+  g.on(g.$('.gm-ask'), 'click', e => { if (e.target.closest('.gm-re') && !done) g.say(Q[i].en); });
   g.on(field, 'pointerdown', e => { const b = e.target.closest('.gm-bub'); if (b && !e.button) { e.preventDefault(); hit(+b.dataset.k); } });
   g.on(field, 'click', e => { const b = e.target.closest('.gm-bub'); if (b) hit(+b.dataset.k); });
   g.on(document, 'keydown', e => { if (/^[1-5]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) hit(e.key - 1); });
@@ -153,8 +154,8 @@ const HILLS = '<svg class="gm-hills" viewBox="0 0 400 120" preserveAspectRatio="
 function train(g) {
   const cut = s => s.replace(/[.!?…]+$/, '').trim().split(/\s+/);
   const all = (g.o.sents || []).filter(s => s && s.en && s.fr), good = all.filter(s => { const n = cut(s.en).length; return n >= 3 && n <= 9; });
-  const S = shuffle(good.length ? good : all).slice(0, 4), log = []; let i = -1, tk, line, tries, helped, busy, ways;
-  g.root.innerHTML = frame('Accroche les wagons dans l’ordre. Touche-les ou glisse-les.', `<p class="gm-say"></p><div class="gm-land">${HILLS}<div class="gm-rail" role="group" aria-label="Ton train"></div><div class="gm-quai" role="group" aria-label="Wagons sur le quai"></div></div>`, tool('help', 'hand', 'Accroche le suivant'));
+  const H = g.hard, S = shuffle(good.length ? good : all).sort((a, b) => H ? cut(b.en).length - cut(a.en).length : 0).slice(0, 4), log = [], SMALL = /^(the|a|an|to|not|very|really|so|too|now|today|and|but|that|this|my|your|his|her|our|their)$/i; let ear = H === 2 && g.voice, N = 0, i = -1, tk, line, tries, helped, busy, ways;
+  g.root.innerHTML = frame(ear ? 'Écoute, puis accroche les wagons dans l’ordre.' : 'Accroche les wagons dans l’ordre. Touche-les ou glisse-les.', `<p class="gm-say"></p><div class="gm-land">${HILLS}<div class="gm-rail" role="group" aria-label="Ton train"></div><div class="gm-quai" role="group" aria-label="Wagons sur le quai"></div></div>`, tool('help', 'hand', 'Accroche le suivant'));
   const rail = g.$('.gm-rail'), quai = g.$('.gm-quai'), gap = document.createElement('i'); gap.className = 'gm-gap';
   const cars = () => tk.map(x => x.el), free = x => !line.includes(x);
   const draw = () => { const act = document.activeElement; flip(g, cars(), () => { line.forEach(x => rail.appendChild(x.el)); tk.forEach(x => { x.slot.classList.toggle('empty', !free(x)); if (free(x)) x.slot.appendChild(x.el); x.el.setAttribute('aria-label', x.w + (free(x) ? ', sur le quai' : `, wagon ${line.indexOf(x) + 1} du train`)); }); }); if (g.kb && cars().includes(act)) act.focus({ preventScroll: true }); };
@@ -164,22 +165,23 @@ function train(g) {
     i++; if (i >= S.length) return g.finish(200, { sents: log });
     const s = S[i], a = cut(s.en), key = v => v.map(low).sort().join(' '); tries = 0; helped = busy = false; line = [];
     ways = [a, ...(s.alt || []).map(cut).filter(v => key(v) === key(a)).map(v => { const p = a.slice(); return v.map(x => p.splice(p.findIndex(y => low(y) === low(x)), 1)[0]); })];
-    let o = a.map((w, k) => ({ w, k })); for (let z = 0; z < 8; z++) { o = shuffle(o); if (o.some((x, k) => x.w !== a[k])) break; }
-    rail.innerHTML = LOCO; quai.innerHTML = ''; g.$('.gm-say').textContent = s.fr;
+    N = a.length; const trap = H ? shuffle([...new Set(all.filter(x => x !== s).flatMap(x => cut(x.en).slice(1)))].filter(w => /^[a-z']+$/.test(w) && !SMALL.test(w) && !a.some(y => low(y) === w))).slice(0, H) : [];
+    let o = a.map((w, k) => ({ w, k })).concat(trap.map((w, k) => ({ w, k: N + k }))); for (let z = 0; z < 8; z++) { o = shuffle(o); if (o.some((x, k) => x.w !== a[k])) break; }
+    rail.innerHTML = LOCO; quai.innerHTML = ''; const sy = g.$('.gm-say'); sy.textContent = ear ? '' : s.fr; if (ear) { sy.innerHTML = `<button type="button" class="gm-re">${icon(IC.sound, 24)} Réécouter la phrase</button>`; g.later(() => g.say(s.en).then(ok => { if (!ok && !document.hidden && S[i] === s) { ear = false; sy.textContent = s.fr; } }), 300); } if (trap.length) g.note(trap.length > 1 ? 'Attention : deux wagons sont en trop.' : 'Attention : un wagon est en trop.');
     tk = o.map(x => { const el = document.createElement('button'), slot = document.createElement('span'); el.type = 'button'; el.lang = 'en'; el.className = 'gm-car c' + x.k * 3 % 4; el.textContent = x.w; slot.className = 'gm-slot'; quai.appendChild(slot); slot.appendChild(el); slot.style.width = Math.ceil(el.offsetWidth) + 'px'; const c = { w: x.w, el, slot }; el.gm = c; return c; });
-    draw(); g.count(i, S.length, 'phrases'); g.live(s.fr); if (!g.calm && i) rail.animate([{ transform: 'translateX(110%)' }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' }); g.focus(tk[0].el);
+    draw(); g.count(i, S.length, 'phrases'); if (!ear) g.live(s.fr); if (!g.calm && i) rail.animate([{ transform: 'translateX(110%)' }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' }); g.focus(tk[0].el);
   }
   const lock = () => line.forEach((x, k) => x.el.classList.toggle('set', k < x.max));
   function check() {
-    if (line.length < tk.length) return; const p = pre(), s = S[i];
-    if (p === tk.length) { busy = true; const ok = !tries && !helped; if (ok) g.ok++; else g.ko++; log.push([s.en, ok]); g.fx('good'); g.count(i + 1, S.length, 'phrases'); cars().forEach(x => x.classList.add('set')); g.note(`<b lang="en">${esc(s.en)}</b>`, 'ok'); g.say(s.en);
+    if (line.length < N) return; const p = pre(), s = S[i];
+    if (p === N) { busy = true; const ok = !tries && !helped; if (ok) g.ok++; else g.ko++; log.push([s.en, ok]); g.fx('good'); g.count(i + 1, S.length, 'phrases'); line.forEach(x => x.el.classList.add('set')); g.note(`<b lang="en">${esc(s.en)}</b>${ear ? `<br>${esc(s.fr)}` : ''}`, 'ok'); g.say(s.en);
       rail.classList.add('go'); if (!g.calm) g.later(() => rail.animate([{ transform: 'none' }, { transform: 'translateX(-115%)' }], { duration: 900, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'forwards' }).finished.catch(() => {}), 1500);
       return g.later(() => { rail.getAnimations && rail.getAnimations().forEach(a => a.cancel()); rail.classList.remove('go'); g.note(''); next(); }, 2500); }
     tries++; g.fx('tap'); busy = true; g.note(p ? `Le début est bon. Replace la suite.` : `Pas encore. Le premier wagon est <b lang="en">${esc(best()[0])}</b>.`);
     g.later(() => { line.forEach((x, k) => { x.max = k < p ? 99 : 0; }); lock(); line = line.slice(0, p); busy = false; draw(); }, 900);
   }
   const put = (x, at) => { if (busy) return; line = line.filter(y => y !== x); if (at != null) line.splice(Math.min(at, line.length), 0, x); x.el.classList.remove('set'); g.fx('tap'); draw(); check(); };
-  g.on(g.root, 'click', e => { const c = e.target.closest('.gm-car'); if (c) { if (!g.dragged) put(c.gm, free(c.gm) ? line.length : null); return; }
+  g.on(g.root, 'click', e => { if (e.target.closest('.gm-re') && !busy) { g.say(S[i].en); return; } const c = e.target.closest('.gm-car'); if (c) { if (!g.dragged) put(c.gm, free(c.gm) ? line.length : null); return; }
     if (e.target.closest('[data-t=help]') && !busy && tk) { const p = pre(), v = best(); helped = true; line = line.slice(0, p); const x = tk.find(y => free(y) && y.w === v[p]); if (x) { line.push(x); g.fx('tap'); draw(); line.forEach(y => y.el.classList.add('set')); g.live(x.w + ' accroché'); check(); } } });
   g.on(g.root, 'keydown', e => { const c = e.target.closest('.gm-car'); if (!c || busy) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); const x = c.gm, k = line.indexOf(x);
     if (k < 0) { const q = tk.filter(free), n = q[q.indexOf(x) + d]; if (n) n.el.focus(); } else if (k + d >= 0 && k + d < line.length) put(x, k + d); });
@@ -197,7 +199,8 @@ const SHOW = `<svg class="gm-show" viewBox="0 0 400 360" preserveAspectRatio="xM
 const CLOTH = '<svg class="gm-cloth" viewBox="0 0 120 110" aria-hidden="true"><path d="M60 8c26 0 34 22 38 46 3 18 8 30 14 42-10 8-16-4-24 0s-14 10-22 2-14 8-22 2-12-8-20-4-12 4-16-2c8-12 10-24 13-40C25 30 34 8 60 8z" fill="#FF7A6B"/><path d="M60 8c26 0 34 22 38 46 3 18 8 30 14 42-10 8-16-4-24 0-4-32-8-66-28-88z" fill="#D9503F"/><path d="M42 20c-10 12-12 30-16 50 10-12 12-32 16-50z" fill="#FFA79C"/><path d="M62 30c2 24 0 48-4 66M80 40c4 18 6 36 8 54" stroke="#C24A3A" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
 function mystere(g) {
   const L = w => bare(w.en).replace(/[^a-z]/gi, ''), can = g.words.filter(w => /^[a-z' -]+$/i.test(w.en) && L(w).length >= 3 && L(w).length <= 14);
-  const W = shuffle(can).sort((a, b) => (L(a).length > 9) - (L(b).length > 9)).slice(0, 4).sort((a, b) => L(a).length - L(b).length);
+  const H = g.hard; let ear = H === 2 && g.voice;
+  const W = shuffle(can).sort((a, b) => (L(a).length > 9) - (L(b).length > 9) || (H ? L(b).length - L(a).length : 0)).slice(0, H ? 5 : 4).sort((a, b) => L(a).length - L(b).length);
   let i = -1, w, sol, slots, toks, bad, aid, busy, sense, seq = [];
   g.root.innerHTML = frame('Trouve le mot anglais caché. Relie les lettres ou touche-les.', `<div class="gm-stage">${SHOW}<p class="gm-clue"></p><div class="gm-word" role="group" aria-label="Lettres trouvées"></div><div class="gm-ring" role="group" aria-label="Lettres à choisir"></div></div>`, tool('sense', 'book', 'Le sens') + tool('hear', 'sound', 'Écouter') + tool('letter', 'hand', 'Une lettre'));
   const ring = g.$('.gm-ring'), wordEl = g.$('.gm-word');
@@ -212,21 +215,21 @@ function mystere(g) {
     bad++; const n = good.filter(Boolean).length; g.note(n ? `${n > 1 ? n + ' lettres sont bien placées' : 'Une lettre est bien placée'}. Je les garde.`.replace('Une lettre est bien placée. Je les garde', 'Une lettre est bien placée. Je la garde') : 'Pas encore. Change l’ordre des lettres.');
     g.later(() => { slots.forEach((s, k) => { if (good[k]) s.set = true; else if (!s.set) { toks[s.t].at = null; s.c = ''; s.t = null; } }); seq = []; busy = false; draw(); }, 750);
   }
-  const clue = () => { const s = sentence(w); if (!s) sense = true; g.$('.gm-clue').innerHTML = (sense ? `<span>${esc(w.fr)}</span>` : '') + (s ? `<span lang="en" class="${sense ? 'sm' : ''}">${s}</span>` : ''); g.$('[data-t=sense]').disabled = sense; };
+  const clue = () => { if (ear) { g.$('.gm-clue').innerHTML = '<span>Écoute, puis écris le mot.</span>'; return; } const s = sentence(w); if (!s) sense = true; g.$('.gm-clue').innerHTML = (sense ? `<span>${esc(w.fr)}</span>` : '') + (s ? `<span lang="en" class="${sense ? 'sm' : ''}">${s}</span>` : ''); g.$('[data-t=sense]').disabled = sense; };
   function next() {
     i++; if (i >= W.length) return g.finish(100); w = W[i]; sol = low(L(w)).split(''); bad = 0; aid = busy = sense = false; seq = []; slots = sol.map(() => ({ c: '', set: false, t: null }));
     let p = 0; const to = /^to /i.test(w.en); wordEl.innerHTML = (to ? '<span class="gm-fix">to</span>' : '') + bare(w.en).split(/(?=[ ])| /).filter(x => x.trim()).map(part => `<span class="gm-part">${part.split('').map(c => /[a-z]/i.test(c) ? `<button type="button" class="gm-let" data-p="${p++}"></button>` : `<span class="gm-fix">${esc(c)}</span>`).join('')}</span>`).join('');
     wordEl.style.setProperty('--n', Math.max(...bare(w.en).split(' ').map(x => x.length)));
-    const extra = sol.length <= 6 ? 2 : sol.length <= 9 ? 1 : 0, dec = shuffle('aeioutnrslpmdc'.split('').filter(c => !sol.includes(c))).slice(0, extra), cs = shuffle(sol.concat(dec)), R = Math.max(88, cs.length * 51 / 6.283), C = R + 25;
+    const extra = H ? Math.max(0, Math.min(H + 2, 12 - sol.length)) : sol.length <= 6 ? 2 : sol.length <= 9 ? 1 : 0, dec = shuffle('aeioutnrslpmdc'.split('').filter(c => !sol.includes(c))).slice(0, extra), cs = shuffle(sol.concat(dec)), R = Math.max(88, cs.length * 51 / 6.283), C = R + 25;
     ring.className = 'gm-ring'; ring.style.width = ring.style.height = 2 * C + 'px';
     ring.innerHTML = `<svg class="gm-wire" viewBox="0 0 ${2 * C} ${2 * C}" aria-hidden="true"><polyline points=""/></svg><div class="gm-prize" aria-hidden="true"><span class="gm-in">${w.em ? `<i>${w.em}</i>` : `<b style="font-size:${fit(w.fr, 96, 20)}px">${esc(w.fr)}</b>`}</span>${CLOTH}</div>` + cs.map((c, k) => `<button type="button" class="gm-tok" data-k="${k}" aria-label="${c}">${c}</button>`).join('');
     toks = cs.map((c, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / cs.length, x = C + R * Math.cos(a), y = C + R * Math.sin(a), el = ring.querySelector(`[data-k="${k}"]`); el.style.left = x + 'px'; el.style.top = y + 'px'; return { c, el, x, y, at: null }; });
-    clue(); draw(); g.$('[data-t=letter]').disabled = false; g.count(i, W.length, 'mots'); g.note(`${plur(sol.length, 'lettre')}${extra ? `, et ${extra === 1 ? 'une lettre en trop' : 'deux lettres en trop'}` : ''}. Les indices sont gratuits.`); g.focus(toks[0].el);
+    clue(); draw(); g.$('[data-t=letter]').disabled = false; g.count(i, W.length, 'mots'); g.note(`${plur(sol.length, 'lettre')}${extra ? `, et ${['', 'une lettre', 'deux lettres', 'trois lettres', 'quatre lettres'][extra]} en trop` : ''}.${ear ? '' : ' Les indices sont gratuits.'}`); if (ear) g.later(() => { const me = w; g.say(w.en).then(ok => { if (!ok && !document.hidden && w === me) { ear = false; sense = true; g.$('.gm-prize').classList.remove('gm-hid'); clue(); } }); }, 300); g.focus(toks[0].el);
   }
   g.on(g.root, 'click', e => { const t = e.target.closest('.gm-tok'), s = e.target.closest('.gm-let'), b = e.target.closest('[data-t]'); if (t) { if (g.dragged) return; const k = +t.dataset.k; if (toks[k].at != null) del(toks[k].at); else add(k); return; } if (s) return del(+s.dataset.p); if (!b || busy) return;
-    if (b.dataset.t === 'sense') { sense = true; clue(); } if (b.dataset.t === 'hear') g.say(w.en, { slow: true });
+    if (b.dataset.t === 'sense') { sense = true; clue(); } if (b.dataset.t === 'hear') g.say(w.en, { slow: H < 2 });
     if (b.dataset.t === 'letter') { aid = true; const p = slots.findIndex((x, k) => x.c !== sol[k]); if (p < 0) return; if (slots[p].c) del(p); let k = toks.findIndex(x => x.at == null && x.c === sol[p]); if (k < 0) { const q = slots.findIndex((x, j) => !x.set && x.c === sol[p] && sol[j] !== x.c); k = slots[q].t; del(q); } toks[k].at = p; slots[p] = { c: sol[p], set: true, t: k }; g.live('Lettre ' + sol[p]); g.fx('tap'); draw(); if (slots.every(x => x.c)) test(); } });
-  if (!window.Sound || !Sound.canSpeak) g.$('[data-t=hear]').hidden = true;
+  if (!g.voice) g.$('[data-t=hear]').hidden = true; if (ear) g.$('[data-t=sense]').hidden = true;
   g.on(document, 'keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || !toks) return; if (e.key === 'Backspace') { e.preventDefault(); for (let k = slots.length - 1; k >= 0; k--) if (slots[k].c && !slots[k].set) return del(k); } else if (/^[a-z]$/i.test(e.key)) add(toks.findIndex(t => t.at == null && t.c === low(e.key))); });
   // Tracer : le doigt passe d'une lettre à l'autre.
   const over = e => { const n = document.elementFromPoint(e.clientX, e.clientY), t = n && n.closest && n.closest('.gm-tok'); if (t && ring.contains(t)) add(+t.dataset.k); };
@@ -241,34 +244,34 @@ const dist = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i =
 const same = (a, b) => { a = low(bare(a)); b = low(bare(b)); return a === b || HOMO.some(h => h.includes(a) && h.includes(b)); };
 const RADIO = '<svg class="gm-radio" viewBox="0 0 280 170" aria-hidden="true"><path d="M206 46L250 6" stroke="#8C97C9" stroke-width="5" stroke-linecap="round"/><circle cx="251" cy="6" r="5" fill="#FF7A6B"/><rect x="34" y="150" width="34" height="14" rx="6" fill="#14204F"/><rect x="212" y="150" width="34" height="14" rx="6" fill="#14204F"/><rect x="14" y="40" width="252" height="116" rx="28" fill="#FFC861"/><path d="M238 40a28 28 0 0 1 28 28v60a28 28 0 0 1-28 28H42a28 28 0 0 1-26-18c10 6 18 6 30 6h170c20 0 30-10 30-30V68c0-12-2-20-8-28z" fill="#E8A62E"/><path d="M42 48h120" stroke="#FFE3A6" stroke-width="6" stroke-linecap="round"/><circle cx="84" cy="100" r="44" fill="#14204F"/><circle cx="84" cy="100" r="37" fill="#2E3A7E"/><rect x="146" y="62" width="98" height="34" rx="9" fill="#FFF4DE"/><path d="M156 86v-8M168 86v-12M180 86v-8M192 86v-12M204 86v-8M216 86v-12M228 86v-8" stroke="#8A6A2A" stroke-width="2.500" stroke-linecap="round"/><path class="gm-needle" d="M176 66v26" stroke="#E8614F" stroke-width="4" stroke-linecap="round"/><circle cx="166" cy="122" r="14" fill="#14204F"/><circle cx="162" cy="118" r="4" fill="#4C5CB0"/><circle cx="222" cy="122" r="14" fill="#14204F"/><circle cx="218" cy="118" r="4" fill="#4C5CB0"/></svg>';
 function oreille(g) {
-  const W = shuffle(g.words).slice(0, 9), ems = [...new Set(g.words.map(w => w.em).filter(Boolean))]; let i = -1, w, ops, img, voice = !!(window.Sound && Sound.canSpeak), clean1, busy, turn = 0;
+  const W = shuffle(g.words).slice(0, 9), ems = [...new Set(g.words.map(w => w.em).filter(Boolean))]; let i = -1, w, ops, img, voice = !!(window.Sound && Sound.canSpeak), clean1, busy, turn = 0, left = 9; const H = g.hard;
   const pool = [...new Set([...g.words.map(x => bare(x.en)), ...(window.Pron && Pron.LIST ? Pron.LIST.flatMap(p => p.pairs.flatMap(q => [q[0], q[1]])).filter(x => /^[a-z']+$/.test(x)) : []), ...NEAR])];
-  g.root.innerHTML = frame('', `<div class="gm-hifi"><button type="button" class="gm-play">${RADIO}<span class="gm-hp" aria-hidden="true">${icon(IC.sound, 34)}</span><span class="gm-waves" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Réécouter le mot</span></button></div><p class="gm-say" hidden></p><div class="gm-picks" role="group" aria-label="Réponses"></div>`, tool('slow', 'slow', 'Plus lentement'));
-  const play = slow => { if (!voice) return; const me = ++turn, r = g.$('.gm-hifi'); r.classList.add('on'); g.say(bare(w.en), { slow }).then(ok => { if (me !== turn || g.over) return; r.classList.remove('on'); if (!ok && !document.hidden) mute(); }); };
-  const intro = () => { g.$('.gm-how').textContent = voice ? 'Écoute le mot, puis touche ce que tu entends.' : 'Choisis le bon mot anglais.'; g.root.classList.toggle('mute', !voice); g.$('.gm-foot').hidden = !voice; };
+  g.root.innerHTML = frame('', `<div class="gm-hifi"><button type="button" class="gm-play">${RADIO}<span class="gm-hp" aria-hidden="true">${icon(IC.sound, 34)}</span><span class="gm-waves" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Réécouter le mot</span></button></div><p class="gm-say" hidden></p><div class="gm-picks" role="group" aria-label="Réponses"></div>`, H === 2 ? '' : tool('slow', 'slow', 'Plus lentement'));
+  const play = slow => { if (!voice) return; if (H === 2) { if (left <= 0) { g.note('Plus d’écoute pour ce mot. Fie-toi à ta mémoire.'); return; } left--; slow = false; } const me = ++turn, r = g.$('.gm-hifi'); r.classList.add('on'); g.say(bare(w.en), { slow }).then(ok => { if (me !== turn || g.over) return; r.classList.remove('on'); if (!ok && !document.hidden) mute(); }); };
+  const intro = () => { g.$('.gm-how').textContent = voice ? 'Écoute le mot, puis touche ce que tu entends.' : 'Choisis le bon mot anglais.'; g.root.classList.toggle('mute', !voice); const ft = g.$('.gm-foot'); if (ft) ft.hidden = !voice; };
   // Pas de voix ici : on le dit, et le jeu continue avec les yeux.
   const mute = () => { voice = false; intro(); setup(); g.note('La voix n’est pas disponible ici. On joue avec les yeux : attention, les mots se ressemblent.'); };
-  const near = x => { const a = low(bare(x.en)); const c = pool.filter(p => !same(p, x.en)).map(p => { const b = low(bare(p)); return { p: b, s: dist(a, b) / Math.max(a.length, b.length) + (a[0] === b[0] ? 0 : .12) + Math.random() * .08 }; }).sort((m, n) => m.s - n.s); const out = []; for (const { p } of c) { if (out.length === 3) break; if (!out.some(o => same(o, p))) out.push(p); } return out; };
+  const near = x => { const a = low(bare(x.en)); const c = pool.filter(p => !same(p, x.en)).map(p => { const b = low(bare(p)); return { p: b, s: dist(a, b) / Math.max(a.length, b.length) + (a[0] === b[0] ? 0 : .12) + Math.random() * .08 }; }).sort((m, n) => m.s - n.s); const out = []; for (const { p } of c) { if (out.length === (H === 2 ? 5 : 3)) break; if (!out.some(o => same(o, p))) out.push(p); } return out; };
   function setup() {
-    img = voice && w.em && ems.length >= 4 && i % 2 === 0; const fake = img ? shuffle(g.words.filter(x => x.em && x.em !== w.em)).filter((x, k, a) => a.findIndex(y => y.em === x.em) === k).slice(0, 3) : near(w);
+    img = !H && voice && w.em && ems.length >= 4 && i % 2 === 0; const fake = img ? shuffle(g.words.filter(x => x.em && x.em !== w.em)).filter((x, k, a) => a.findIndex(y => y.em === x.em) === k).slice(0, 3) : near(w);
     ops = shuffle([{ ok: true, w: img ? w : { en: bare(w.en), fr: w.fr } }, ...fake.map(x => ({ w: img ? x : { en: x } }))]); clean1 = true; busy = false;
     const say = g.$('.gm-say'); say.hidden = voice; say.textContent = w.fr;
     g.$('.gm-picks').innerHTML = ops.map((o, k) => `<button type="button" class="gm-pick${img ? ' img' : ''}" data-k="${k}" ${img ? `aria-label="${esc(o.w.fr)}"` : 'lang="en"'}>${img ? `<i aria-hidden="true">${o.w.em}</i>` : `<b style="font-size:${fit(o.w.en, 120, 22, 14)}px">${esc(o.w.en)}</b>`}</button>`).join('');
   }
-  function next() { i++; if (i >= W.length) return g.finish(100); w = W[i]; setup(); g.count(i, W.length, 'mots'); g.$('.gm-hifi').style.setProperty('--tune', (i % 5) * 13 - 18 + 'px'); play(); g.focus(g.$('.gm-pick')); }
+  function next() { i++; if (i >= W.length) return g.finish(100); w = W[i]; left = 2; setup(); g.count(i, W.length, 'mots'); g.$('.gm-hifi').style.setProperty('--tune', (i % 5) * 13 - 18 + 'px'); play(); g.focus(g.$('.gm-pick')); }
   const pick = k => { const o = ops && ops[k], n = g.$$('.gm-pick')[k]; if (!o || busy || n.disabled) return;
     if (o.ok) { busy = true; n.classList.add('ok'); g.$$('.gm-pick').forEach(x => { if (x !== n) x.classList.add('off'); }); g.fx('good'); g.burst(n); g.mark(w.en, clean1); g.count(i + 1, W.length, 'mots'); g.note(`<b lang="en">${esc(w.en)}</b> = ${esc(w.fr)}`, 'ok'); return g.later(next, 1300); }
-    clean1 = false; n.disabled = true; g.fx('tap'); if (g.kb) { const f = g.$('.gm-pick:not(:disabled)'); if (f) f.focus(); } g.note(voice ? (img ? `Ici, c’est ${esc(o.w.fr)}. Réécoute.` : `Pas <b lang="en">${esc(o.w.en)}</b>. Réécoute bien.`) : `Pas <b lang="en">${esc(o.w.en)}</b>. Regarde bien les lettres.`); g.later(() => play(true), 450); };
+    clean1 = false; n.disabled = true; g.fx('tap'); if (g.kb) { const f = g.$('.gm-pick:not(:disabled)'); if (f) f.focus(); } g.note(voice ? (img ? `Ici, c’est ${esc(o.w.fr)}. Réécoute.` : `Pas <b lang="en">${esc(o.w.en)}</b>. ${H === 2 ? 'Cherche encore.' : 'Réécoute bien.'}`) : `Pas <b lang="en">${esc(o.w.en)}</b>. Regarde bien les lettres.`); if (H < 2) g.later(() => play(true), 450); };
   g.on(g.root, 'click', e => { const p = e.target.closest('.gm-pick'); if (p) return pick(+p.dataset.k); if (e.target.closest('.gm-play')) play(); if (e.target.closest('[data-t=slow]')) play(true); });
-  g.on(document, 'keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^[1-4]$/.test(e.key)) pick(e.key - 1); else if (low(e.key) === 'r') play(); });
-  intro(); g.note(voice ? 'Tu peux réécouter autant que tu veux.' : 'La voix n’est pas disponible ici. On joue avec les yeux : attention, les mots se ressemblent.'); next();
+  g.on(document, 'keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^[1-6]$/.test(e.key)) pick(e.key - 1); else if (low(e.key) === 'r') play(); });
+  intro(); g.note(voice ? H === 2 ? 'Deux écoutes par mot, et des mots qui se ressemblent.' : 'Tu peux réécouter autant que tu veux.' : 'La voix n’est pas disponible ici. On joue avec les yeux : attention, les mots se ressemblent.'); next();
 }
 
 /* ================= 6. Branche vite ================= */
 const WIRES = ['#FF7A6B', '#FFC861', '#23D791', '#8FB0FF', '#C08BFF'];
 function chrono(g) {
-  const TOT = 60, W = shuffle(g.words), per = Math.min(5, W.length), max = Math.max(per, Math.min(24, W.length * 2)); let queue = [], prev = [], set, R, sel, links, done = 0, time = TOT, run = false, free = false, tmp = null, wrong, busy = false;
-  g.root.innerHTML = frame('Relie chaque mot à sa traduction.', `<div class="gm-clock"><span class="gm-batt" aria-hidden="true"><i></i></span><b class="gm-sec"></b><button type="button" class="gm-off" data-t="free">Sans chrono</button></div><div class="gm-board"><svg class="gm-cables" aria-hidden="true"></svg><div class="gm-colL" role="group" aria-label="Anglais"></div><div class="gm-colR" role="group" aria-label="Français"></div></div>`);
+  const H = g.hard, TOT = [60, 45, 35][H], W = shuffle(g.words), per = Math.min(5, W.length), max = Math.max(per, Math.min(24, W.length * 2)); let queue = [], prev = [], set, R, sel, links, done = 0, time = TOT, run = false, free = false, tmp = null, wrong, busy = false;
+  g.root.innerHTML = frame('Relie chaque mot à sa traduction.', `<div class="gm-clock"><span class="gm-batt" aria-hidden="true"><i></i></span><b class="gm-sec"></b>${H === 2 ? '' : '<button type="button" class="gm-off" data-t="free">Sans chrono</button>'}</div><div class="gm-board"><svg class="gm-cables" aria-hidden="true"></svg><div class="gm-colL" role="group" aria-label="Anglais"></div><div class="gm-colR" role="group" aria-label="Français"></div></div>`);
   const board = g.$('.gm-board'), svg = g.$('.gm-cables');
   const clock = () => { const s = Math.ceil(time); g.$('.gm-sec').textContent = free ? 'À ton rythme' : time > 0 ? s + ' s' : 'Finis tranquille'; g.$('.gm-batt').style.setProperty('--v', free ? 1 : Math.max(0, time / TOT)); g.root.classList.toggle('low', !free && time <= 10); };
   const jack = n => { const j = n.querySelector('.gm-jack').getBoundingClientRect(), b = svg.getBoundingClientRect(); return [j.left + j.width / 2 - b.left, j.top + j.height / 2 - b.top]; };
@@ -288,7 +291,7 @@ function chrono(g) {
     if (a.dataset.s === 'R') [a, b] = [b, a]; const k = +a.dataset.k, w = set[k], l = { a, b, c: WIRES[done % 5] }; run = true; choose(null); tmp = null;
     if (a.dataset.k === b.dataset.k) { links.push(l); [a, b].forEach(x => { x.classList.add('ok'); x.disabled = true; x.style.setProperty('--w', l.c); }); done++; g.mark(w.en, !wrong.has(k)); g.fx('good'); cnt(); g.note(`<b lang="en">${esc(w.en)}</b> = ${esc(w.fr)}`, 'ok'); draw(); if (g.kb) { const f = g.$('.gm-colL .gm-plug:not(:disabled)'); if (f) f.focus(); }
       if (links.filter(x => !x.bad).length === set.length) { busy = true; g.later(next, 650); } return; }
-    wrong.add(k); l.bad = true; links.push(l); draw(); g.fx('tap'); g.note(`Ce câble ne va pas là. <b>${esc(set[b.dataset.k].fr)}</b> = <span lang="en">${esc(set[b.dataset.k].en)}</span>.`); g.later(() => { links = links.filter(x => x !== l); draw(); }, 650);
+    wrong.add(k); if (H === 2) time = Math.max(0, time - 3); l.bad = true; links.push(l); draw(); g.fx('tap'); g.note(`Ce câble ne va pas là. <b>${esc(set[b.dataset.k].fr)}</b> = <span lang="en">${esc(set[b.dataset.k].en)}</span>.`); g.later(() => { links = links.filter(x => x !== l); draw(); }, 650);
     wrong.add(+b.dataset.k);
   }
   const tap = n => { if (busy) return; if (!sel || sel.dataset.s === n.dataset.s) { choose(sel === n ? null : n); g.fx('tap'); } else link(sel, n); };
@@ -302,7 +305,7 @@ function chrono(g) {
   g.on(g.root, 'click', e => { const b = e.target.closest('[data-t=free]'); if (!b) return; free = !free; b.textContent = free ? 'Avec chrono' : 'Sans chrono'; clock(); if (g.kb) b.focus(); });
   g.on(window, 'resize', draw); if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!g.over && links) draw(); }); ro.observe(board); }
   let last = performance.now(); (function tick() { const n = performance.now(), dt = (n - last) / 1000; last = n; if (run && !free && time > 0 && !document.hidden && !busy) { time -= Math.min(dt, .5); if (time <= 0) { time = 0; g.live('Temps écoulé'); g.note('Temps écoulé. Finis ces câbles tranquillement, rien n’est perdu.'); } } clock(); g.later(tick, 200); })();
-  g.note('Glisse un câble, ou touche les deux mots. Le chrono part quand tu commences.'); next();
+  g.note('Glisse un câble, ou touche les deux mots. Le chrono part quand tu commences.' + (H === 2 ? ' Une erreur coûte 3 secondes.' : '')); next();
 }
 
 /* ---------- Vignettes pour l'écran d'accueil des jeux (120 × 90) ---------- */
@@ -322,7 +325,7 @@ const LIST = [
   { id: 'train', name: 'Le train des mots', desc: 'Accroche les wagons pour former la phrase.', min: 1.5, words: 0, sents: 1 },
   { id: 'mystere', name: 'Mot mystère', desc: 'Relie les lettres et découvre le mot caché.', min: 1.5, words: 2, sents: 0 },
   { id: 'oreille', name: 'Bonne oreille', desc: 'Écoute le mot à la radio et reconnais-le.', min: 1, words: 3, sents: 0 },
-  { id: 'chrono', name: 'Branche vite', desc: 'Relie les mots par des câbles en 60 secondes.', min: 1, words: 3, sents: 0 }
+  { id: 'chrono', name: 'Branche vite', desc: 'Relie les mots par des câbles avant la fin du chrono.', min: 1, words: 3, sents: 0 }
 ];
 /* Assez de matière pour ce jeu ? (min = durée en minutes ; words / sents = quantité minimale) */
 const can = (id, o) => { const d = LIST.find(x => x.id === id); if (!d) return false; o = o || {}; const w = clean(o.words); return id === 'train' ? (o.sents || []).some(s => s && s.en && s.fr && s.en.trim().split(/\s+/).length > 1) : id === 'mystere' ? w.filter(x => /^[a-z' -]+$/i.test(x.en) && bare(x.en).replace(/[^a-z]/gi, '').length >= 3 && bare(x.en).replace(/[^a-z]/gi, '').length <= 14).length >= 2 : w.length >= d.words; };
