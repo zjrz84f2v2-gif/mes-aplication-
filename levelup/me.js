@@ -5,7 +5,7 @@ const App = window.App, { A, C, S, U, esc, $, plu, dfr, dur, bar, seg, chips } =
 const li = (a, ic, t, s, end = '') => `<button class="li" ${a}>${I(ic)}<span class="grow"><b>${t}</b>${s ? `<br><span class="mut sm">${s}</span>` : ''}</span>${end}${I('next', 20)}</button>`;
 
 /* ---------- Défis ---------- */
-const mission = q => `<li class="mi ${q.v >= q.n ? 'ok' : ''}"><span class="mk">${I(q.v >= q.n ? 'check' : q.special ? 'star' : App.MI[q.k] || 'target', 20)}</span><span class="grow">${esc(q.l)}${bar(q.v / q.n, 'var(--grn)')}</span><span class="sm num">${q.v} / ${q.n}</span><span class="cn num sm">${Coin(18)} ${q.coins}</span></li>`;
+const mission = q => App.miGo(q, `<span class="mk">${I(q.v >= q.n ? 'check' : q.special ? 'star' : App.MI[q.k] || 'target', 20)}</span><span class="grow">${esc(q.l)}${bar(q.v / q.n, 'var(--grn)')}</span><span class="sm num">${q.v} / ${q.n}</span><span class="cn num sm">${Coin(18)} ${q.coins}</span>`);
 const GI = ['cards', 'bolt', 'pen', 'ear', 'pairs', 'game'];
 App.screens.play = () => {
   const s = S(), b = Object.keys(s.badges).length, lv = C.reach(), daysLeft = 7 - ((C.now().getDay() + 6) % 7); const sc = Scenes.LIST.slice().sort((a, b) => (s.stories[a.id] ? 1 : 0) - (s.stories[b.id] ? 1 : 0) || Math.abs(a.lvl - lv) - Math.abs(b.lvl - lv));
@@ -44,7 +44,7 @@ Object.assign(A, {
 
 /* ---------- Profil ---------- */
 App.screens.me = () => {
-  const s = S(), xl = C.xpLevel(), st = Kelvin.STAGES[C.stage() - 1], e = s.errs.filter(x => !x.done).length, w = Object.keys(s.items).filter(k => C.W[k]).length, sk = C.streakInfo();
+  const s = S(), xl = C.xpLevel(), st = Kelvin.STAGES[C.stage() - 1], e = C.errsTodo().length, w = Object.keys(s.items).filter(k => C.W[k]).length, sk = C.streakInfo();
   return `<div class="page"><header class="prof"><div class="pk">${App.kel(150, 'hi')}</div><div class="grow"><h1>${esc(s.name || 'Mon profil')}</h1><p>${esc(st.name)}, rang ${xl.l}</p>${bar(xl.v / xl.n)}<p class="mut sm num">${s.xp} XP au total</p></div></header>
   <div class="row two"><button class="btn s" data-a="sub" data-v="shop">${I('shirt')} Garde-robe</button><button class="btn s" data-a="sub" data-v="edit">${I('pen')} Modifier</button></div>
   <button class="stt" data-a="sub" data-v="stats"><span><b class="num">${C.cefr(C.global())}</b><span>niveau estimé</span></span><span><b class="num">${sk.n}</b><span>${sk.n > 1 ? 'jours de suite' : 'jour de suite'}</span></span><span><b class="num">${w}</b><span>${w > 1 ? 'mots appris' : 'mot appris'}</span></span></button>
