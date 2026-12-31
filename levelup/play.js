@@ -218,11 +218,11 @@ addEventListener('pagehide', keepRun);
 
 /* ---------- Test de niveau (complet ou rapide) ---------- */
 const placeEx = p => p.skill === 'co' ? { t: 'listen', place: 1, skill: 'co', lvl: p.lvl, q: 'Écoute, puis réponds', title: '', lines: p.lines, fr: null, qs: [p] } : p.skill === 'ce' ? { t: 'mcq', place: 1, skill: 'ce', lvl: p.lvl, text: p.text, q: p.q, a: p.a, opts: C.shuffle([p.a, ...p.w]), why: p.why } : p.type === 'write' ? Object.assign({ t: 'write', place: 1 }, p) : { t: 'mcq', place: 1, skill: p.skill, lvl: p.lvl, q: p.q, a: p.a, opts: C.shuffle([p.a, ...p.w]), why: p.why };
-A.place = () => { if (window.Store) Store.persist(); App.run({ key: 'place', kind: 'place', place: 1, title: 'Test de niveau', res: [], list: LU.placement.map(placeEx) }); };
-A.quick = () => { const i = C.quickNext([]); App.run({ key: 'quick', kind: 'place', quick: 1, place: 1, title: 'Test rapide', log: [], cur: i, list: [placeEx(LU.placement[i])] }); };
+A.place = () => { if (window.Store) Store.persist(); App.run({ key: 'place', kind: 'place', place: 1, title: 'Test de niveau', res: [], list: LU.placement.map((_, i) => placeEx(C.placePick(i))) }); };
+A.quick = () => { const i = C.quickNext([]); App.run({ key: 'quick', kind: 'place', quick: 1, place: 1, title: 'Test rapide', log: [], cur: i, list: [placeEx(C.placePick(i))] }); };
 function placeNext(r) {
   const P = App.P; fx('tap');
-  if (P.quick) { P.log.push({ i: P.cur, r: r.ok ? 1 : 0 }); const n = C.quickNext(P.log); if (n == null) return placeEnd(C.applyQuick(P.log)); P.cur = n; P.list.push(placeEx(LU.placement[n])); P.i++; start(); return App.drawPlay(); }
+  if (P.quick) { P.log.push({ i: P.cur, r: r.ok ? 1 : 0 }); const n = C.quickNext(P.log); if (n == null) return placeEnd(C.applyQuick(P.log)); P.cur = n; P.list.push(placeEx(C.placePick(n))); P.i++; start(); return App.drawPlay(); }
   P.res[P.i] = r.score != null ? Math.min(1, r.score) : r.ok ? 1 : 0; P.run0 = r.ok ? 0 : (P.run0 || 0) + 1; P.i++; if (P.i >= P.list.length) return placeEnd(C.applyPlacement(P.res), true); start(); App.drawPlay();
   if (P.run0 === 6) App.ask('C’est difficile ? C’est normal.', 'Les questions deviennent de plus en plus dures. Tu peux t’arrêter là : on a déjà assez pour te placer.', 'placestop', '', 'Arrêter le test ici');
 }
